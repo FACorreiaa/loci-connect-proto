@@ -32,6 +32,43 @@ public protocol Loci_Trip_TripServiceClientInterface: Sendable {
     @available(iOS 13, *)
     func `listTrips`(request: Loci_Trip_ListTripsRequest, headers: Connect.Headers) async -> ResponseMessage<Loci_Trip_ListTripsResponse>
 
+    /// SetTripKept keeps a trip, or turns it back into a draft. Owner only.
+    @available(iOS 13, *)
+    func `setTripKept`(request: Loci_Trip_SetTripKeptRequest, headers: Connect.Headers) async -> ResponseMessage<Loci_Trip_TripDraft>
+
+    /// RenameTrip changes the trip's title. Takes base_version.
+    @available(iOS 13, *)
+    func `renameTrip`(request: Loci_Trip_RenameTripRequest, headers: Connect.Headers) async -> ResponseMessage<Loci_Trip_TripDraft>
+
+    /// DeleteTrip soft-deletes a trip. Owner only; undo with RestoreDeletedTrip.
+    @available(iOS 13, *)
+    func `deleteTrip`(request: Loci_Trip_DeleteTripRequest, headers: Connect.Headers) async -> ResponseMessage<Loci_Trip_DeleteTripResponse>
+
+    /// RestoreDeletedTrip brings back a trip deleted with DeleteTrip.
+    @available(iOS 13, *)
+    func `restoreDeletedTrip`(request: Loci_Trip_RestoreDeletedTripRequest, headers: Connect.Headers) async -> ResponseMessage<Loci_Trip_TripDraft>
+
+    /// AddDay adds an empty day after after_day_id, or at the end.
+    @available(iOS 13, *)
+    func `addDay`(request: Loci_Trip_AddDayRequest, headers: Connect.Headers) async -> ResponseMessage<Loci_Trip_TripDraft>
+
+    @available(iOS 13, *)
+    func `removeDay`(request: Loci_Trip_RemoveDayRequest, headers: Connect.Headers) async -> ResponseMessage<Loci_Trip_TripDraft>
+
+    /// SetStopNote sets the traveller's own note on a stop (TripStop.user_note).
+    @available(iOS 13, *)
+    func `setStopNote`(request: Loci_Trip_SetStopNoteRequest, headers: Connect.Headers) async -> ResponseMessage<Loci_Trip_TripDraft>
+
+    /// Version history of a trip.
+    @available(iOS 13, *)
+    func `listTripVersions`(request: Loci_Trip_ListTripVersionsRequest, headers: Connect.Headers) async -> ResponseMessage<Loci_Trip_ListTripVersionsResponse>
+
+    @available(iOS 13, *)
+    func `getTripVersion`(request: Loci_Trip_GetTripVersionRequest, headers: Connect.Headers) async -> ResponseMessage<Loci_Trip_TripDraft>
+
+    @available(iOS 13, *)
+    func `restoreTripVersion`(request: Loci_Trip_RestoreTripVersionRequest, headers: Connect.Headers) async -> ResponseMessage<Loci_Trip_TripDraft>
+
     /// ShareTrip is the old sharing call: is_public = true sets LINK visibility,
     /// false sets PRIVATE. Use SetTripVisibility.
     @available(iOS, introduced: 13, deprecated: 13, message: "This RPC has been marked as deprecated in its `.proto` file.")
@@ -241,6 +278,56 @@ public final class Loci_Trip_TripServiceClient: Loci_Trip_TripServiceClientInter
     @available(iOS 13, *)
     public func `listTrips`(request: Loci_Trip_ListTripsRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<Loci_Trip_ListTripsResponse> {
         return await self.client.unary(path: "/loci.trip.TripService/ListTrips", idempotencyLevel: .unknown, request: request, headers: headers)
+    }
+
+    @available(iOS 13, *)
+    public func `setTripKept`(request: Loci_Trip_SetTripKeptRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<Loci_Trip_TripDraft> {
+        return await self.client.unary(path: "/loci.trip.TripService/SetTripKept", idempotencyLevel: .unknown, request: request, headers: headers)
+    }
+
+    @available(iOS 13, *)
+    public func `renameTrip`(request: Loci_Trip_RenameTripRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<Loci_Trip_TripDraft> {
+        return await self.client.unary(path: "/loci.trip.TripService/RenameTrip", idempotencyLevel: .unknown, request: request, headers: headers)
+    }
+
+    @available(iOS 13, *)
+    public func `deleteTrip`(request: Loci_Trip_DeleteTripRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<Loci_Trip_DeleteTripResponse> {
+        return await self.client.unary(path: "/loci.trip.TripService/DeleteTrip", idempotencyLevel: .unknown, request: request, headers: headers)
+    }
+
+    @available(iOS 13, *)
+    public func `restoreDeletedTrip`(request: Loci_Trip_RestoreDeletedTripRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<Loci_Trip_TripDraft> {
+        return await self.client.unary(path: "/loci.trip.TripService/RestoreDeletedTrip", idempotencyLevel: .unknown, request: request, headers: headers)
+    }
+
+    @available(iOS 13, *)
+    public func `addDay`(request: Loci_Trip_AddDayRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<Loci_Trip_TripDraft> {
+        return await self.client.unary(path: "/loci.trip.TripService/AddDay", idempotencyLevel: .unknown, request: request, headers: headers)
+    }
+
+    @available(iOS 13, *)
+    public func `removeDay`(request: Loci_Trip_RemoveDayRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<Loci_Trip_TripDraft> {
+        return await self.client.unary(path: "/loci.trip.TripService/RemoveDay", idempotencyLevel: .unknown, request: request, headers: headers)
+    }
+
+    @available(iOS 13, *)
+    public func `setStopNote`(request: Loci_Trip_SetStopNoteRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<Loci_Trip_TripDraft> {
+        return await self.client.unary(path: "/loci.trip.TripService/SetStopNote", idempotencyLevel: .unknown, request: request, headers: headers)
+    }
+
+    @available(iOS 13, *)
+    public func `listTripVersions`(request: Loci_Trip_ListTripVersionsRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<Loci_Trip_ListTripVersionsResponse> {
+        return await self.client.unary(path: "/loci.trip.TripService/ListTripVersions", idempotencyLevel: .unknown, request: request, headers: headers)
+    }
+
+    @available(iOS 13, *)
+    public func `getTripVersion`(request: Loci_Trip_GetTripVersionRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<Loci_Trip_TripDraft> {
+        return await self.client.unary(path: "/loci.trip.TripService/GetTripVersion", idempotencyLevel: .unknown, request: request, headers: headers)
+    }
+
+    @available(iOS 13, *)
+    public func `restoreTripVersion`(request: Loci_Trip_RestoreTripVersionRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<Loci_Trip_TripDraft> {
+        return await self.client.unary(path: "/loci.trip.TripService/RestoreTripVersion", idempotencyLevel: .unknown, request: request, headers: headers)
     }
 
     @available(iOS, introduced: 13, deprecated: 13, message: "This RPC has been marked as deprecated in its `.proto` file.")
@@ -464,6 +551,16 @@ public final class Loci_Trip_TripServiceClient: Loci_Trip_TripServiceClientInter
             public static let getTrip = Connect.MethodSpec(name: "GetTrip", service: "loci.trip.TripService", type: .unary)
             public static let getTripForSession = Connect.MethodSpec(name: "GetTripForSession", service: "loci.trip.TripService", type: .unary)
             public static let listTrips = Connect.MethodSpec(name: "ListTrips", service: "loci.trip.TripService", type: .unary)
+            public static let setTripKept = Connect.MethodSpec(name: "SetTripKept", service: "loci.trip.TripService", type: .unary)
+            public static let renameTrip = Connect.MethodSpec(name: "RenameTrip", service: "loci.trip.TripService", type: .unary)
+            public static let deleteTrip = Connect.MethodSpec(name: "DeleteTrip", service: "loci.trip.TripService", type: .unary)
+            public static let restoreDeletedTrip = Connect.MethodSpec(name: "RestoreDeletedTrip", service: "loci.trip.TripService", type: .unary)
+            public static let addDay = Connect.MethodSpec(name: "AddDay", service: "loci.trip.TripService", type: .unary)
+            public static let removeDay = Connect.MethodSpec(name: "RemoveDay", service: "loci.trip.TripService", type: .unary)
+            public static let setStopNote = Connect.MethodSpec(name: "SetStopNote", service: "loci.trip.TripService", type: .unary)
+            public static let listTripVersions = Connect.MethodSpec(name: "ListTripVersions", service: "loci.trip.TripService", type: .unary)
+            public static let getTripVersion = Connect.MethodSpec(name: "GetTripVersion", service: "loci.trip.TripService", type: .unary)
+            public static let restoreTripVersion = Connect.MethodSpec(name: "RestoreTripVersion", service: "loci.trip.TripService", type: .unary)
             public static let shareTrip = Connect.MethodSpec(name: "ShareTrip", service: "loci.trip.TripService", type: .unary)
             public static let setTripVisibility = Connect.MethodSpec(name: "SetTripVisibility", service: "loci.trip.TripService", type: .unary)
             public static let getSharedTrip = Connect.MethodSpec(name: "GetSharedTrip", service: "loci.trip.TripService", type: .unary)

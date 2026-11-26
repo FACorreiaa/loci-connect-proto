@@ -1343,6 +1343,10 @@
             <ul>
               
                 <li>
+                  <a href="#loci.trip.AddDayRequest"><span class="badge">M</span>AddDayRequest</a>
+                </li>
+              
+                <li>
                   <a href="#loci.trip.AddFlightRequest"><span class="badge">M</span>AddFlightRequest</a>
                 </li>
               
@@ -1392,6 +1396,14 @@
               
                 <li>
                   <a href="#loci.trip.DeleteChecklistItemResponse"><span class="badge">M</span>DeleteChecklistItemResponse</a>
+                </li>
+              
+                <li>
+                  <a href="#loci.trip.DeleteTripRequest"><span class="badge">M</span>DeleteTripRequest</a>
+                </li>
+              
+                <li>
+                  <a href="#loci.trip.DeleteTripResponse"><span class="badge">M</span>DeleteTripResponse</a>
                 </li>
               
                 <li>
@@ -1459,7 +1471,19 @@
                 </li>
               
                 <li>
+                  <a href="#loci.trip.GetTripVersionRequest"><span class="badge">M</span>GetTripVersionRequest</a>
+                </li>
+              
+                <li>
                   <a href="#loci.trip.ListFriendTripsRequest"><span class="badge">M</span>ListFriendTripsRequest</a>
+                </li>
+              
+                <li>
+                  <a href="#loci.trip.ListTripVersionsRequest"><span class="badge">M</span>ListTripVersionsRequest</a>
+                </li>
+              
+                <li>
+                  <a href="#loci.trip.ListTripVersionsResponse"><span class="badge">M</span>ListTripVersionsResponse</a>
                 </li>
               
                 <li>
@@ -1483,6 +1507,10 @@
                 </li>
               
                 <li>
+                  <a href="#loci.trip.RemoveDayRequest"><span class="badge">M</span>RemoveDayRequest</a>
+                </li>
+              
+                <li>
                   <a href="#loci.trip.RemoveFlightRequest"><span class="badge">M</span>RemoveFlightRequest</a>
                 </li>
               
@@ -1492,6 +1520,10 @@
               
                 <li>
                   <a href="#loci.trip.RenameStopRequest"><span class="badge">M</span>RenameStopRequest</a>
+                </li>
+              
+                <li>
+                  <a href="#loci.trip.RenameTripRequest"><span class="badge">M</span>RenameTripRequest</a>
                 </li>
               
                 <li>
@@ -1508,6 +1540,14 @@
               
                 <li>
                   <a href="#loci.trip.ResolveFlightDestinationResponse"><span class="badge">M</span>ResolveFlightDestinationResponse</a>
+                </li>
+              
+                <li>
+                  <a href="#loci.trip.RestoreDeletedTripRequest"><span class="badge">M</span>RestoreDeletedTripRequest</a>
+                </li>
+              
+                <li>
+                  <a href="#loci.trip.RestoreTripVersionRequest"><span class="badge">M</span>RestoreTripVersionRequest</a>
                 </li>
               
                 <li>
@@ -1531,7 +1571,15 @@
                 </li>
               
                 <li>
+                  <a href="#loci.trip.SetStopNoteRequest"><span class="badge">M</span>SetStopNoteRequest</a>
+                </li>
+              
+                <li>
                   <a href="#loci.trip.SetTripDatesRequest"><span class="badge">M</span>SetTripDatesRequest</a>
+                </li>
+              
+                <li>
+                  <a href="#loci.trip.SetTripKeptRequest"><span class="badge">M</span>SetTripKeptRequest</a>
                 </li>
               
                 <li>
@@ -1607,6 +1655,10 @@
                 </li>
               
                 <li>
+                  <a href="#loci.trip.TripVersion"><span class="badge">M</span>TripVersion</a>
+                </li>
+              
+                <li>
                   <a href="#loci.trip.UpsertChecklistItemRequest"><span class="badge">M</span>UpsertChecklistItemRequest</a>
                 </li>
               
@@ -1645,6 +1697,10 @@
               
                 <li>
                   <a href="#loci.trip.TransitMode"><span class="badge">E</span>TransitMode</a>
+                </li>
+              
+                <li>
+                  <a href="#loci.trip.TripListFilter"><span class="badge">E</span>TripListFilter</a>
                 </li>
               
                 <li>
@@ -16307,6 +16363,44 @@ trip keeps its id here; clients show such comments with the trip&#39;s. </p></td
       <p></p>
 
       
+        <h3 id="loci.trip.AddDayRequest">AddDayRequest</h3>
+        <p>AddDayRequest adds an empty day after after_day_id, or at the end when it is</p><p>not set.</p>
+
+        
+          <table class="field-table">
+            <thead>
+              <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td>trip_id</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>base_version</td>
+                  <td><a href="#int64">int64</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>after_day_id</td>
+                  <td><a href="#string">string</a></td>
+                  <td>optional</td>
+                  <td><p> </p></td>
+                </tr>
+              
+            </tbody>
+          </table>
+
+          
+
+        
+      
         <h3 id="loci.trip.AddFlightRequest">AddFlightRequest</h3>
         <p></p>
 
@@ -16860,6 +16954,37 @@ closes early, or shut by then. </p></td>
 
         
       
+        <h3 id="loci.trip.DeleteTripRequest">DeleteTripRequest</h3>
+        <p></p>
+
+        
+          <table class="field-table">
+            <thead>
+              <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td>trip_id</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+            </tbody>
+          </table>
+
+          
+
+        
+      
+        <h3 id="loci.trip.DeleteTripResponse">DeleteTripResponse</h3>
+        <p></p>
+
+        
+
+        
+      
         <h3 id="loci.trip.DismissPackingSuggestionRequest">DismissPackingSuggestionRequest</h3>
         <p></p>
 
@@ -17355,6 +17480,37 @@ can hide them from SuggestPacking&#39;s output. </p></td>
 
         
       
+        <h3 id="loci.trip.GetTripVersionRequest">GetTripVersionRequest</h3>
+        <p></p>
+
+        
+          <table class="field-table">
+            <thead>
+              <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td>trip_id</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>version</td>
+                  <td><a href="#int64">int64</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+            </tbody>
+          </table>
+
+          
+
+        
+      
         <h3 id="loci.trip.ListFriendTripsRequest">ListFriendTripsRequest</h3>
         <p></p>
 
@@ -17368,6 +17524,68 @@ can hide them from SuggestPacking&#39;s output. </p></td>
                 <tr>
                   <td>pagination</td>
                   <td><a href="#loci.common.PaginationRequest">loci.common.PaginationRequest</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+            </tbody>
+          </table>
+
+          
+
+        
+      
+        <h3 id="loci.trip.ListTripVersionsRequest">ListTripVersionsRequest</h3>
+        <p></p>
+
+        
+          <table class="field-table">
+            <thead>
+              <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td>trip_id</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>pagination</td>
+                  <td><a href="#loci.common.PaginationRequest">loci.common.PaginationRequest</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+            </tbody>
+          </table>
+
+          
+
+        
+      
+        <h3 id="loci.trip.ListTripVersionsResponse">ListTripVersionsResponse</h3>
+        <p></p>
+
+        
+          <table class="field-table">
+            <thead>
+              <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td>versions</td>
+                  <td><a href="#loci.trip.TripVersion">TripVersion</a></td>
+                  <td>repeated</td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>pagination</td>
+                  <td><a href="#loci.common.PaginationMetadata">loci.common.PaginationMetadata</a></td>
                   <td></td>
                   <td><p> </p></td>
                 </tr>
@@ -17401,6 +17619,13 @@ can hide them from SuggestPacking&#39;s output. </p></td>
                   <td><a href="#bool">bool</a></td>
                   <td></td>
                   <td><p>Also list trips the caller is a member of, each with viewer_role set. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>filter</td>
+                  <td><a href="#loci.trip.TripListFilter">TripListFilter</a></td>
+                  <td></td>
+                  <td><p> </p></td>
                 </tr>
               
             </tbody>
@@ -17570,6 +17795,44 @@ day puts the stop last. </p></td>
 
         
       
+        <h3 id="loci.trip.RemoveDayRequest">RemoveDayRequest</h3>
+        <p></p>
+
+        
+          <table class="field-table">
+            <thead>
+              <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td>trip_id</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>base_version</td>
+                  <td><a href="#int64">int64</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>day_id</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+            </tbody>
+          </table>
+
+          
+
+        
+      
         <h3 id="loci.trip.RemoveFlightRequest">RemoveFlightRequest</h3>
         <p></p>
 
@@ -17680,6 +17943,44 @@ day puts the stop last. </p></td>
                 <tr>
                   <td>base_version</td>
                   <td><a href="#int64">int64</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+            </tbody>
+          </table>
+
+          
+
+        
+      
+        <h3 id="loci.trip.RenameTripRequest">RenameTripRequest</h3>
+        <p></p>
+
+        
+          <table class="field-table">
+            <thead>
+              <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td>trip_id</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>base_version</td>
+                  <td><a href="#int64">int64</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>title</td>
+                  <td><a href="#string">string</a></td>
                   <td></td>
                   <td><p> </p></td>
                 </tr>
@@ -17840,6 +18141,68 @@ day puts the stop last. </p></td>
                   <td>destination</td>
                   <td><a href="#loci.trip.FlightPlaceOption">FlightPlaceOption</a></td>
                   <td>optional</td>
+                  <td><p> </p></td>
+                </tr>
+              
+            </tbody>
+          </table>
+
+          
+
+        
+      
+        <h3 id="loci.trip.RestoreDeletedTripRequest">RestoreDeletedTripRequest</h3>
+        <p></p>
+
+        
+          <table class="field-table">
+            <thead>
+              <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td>trip_id</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+            </tbody>
+          </table>
+
+          
+
+        
+      
+        <h3 id="loci.trip.RestoreTripVersionRequest">RestoreTripVersionRequest</h3>
+        <p>RestoreTripVersionRequest makes an earlier version the current one, as a new</p><p>version on top of base_version.</p>
+
+        
+          <table class="field-table">
+            <thead>
+              <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td>trip_id</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>version</td>
+                  <td><a href="#int64">int64</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>base_version</td>
+                  <td><a href="#int64">int64</a></td>
+                  <td></td>
                   <td><p> </p></td>
                 </tr>
               
@@ -18013,6 +18376,51 @@ write with FailedPrecondition if the stored version has moved past it. </p></td>
 
         
       
+        <h3 id="loci.trip.SetStopNoteRequest">SetStopNoteRequest</h3>
+        <p>SetStopNoteRequest sets the traveller's note on a stop. An empty note clears it.</p>
+
+        
+          <table class="field-table">
+            <thead>
+              <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td>trip_id</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>base_version</td>
+                  <td><a href="#int64">int64</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>stop_id</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>note</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+            </tbody>
+          </table>
+
+          
+
+        
+      
         <h3 id="loci.trip.SetTripDatesRequest">SetTripDatesRequest</h3>
         <p>SetTripDatesRequest dates the trip and stamps each day: day N falls on</p><p>start_date + N - 1. Days are never added or removed; when the day count and</p><p>the span differ, the client offers to re-plan.</p>
 
@@ -18047,6 +18455,37 @@ write with FailedPrecondition if the stored version has moved past it. </p></td>
                 <tr>
                   <td>base_version</td>
                   <td><a href="#int64">int64</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+            </tbody>
+          </table>
+
+          
+
+        
+      
+        <h3 id="loci.trip.SetTripKeptRequest">SetTripKeptRequest</h3>
+        <p>SetTripKeptRequest keeps a trip (kept = true) or turns it back into a draft.</p>
+
+        
+          <table class="field-table">
+            <thead>
+              <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td>trip_id</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>kept</td>
+                  <td><a href="#bool">bool</a></td>
                   <td></td>
                   <td><p> </p></td>
                 </tr>
@@ -18896,6 +19335,14 @@ members on GetTrip. UNSPECIFIED on shared and friend reads. </p></td>
 owner. Set with SetTripPlanningRules; on the owner&#39;s and members&#39; reads. </p></td>
                 </tr>
               
+                <tr>
+                  <td>saved_at</td>
+                  <td><a href="#google.protobuf.Timestamp">google.protobuf.Timestamp</a></td>
+                  <td>optional</td>
+                  <td><p>When the trip was kept, with SetTripKept. Null means the trip is a draft.
+Read only: SaveTrip ignores it. </p></td>
+                </tr>
+              
             </tbody>
           </table>
 
@@ -19394,6 +19841,59 @@ and ignored by SaveTrip). Absent when the server has not looked the place
 up, or does not check places at all: render no stamp then. </p></td>
                 </tr>
               
+                <tr>
+                  <td>user_note</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p>The traveller&#39;s own note on the stop, set with SetStopNote. Separate from
+notes above, which holds the AI&#39;s rationale and is never overwritten by it. </p></td>
+                </tr>
+              
+            </tbody>
+          </table>
+
+          
+
+        
+      
+        <h3 id="loci.trip.TripVersion">TripVersion</h3>
+        <p>TripVersion is one entry in a trip's version history.</p>
+
+        
+          <table class="field-table">
+            <thead>
+              <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td>version</td>
+                  <td><a href="#int64">int64</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>created_at</td>
+                  <td><a href="#google.protobuf.Timestamp">google.protobuf.Timestamp</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>source</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p>What wrote this version, e.g. &#34;save&#34; or &#34;restore&#34;. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>summary</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p>A one-line description of what the version holds. </p></td>
+                </tr>
+              
             </tbody>
           </table>
 
@@ -19808,6 +20308,41 @@ ends.</p></td>
           </tbody>
         </table>
       
+        <h3 id="loci.trip.TripListFilter">TripListFilter</h3>
+        <p>TripListFilter narrows ListTrips.</p>
+        <table class="enum-table">
+          <thead>
+            <tr><td>Name</td><td>Number</td><td>Description</td></tr>
+          </thead>
+          <tbody>
+            
+              <tr>
+                <td>TRIP_LIST_FILTER_UNSPECIFIED</td>
+                <td>0</td>
+                <td><p>Every non-deleted trip.</p></td>
+              </tr>
+            
+              <tr>
+                <td>TRIP_LIST_FILTER_KEPT</td>
+                <td>1</td>
+                <td><p>Only trips that were kept (saved_at set).</p></td>
+              </tr>
+            
+              <tr>
+                <td>TRIP_LIST_FILTER_DRAFTS</td>
+                <td>2</td>
+                <td><p>Only trips that were not kept (saved_at null).</p></td>
+              </tr>
+            
+              <tr>
+                <td>TRIP_LIST_FILTER_DELETED</td>
+                <td>3</td>
+                <td><p>Deleted trips, for restoring. Owner only; ignores include_member.</p></td>
+              </tr>
+            
+          </tbody>
+        </table>
+      
         <h3 id="loci.trip.TripPace">TripPace</h3>
         <p>TripPace is how densely a day is packed.</p>
         <table class="enum-table">
@@ -19961,6 +20496,76 @@ updated wins.</p></td>
                 <td>ListTrips</td>
                 <td><a href="#loci.trip.ListTripsRequest">ListTripsRequest</a></td>
                 <td><a href="#loci.trip.ListTripsResponse">ListTripsResponse</a></td>
+                <td><p></p></td>
+              </tr>
+            
+              <tr>
+                <td>SetTripKept</td>
+                <td><a href="#loci.trip.SetTripKeptRequest">SetTripKeptRequest</a></td>
+                <td><a href="#loci.trip.TripDraft">TripDraft</a></td>
+                <td><p>SetTripKept keeps a trip, or turns it back into a draft. Owner only.</p></td>
+              </tr>
+            
+              <tr>
+                <td>RenameTrip</td>
+                <td><a href="#loci.trip.RenameTripRequest">RenameTripRequest</a></td>
+                <td><a href="#loci.trip.TripDraft">TripDraft</a></td>
+                <td><p>RenameTrip changes the trip&#39;s title. Takes base_version.</p></td>
+              </tr>
+            
+              <tr>
+                <td>DeleteTrip</td>
+                <td><a href="#loci.trip.DeleteTripRequest">DeleteTripRequest</a></td>
+                <td><a href="#loci.trip.DeleteTripResponse">DeleteTripResponse</a></td>
+                <td><p>DeleteTrip soft-deletes a trip. Owner only; undo with RestoreDeletedTrip.</p></td>
+              </tr>
+            
+              <tr>
+                <td>RestoreDeletedTrip</td>
+                <td><a href="#loci.trip.RestoreDeletedTripRequest">RestoreDeletedTripRequest</a></td>
+                <td><a href="#loci.trip.TripDraft">TripDraft</a></td>
+                <td><p>RestoreDeletedTrip brings back a trip deleted with DeleteTrip.</p></td>
+              </tr>
+            
+              <tr>
+                <td>AddDay</td>
+                <td><a href="#loci.trip.AddDayRequest">AddDayRequest</a></td>
+                <td><a href="#loci.trip.TripDraft">TripDraft</a></td>
+                <td><p>AddDay adds an empty day after after_day_id, or at the end.</p></td>
+              </tr>
+            
+              <tr>
+                <td>RemoveDay</td>
+                <td><a href="#loci.trip.RemoveDayRequest">RemoveDayRequest</a></td>
+                <td><a href="#loci.trip.TripDraft">TripDraft</a></td>
+                <td><p></p></td>
+              </tr>
+            
+              <tr>
+                <td>SetStopNote</td>
+                <td><a href="#loci.trip.SetStopNoteRequest">SetStopNoteRequest</a></td>
+                <td><a href="#loci.trip.TripDraft">TripDraft</a></td>
+                <td><p>SetStopNote sets the traveller&#39;s own note on a stop (TripStop.user_note).</p></td>
+              </tr>
+            
+              <tr>
+                <td>ListTripVersions</td>
+                <td><a href="#loci.trip.ListTripVersionsRequest">ListTripVersionsRequest</a></td>
+                <td><a href="#loci.trip.ListTripVersionsResponse">ListTripVersionsResponse</a></td>
+                <td><p>Version history of a trip.</p></td>
+              </tr>
+            
+              <tr>
+                <td>GetTripVersion</td>
+                <td><a href="#loci.trip.GetTripVersionRequest">GetTripVersionRequest</a></td>
+                <td><a href="#loci.trip.TripDraft">TripDraft</a></td>
+                <td><p></p></td>
+              </tr>
+            
+              <tr>
+                <td>RestoreTripVersion</td>
+                <td><a href="#loci.trip.RestoreTripVersionRequest">RestoreTripVersionRequest</a></td>
+                <td><a href="#loci.trip.TripDraft">TripDraft</a></td>
                 <td><p></p></td>
               </tr>
             
@@ -39767,40 +40372,81 @@ through an itinerary that silently lacked their calendar.</p></td>
                 <td>GetUserItineraries</td>
                 <td><a href="#loci.itinerary.GetUserItinerariesRequest">GetUserItinerariesRequest</a></td>
                 <td><a href="#loci.itinerary.GetUserItinerariesResponse">GetUserItinerariesResponse</a></td>
-                <td><p></p></td>
+                <td><p>Deprecated: use TripService kept trips.</p></td>
               </tr>
             
               <tr>
                 <td>GetItinerary</td>
                 <td><a href="#loci.itinerary.GetItineraryRequest">GetItineraryRequest</a></td>
                 <td><a href="#loci.itinerary.GetItineraryResponse">GetItineraryResponse</a></td>
-                <td><p></p></td>
+                <td><p>Deprecated: use TripService kept trips.</p></td>
               </tr>
             
               <tr>
                 <td>UpdateItinerary</td>
                 <td><a href="#loci.itinerary.UpdateItineraryRequest">UpdateItineraryRequest</a></td>
                 <td><a href="#loci.common.Response">.loci.common.Response</a></td>
-                <td><p></p></td>
+                <td><p>Deprecated: use TripService kept trips.</p></td>
               </tr>
             
               <tr>
                 <td>BookmarkItinerary</td>
                 <td><a href="#loci.itinerary.BookmarkRequest">BookmarkRequest</a></td>
                 <td><a href="#loci.common.Response">.loci.common.Response</a></td>
-                <td><p></p></td>
+                <td><p>Deprecated: use TripService kept trips.</p></td>
               </tr>
             
               <tr>
                 <td>DeleteBookmark</td>
                 <td><a href="#loci.itinerary.DeleteBookmarkRequest">DeleteBookmarkRequest</a></td>
                 <td><a href="#loci.common.Response">.loci.common.Response</a></td>
-                <td><p></p></td>
+                <td><p>Deprecated: use TripService kept trips.</p></td>
               </tr>
             
           </tbody>
         </table>
 
+        
+          
+          
+          <h4>Methods with deprecated option</h4>
+          <table>
+            <thead>
+              <tr>
+                <td>Method Name</td>
+                <td>Option</td>
+              </tr>
+            </thead>
+            <tbody>
+            
+              <tr>
+                <td>GetUserItineraries</td>
+                <td><p>true</p></td>
+              </tr>
+            
+              <tr>
+                <td>GetItinerary</td>
+                <td><p>true</p></td>
+              </tr>
+            
+              <tr>
+                <td>UpdateItinerary</td>
+                <td><p>true</p></td>
+              </tr>
+            
+              <tr>
+                <td>BookmarkItinerary</td>
+                <td><p>true</p></td>
+              </tr>
+            
+              <tr>
+                <td>DeleteBookmark</td>
+                <td><p>true</p></td>
+              </tr>
+            
+            </tbody>
+          </table>
+          
         
     
       

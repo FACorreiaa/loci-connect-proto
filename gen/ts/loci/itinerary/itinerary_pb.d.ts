@@ -910,7 +910,10 @@ export declare const ItineraryService: GenService<{
     output: typeof ResponseSchema;
   },
   /**
+   * Deprecated: use TripService kept trips.
+   *
    * @generated from rpc loci.itinerary.ItineraryService.GetUserItineraries
+   * @deprecated
    */
   getUserItineraries: {
     methodKind: "unary";
@@ -918,7 +921,10 @@ export declare const ItineraryService: GenService<{
     output: typeof GetUserItinerariesResponseSchema;
   },
   /**
+   * Deprecated: use TripService kept trips.
+   *
    * @generated from rpc loci.itinerary.ItineraryService.GetItinerary
+   * @deprecated
    */
   getItinerary: {
     methodKind: "unary";
@@ -926,7 +932,10 @@ export declare const ItineraryService: GenService<{
     output: typeof GetItineraryResponseSchema;
   },
   /**
+   * Deprecated: use TripService kept trips.
+   *
    * @generated from rpc loci.itinerary.ItineraryService.UpdateItinerary
+   * @deprecated
    */
   updateItinerary: {
     methodKind: "unary";
@@ -934,7 +943,10 @@ export declare const ItineraryService: GenService<{
     output: typeof ResponseSchema;
   },
   /**
+   * Deprecated: use TripService kept trips.
+   *
    * @generated from rpc loci.itinerary.ItineraryService.BookmarkItinerary
+   * @deprecated
    */
   bookmarkItinerary: {
     methodKind: "unary";
@@ -942,7 +954,10 @@ export declare const ItineraryService: GenService<{
     output: typeof ResponseSchema;
   },
   /**
+   * Deprecated: use TripService kept trips.
+   *
    * @generated from rpc loci.itinerary.ItineraryService.DeleteBookmark
+   * @deprecated
    */
   deleteBookmark: {
     methodKind: "unary";
