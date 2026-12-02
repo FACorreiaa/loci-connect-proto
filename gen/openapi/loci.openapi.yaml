@@ -4875,6 +4875,7 @@ paths:
       tags:
         - loci.itinerary.ItineraryService
       summary: BookmarkItinerary
+      description: 'Deprecated: use TripService kept trips.'
       operationId: loci.itinerary.ItineraryService.BookmarkItinerary
       parameters:
         - name: Connect-Protocol-Version
@@ -4905,6 +4906,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/loci.common.Response'
+      deprecated: true
   /loci.itinerary.ItineraryService/CreateList:
     post:
       tags:
@@ -4945,6 +4947,7 @@ paths:
       tags:
         - loci.itinerary.ItineraryService
       summary: DeleteBookmark
+      description: 'Deprecated: use TripService kept trips.'
       operationId: loci.itinerary.ItineraryService.DeleteBookmark
       parameters:
         - name: Connect-Protocol-Version
@@ -4975,11 +4978,13 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/loci.common.Response'
+      deprecated: true
   /loci.itinerary.ItineraryService/GetItinerary:
     post:
       tags:
         - loci.itinerary.ItineraryService
       summary: GetItinerary
+      description: 'Deprecated: use TripService kept trips.'
       operationId: loci.itinerary.ItineraryService.GetItinerary
       parameters:
         - name: Connect-Protocol-Version
@@ -5010,6 +5015,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/loci.itinerary.GetItineraryResponse'
+      deprecated: true
   /loci.itinerary.ItineraryService/GetList:
     post:
       tags:
@@ -5050,6 +5056,7 @@ paths:
       tags:
         - loci.itinerary.ItineraryService
       summary: GetUserItineraries
+      description: 'Deprecated: use TripService kept trips.'
       operationId: loci.itinerary.ItineraryService.GetUserItineraries
       parameters:
         - name: Connect-Protocol-Version
@@ -5080,6 +5087,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/loci.itinerary.GetUserItinerariesResponse'
+      deprecated: true
   /loci.itinerary.ItineraryService/GetUserLists:
     post:
       tags:
@@ -5120,6 +5128,7 @@ paths:
       tags:
         - loci.itinerary.ItineraryService
       summary: UpdateItinerary
+      description: 'Deprecated: use TripService kept trips.'
       operationId: loci.itinerary.ItineraryService.UpdateItinerary
       parameters:
         - name: Connect-Protocol-Version
@@ -5150,6 +5159,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/loci.common.Response'
+      deprecated: true
   /loci.itinerary.ItineraryService/UpdateList:
     post:
       tags:
@@ -10981,6 +10991,42 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/loci.trip.AcceptTripInviteResponse'
+  /loci.trip.TripService/AddDay:
+    post:
+      tags:
+        - loci.trip.TripService
+      summary: AddDay
+      description: AddDay adds an empty day after after_day_id, or at the end.
+      operationId: loci.trip.TripService.AddDay
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          required: true
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+        - name: Connect-Timeout-Ms
+          in: header
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/loci.trip.AddDayRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/loci.trip.TripDraft'
   /loci.trip.TripService/AddFlight:
     post:
       tags:
@@ -11272,6 +11318,42 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/loci.trip.DeleteChecklistItemResponse'
+  /loci.trip.TripService/DeleteTrip:
+    post:
+      tags:
+        - loci.trip.TripService
+      summary: DeleteTrip
+      description: DeleteTrip soft-deletes a trip. Owner only; undo with RestoreDeletedTrip.
+      operationId: loci.trip.TripService.DeleteTrip
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          required: true
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+        - name: Connect-Timeout-Ms
+          in: header
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/loci.trip.DeleteTripRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/loci.trip.DeleteTripResponse'
   /loci.trip.TripService/DeleteTripComment:
     post:
       tags:
@@ -11687,6 +11769,41 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/loci.trip.TripInvitePreview'
+  /loci.trip.TripService/GetTripVersion:
+    post:
+      tags:
+        - loci.trip.TripService
+      summary: GetTripVersion
+      operationId: loci.trip.TripService.GetTripVersion
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          required: true
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+        - name: Connect-Timeout-Ms
+          in: header
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/loci.trip.GetTripVersionRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/loci.trip.TripDraft'
   /loci.trip.TripService/ListFriendTrips:
     post:
       tags:
@@ -11832,6 +11949,42 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/loci.trip.ListTripMembersResponse'
+  /loci.trip.TripService/ListTripVersions:
+    post:
+      tags:
+        - loci.trip.TripService
+      summary: ListTripVersions
+      description: Version history of a trip.
+      operationId: loci.trip.TripService.ListTripVersions
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          required: true
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+        - name: Connect-Timeout-Ms
+          in: header
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/loci.trip.ListTripVersionsRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/loci.trip.ListTripVersionsResponse'
   /loci.trip.TripService/ListTrips:
     post:
       tags:
@@ -11925,6 +12078,41 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/loci.trip.MoveStopRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/loci.trip.TripDraft'
+  /loci.trip.TripService/RemoveDay:
+    post:
+      tags:
+        - loci.trip.TripService
+      summary: RemoveDay
+      operationId: loci.trip.TripService.RemoveDay
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          required: true
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+        - name: Connect-Timeout-Ms
+          in: header
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/loci.trip.RemoveDayRequest'
         required: true
       responses:
         default:
@@ -12068,6 +12256,42 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/loci.trip.RenameStopRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/loci.trip.TripDraft'
+  /loci.trip.TripService/RenameTrip:
+    post:
+      tags:
+        - loci.trip.TripService
+      summary: RenameTrip
+      description: RenameTrip changes the trip's title. Takes base_version.
+      operationId: loci.trip.TripService.RenameTrip
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          required: true
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+        - name: Connect-Timeout-Ms
+          in: header
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/loci.trip.RenameTripRequest'
         required: true
       responses:
         default:
@@ -12262,6 +12486,77 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/loci.trip.ResolveTripCommentReportResponse'
+  /loci.trip.TripService/RestoreDeletedTrip:
+    post:
+      tags:
+        - loci.trip.TripService
+      summary: RestoreDeletedTrip
+      description: RestoreDeletedTrip brings back a trip deleted with DeleteTrip.
+      operationId: loci.trip.TripService.RestoreDeletedTrip
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          required: true
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+        - name: Connect-Timeout-Ms
+          in: header
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/loci.trip.RestoreDeletedTripRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/loci.trip.TripDraft'
+  /loci.trip.TripService/RestoreTripVersion:
+    post:
+      tags:
+        - loci.trip.TripService
+      summary: RestoreTripVersion
+      operationId: loci.trip.TripService.RestoreTripVersion
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          required: true
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+        - name: Connect-Timeout-Ms
+          in: header
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/loci.trip.RestoreTripVersionRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/loci.trip.TripDraft'
   /loci.trip.TripService/RevokeTripInvite:
     post:
       tags:
@@ -12439,6 +12734,42 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/loci.trip.TripDraft'
+  /loci.trip.TripService/SetStopNote:
+    post:
+      tags:
+        - loci.trip.TripService
+      summary: SetStopNote
+      description: SetStopNote sets the traveller's own note on a stop (TripStop.user_note).
+      operationId: loci.trip.TripService.SetStopNote
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          required: true
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+        - name: Connect-Timeout-Ms
+          in: header
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/loci.trip.SetStopNoteRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/loci.trip.TripDraft'
   /loci.trip.TripService/SetTripDates:
     post:
       tags:
@@ -12463,6 +12794,42 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/loci.trip.SetTripDatesRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/loci.trip.TripDraft'
+  /loci.trip.TripService/SetTripKept:
+    post:
+      tags:
+        - loci.trip.TripService
+      summary: SetTripKept
+      description: SetTripKept keeps a trip, or turns it back into a draft. Owner only.
+      operationId: loci.trip.TripService.SetTripKept
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          required: true
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+        - name: Connect-Timeout-Ms
+          in: header
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/loci.trip.SetTripKeptRequest'
         required: true
       responses:
         default:
@@ -36135,6 +36502,31 @@ components:
           $ref: '#/components/schemas/loci.trip.TripRole'
       title: AcceptTripInviteResponse
       additionalProperties: false
+    loci.trip.AddDayRequest:
+      type: object
+      properties:
+        tripId:
+          type: string
+          title: trip_id
+          format: uuid
+        baseVersion:
+          type:
+            - integer
+            - string
+          title: base_version
+          minimum: 0
+          format: int64
+        afterDayId:
+          type:
+            - string
+            - "null"
+          title: after_day_id
+          format: uuid
+      title: AddDayRequest
+      additionalProperties: false
+      description: |-
+        AddDayRequest adds an empty day after after_day_id, or at the end when it is
+         not set.
     loci.trip.AddFlightRequest:
       type: object
       properties:
@@ -36509,6 +36901,19 @@ components:
       type: object
       title: DeleteTripCommentResponse
       additionalProperties: false
+    loci.trip.DeleteTripRequest:
+      type: object
+      properties:
+        tripId:
+          type: string
+          title: trip_id
+          format: uuid
+      title: DeleteTripRequest
+      additionalProperties: false
+    loci.trip.DeleteTripResponse:
+      type: object
+      title: DeleteTripResponse
+      additionalProperties: false
     loci.trip.DismissPackingSuggestionRequest:
       type: object
       properties:
@@ -36801,6 +37206,22 @@ components:
           minLength: 1
       title: GetTripRequest
       additionalProperties: false
+    loci.trip.GetTripVersionRequest:
+      type: object
+      properties:
+        tripId:
+          type: string
+          title: trip_id
+          format: uuid
+        version:
+          type:
+            - integer
+            - string
+          title: version
+          minimum: 0
+          format: int64
+      title: GetTripVersionRequest
+      additionalProperties: false
     loci.trip.ListFriendTripsRequest:
       type: object
       properties:
@@ -36901,6 +37322,33 @@ components:
           description: The owner first, then members by joining order.
       title: ListTripMembersResponse
       additionalProperties: false
+    loci.trip.ListTripVersionsRequest:
+      type: object
+      properties:
+        tripId:
+          type: string
+          title: trip_id
+          format: uuid
+        pagination:
+          title: pagination
+          $ref: '#/components/schemas/loci.common.PaginationRequest'
+      title: ListTripVersionsRequest
+      required:
+        - pagination
+      additionalProperties: false
+    loci.trip.ListTripVersionsResponse:
+      type: object
+      properties:
+        versions:
+          type: array
+          items:
+            $ref: '#/components/schemas/loci.trip.TripVersion'
+          title: versions
+        pagination:
+          title: pagination
+          $ref: '#/components/schemas/loci.common.PaginationMetadata'
+      title: ListTripVersionsResponse
+      additionalProperties: false
     loci.trip.ListTripsRequest:
       type: object
       properties:
@@ -36911,6 +37359,9 @@ components:
           type: boolean
           title: include_member
           description: Also list trips the caller is a member of, each with viewer_role set.
+        filter:
+          title: filter
+          $ref: '#/components/schemas/loci.trip.TripListFilter'
       title: ListTripsRequest
       required:
         - pagination
@@ -37019,6 +37470,26 @@ components:
         PackingSuggestion is one suggested item, with the reason this trip earned it.
          The reason is not decoration: a suggestion the user cannot evaluate is noise,
          and they need enough to disagree with it.
+    loci.trip.RemoveDayRequest:
+      type: object
+      properties:
+        tripId:
+          type: string
+          title: trip_id
+          format: uuid
+        baseVersion:
+          type:
+            - integer
+            - string
+          title: base_version
+          minimum: 0
+          format: int64
+        dayId:
+          type: string
+          title: day_id
+          format: uuid
+      title: RemoveDayRequest
+      additionalProperties: false
     loci.trip.RemoveFlightRequest:
       type: object
       properties:
@@ -37107,6 +37578,27 @@ components:
           minimum: 0
           format: int64
       title: RenameStopRequest
+      additionalProperties: false
+    loci.trip.RenameTripRequest:
+      type: object
+      properties:
+        tripId:
+          type: string
+          title: trip_id
+          format: uuid
+        baseVersion:
+          type:
+            - integer
+            - string
+          title: base_version
+          minimum: 0
+          format: int64
+        title:
+          type: string
+          title: title
+          maxLength: 120
+          minLength: 1
+      title: RenameTripRequest
       additionalProperties: false
     loci.trip.ReorderStopsRequest:
       type: object
@@ -37288,6 +37780,41 @@ components:
       type: object
       title: ResolveTripCommentReportResponse
       additionalProperties: false
+    loci.trip.RestoreDeletedTripRequest:
+      type: object
+      properties:
+        tripId:
+          type: string
+          title: trip_id
+          format: uuid
+      title: RestoreDeletedTripRequest
+      additionalProperties: false
+    loci.trip.RestoreTripVersionRequest:
+      type: object
+      properties:
+        tripId:
+          type: string
+          title: trip_id
+          format: uuid
+        version:
+          type:
+            - integer
+            - string
+          title: version
+          minimum: 0
+          format: int64
+        baseVersion:
+          type:
+            - integer
+            - string
+          title: base_version
+          minimum: 0
+          format: int64
+      title: RestoreTripVersionRequest
+      additionalProperties: false
+      description: |-
+        RestoreTripVersionRequest makes an earlier version the current one, as a new
+         version on top of base_version.
     loci.trip.RevokeTripInviteRequest:
       type: object
       properties:
@@ -37401,6 +37928,31 @@ components:
       required:
         - stay
       additionalProperties: false
+    loci.trip.SetStopNoteRequest:
+      type: object
+      properties:
+        tripId:
+          type: string
+          title: trip_id
+          format: uuid
+        baseVersion:
+          type:
+            - integer
+            - string
+          title: base_version
+          minimum: 0
+          format: int64
+        stopId:
+          type: string
+          title: stop_id
+          format: uuid
+        note:
+          type: string
+          title: note
+          maxLength: 2000
+      title: SetStopNoteRequest
+      additionalProperties: false
+      description: SetStopNoteRequest sets the traveller's note on a stop. An empty note clears it.
     loci.trip.SetTripDatesRequest:
       type: object
       properties:
@@ -37431,6 +37983,19 @@ components:
          start_date + N - 1. Days are never added or removed; when the day count and
          the span differ, the client offers to re-plan.
         set_trip_dates.end_after_start // end_date must not be before start_date
+    loci.trip.SetTripKeptRequest:
+      type: object
+      properties:
+        tripId:
+          type: string
+          title: trip_id
+          format: uuid
+        kept:
+          type: boolean
+          title: kept
+      title: SetTripKeptRequest
+      additionalProperties: false
+      description: SetTripKeptRequest keeps a trip (kept = true) or turns it back into a draft.
     loci.trip.SetTripPlanningRulesRequest:
       type: object
       properties:
@@ -38115,6 +38680,14 @@ components:
           description: |-
             Whether co-planners may apply suggestions themselves, not only the
              owner. Set with SetTripPlanningRules; on the owner's and members' reads.
+        savedAt:
+          oneOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+            - type: "null"
+          title: saved_at
+          description: |-
+            When the trip was kept, with SetTripKept. Null means the trip is a draft.
+             Read only: SaveTrip ignores it.
       title: TripDraft
       additionalProperties: false
       description: |-
@@ -38354,6 +38927,15 @@ components:
       title: TripLeg
       additionalProperties: false
       description: TripLeg is travel between two consecutive places in a multi-city trip.
+    loci.trip.TripListFilter:
+      type: string
+      title: TripListFilter
+      enum:
+        - TRIP_LIST_FILTER_UNSPECIFIED
+        - TRIP_LIST_FILTER_KEPT
+        - TRIP_LIST_FILTER_DRAFTS
+        - TRIP_LIST_FILTER_DELETED
+      description: TripListFilter narrows ListTrips.
     loci.trip.TripMember:
       type: object
       properties:
@@ -38626,6 +39208,13 @@ components:
             What the map says about this stop (read side only; computed on every read
              and ignored by SaveTrip). Absent when the server has not looked the place
              up, or does not check places at all: render no stamp then.
+        userNote:
+          type: string
+          title: user_note
+          maxLength: 2000
+          description: |-
+            The traveller's own note on the stop, set with SetStopNote. Separate from
+             notes above, which holds the AI's rationale and is never overwritten by it.
       title: TripStop
       additionalProperties: false
       description: TripStop is a single place on a day's timeline.
@@ -38637,6 +39226,29 @@ components:
         - TRIP_STOP_STATUS_OPEN
         - TRIP_STOP_STATUS_DONE
         - TRIP_STOP_STATUS_SKIPPED
+    loci.trip.TripVersion:
+      type: object
+      properties:
+        version:
+          type:
+            - integer
+            - string
+          title: version
+          format: int64
+        createdAt:
+          title: created_at
+          $ref: '#/components/schemas/google.protobuf.Timestamp'
+        source:
+          type: string
+          title: source
+          description: What wrote this version, e.g. "save" or "restore".
+        summary:
+          type: string
+          title: summary
+          description: A one-line description of what the version holds.
+      title: TripVersion
+      additionalProperties: false
+      description: TripVersion is one entry in a trip's version history.
     loci.trip.TripVisibility:
       type: string
       title: TripVisibility

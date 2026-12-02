@@ -30,19 +30,24 @@ public protocol Loci_Itinerary_ItineraryServiceClientInterface: Sendable {
     @available(iOS 13, *)
     func `updateListItem`(request: Loci_Itinerary_UpdateListItemRequest, headers: Connect.Headers) async -> ResponseMessage<Loci_Common_Response>
 
-    @available(iOS 13, *)
+    /// Deprecated: use TripService kept trips.
+    @available(iOS, introduced: 13, deprecated: 13, message: "This RPC has been marked as deprecated in its `.proto` file.")
     func `getUserItineraries`(request: Loci_Itinerary_GetUserItinerariesRequest, headers: Connect.Headers) async -> ResponseMessage<Loci_Itinerary_GetUserItinerariesResponse>
 
-    @available(iOS 13, *)
+    /// Deprecated: use TripService kept trips.
+    @available(iOS, introduced: 13, deprecated: 13, message: "This RPC has been marked as deprecated in its `.proto` file.")
     func `getItinerary`(request: Loci_Itinerary_GetItineraryRequest, headers: Connect.Headers) async -> ResponseMessage<Loci_Itinerary_GetItineraryResponse>
 
-    @available(iOS 13, *)
+    /// Deprecated: use TripService kept trips.
+    @available(iOS, introduced: 13, deprecated: 13, message: "This RPC has been marked as deprecated in its `.proto` file.")
     func `updateItinerary`(request: Loci_Itinerary_UpdateItineraryRequest, headers: Connect.Headers) async -> ResponseMessage<Loci_Common_Response>
 
-    @available(iOS 13, *)
+    /// Deprecated: use TripService kept trips.
+    @available(iOS, introduced: 13, deprecated: 13, message: "This RPC has been marked as deprecated in its `.proto` file.")
     func `bookmarkItinerary`(request: Loci_Itinerary_BookmarkRequest, headers: Connect.Headers) async -> ResponseMessage<Loci_Common_Response>
 
-    @available(iOS 13, *)
+    /// Deprecated: use TripService kept trips.
+    @available(iOS, introduced: 13, deprecated: 13, message: "This RPC has been marked as deprecated in its `.proto` file.")
     func `deleteBookmark`(request: Loci_Itinerary_DeleteBookmarkRequest, headers: Connect.Headers) async -> ResponseMessage<Loci_Common_Response>
 }
 
@@ -84,27 +89,27 @@ public final class Loci_Itinerary_ItineraryServiceClient: Loci_Itinerary_Itinera
         return await self.client.unary(path: "/loci.itinerary.ItineraryService/UpdateListItem", idempotencyLevel: .unknown, request: request, headers: headers)
     }
 
-    @available(iOS 13, *)
+    @available(iOS, introduced: 13, deprecated: 13, message: "This RPC has been marked as deprecated in its `.proto` file.")
     public func `getUserItineraries`(request: Loci_Itinerary_GetUserItinerariesRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<Loci_Itinerary_GetUserItinerariesResponse> {
         return await self.client.unary(path: "/loci.itinerary.ItineraryService/GetUserItineraries", idempotencyLevel: .unknown, request: request, headers: headers)
     }
 
-    @available(iOS 13, *)
+    @available(iOS, introduced: 13, deprecated: 13, message: "This RPC has been marked as deprecated in its `.proto` file.")
     public func `getItinerary`(request: Loci_Itinerary_GetItineraryRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<Loci_Itinerary_GetItineraryResponse> {
         return await self.client.unary(path: "/loci.itinerary.ItineraryService/GetItinerary", idempotencyLevel: .unknown, request: request, headers: headers)
     }
 
-    @available(iOS 13, *)
+    @available(iOS, introduced: 13, deprecated: 13, message: "This RPC has been marked as deprecated in its `.proto` file.")
     public func `updateItinerary`(request: Loci_Itinerary_UpdateItineraryRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<Loci_Common_Response> {
         return await self.client.unary(path: "/loci.itinerary.ItineraryService/UpdateItinerary", idempotencyLevel: .unknown, request: request, headers: headers)
     }
 
-    @available(iOS 13, *)
+    @available(iOS, introduced: 13, deprecated: 13, message: "This RPC has been marked as deprecated in its `.proto` file.")
     public func `bookmarkItinerary`(request: Loci_Itinerary_BookmarkRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<Loci_Common_Response> {
         return await self.client.unary(path: "/loci.itinerary.ItineraryService/BookmarkItinerary", idempotencyLevel: .unknown, request: request, headers: headers)
     }
 
-    @available(iOS 13, *)
+    @available(iOS, introduced: 13, deprecated: 13, message: "This RPC has been marked as deprecated in its `.proto` file.")
     public func `deleteBookmark`(request: Loci_Itinerary_DeleteBookmarkRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<Loci_Common_Response> {
         return await self.client.unary(path: "/loci.itinerary.ItineraryService/DeleteBookmark", idempotencyLevel: .unknown, request: request, headers: headers)
     }

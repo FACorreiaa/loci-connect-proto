@@ -200,6 +200,14 @@ export declare type TripStop = Message<"loci.trip.TripStop"> & {
    * @generated from field: optional loci.trip.StopCheck check = 17;
    */
   check?: StopCheck;
+
+  /**
+   * The traveller's own note on the stop, set with SetStopNote. Separate from
+   * notes above, which holds the AI's rationale and is never overwritten by it.
+   *
+   * @generated from field: string user_note = 18;
+   */
+  userNote: string;
 };
 
 /**
@@ -1205,6 +1213,14 @@ export declare type TripDraft = Message<"loci.trip.TripDraft"> & {
    * @generated from field: bool co_planners_may_apply = 24;
    */
   coPlannersMayApply: boolean;
+
+  /**
+   * When the trip was kept, with SetTripKept. Null means the trip is a draft.
+   * Read only: SaveTrip ignores it.
+   *
+   * @generated from field: optional google.protobuf.Timestamp saved_at = 25;
+   */
+  savedAt?: Timestamp;
 };
 
 /**
@@ -1593,6 +1609,11 @@ export declare type ListTripsRequest = Message<"loci.trip.ListTripsRequest"> & {
    * @generated from field: bool include_member = 2;
    */
   includeMember: boolean;
+
+  /**
+   * @generated from field: loci.trip.TripListFilter filter = 3;
+   */
+  filter: TripListFilter;
 };
 
 /**
@@ -2412,6 +2433,316 @@ export declare type ReplaceStopRequest = Message<"loci.trip.ReplaceStopRequest">
 export declare const ReplaceStopRequestSchema: GenMessage<ReplaceStopRequest>;
 
 /**
+ * SetTripKeptRequest keeps a trip (kept = true) or turns it back into a draft.
+ *
+ * @generated from message loci.trip.SetTripKeptRequest
+ */
+export declare type SetTripKeptRequest = Message<"loci.trip.SetTripKeptRequest"> & {
+  /**
+   * @generated from field: string trip_id = 1;
+   */
+  tripId: string;
+
+  /**
+   * @generated from field: bool kept = 2;
+   */
+  kept: boolean;
+};
+
+/**
+ * Describes the message loci.trip.SetTripKeptRequest.
+ * Use `create(SetTripKeptRequestSchema)` to create a new message.
+ */
+export declare const SetTripKeptRequestSchema: GenMessage<SetTripKeptRequest>;
+
+/**
+ * @generated from message loci.trip.RenameTripRequest
+ */
+export declare type RenameTripRequest = Message<"loci.trip.RenameTripRequest"> & {
+  /**
+   * @generated from field: string trip_id = 1;
+   */
+  tripId: string;
+
+  /**
+   * @generated from field: int64 base_version = 2;
+   */
+  baseVersion: bigint;
+
+  /**
+   * @generated from field: string title = 3;
+   */
+  title: string;
+};
+
+/**
+ * Describes the message loci.trip.RenameTripRequest.
+ * Use `create(RenameTripRequestSchema)` to create a new message.
+ */
+export declare const RenameTripRequestSchema: GenMessage<RenameTripRequest>;
+
+/**
+ * @generated from message loci.trip.DeleteTripRequest
+ */
+export declare type DeleteTripRequest = Message<"loci.trip.DeleteTripRequest"> & {
+  /**
+   * @generated from field: string trip_id = 1;
+   */
+  tripId: string;
+};
+
+/**
+ * Describes the message loci.trip.DeleteTripRequest.
+ * Use `create(DeleteTripRequestSchema)` to create a new message.
+ */
+export declare const DeleteTripRequestSchema: GenMessage<DeleteTripRequest>;
+
+/**
+ * @generated from message loci.trip.DeleteTripResponse
+ */
+export declare type DeleteTripResponse = Message<"loci.trip.DeleteTripResponse"> & {
+};
+
+/**
+ * Describes the message loci.trip.DeleteTripResponse.
+ * Use `create(DeleteTripResponseSchema)` to create a new message.
+ */
+export declare const DeleteTripResponseSchema: GenMessage<DeleteTripResponse>;
+
+/**
+ * @generated from message loci.trip.RestoreDeletedTripRequest
+ */
+export declare type RestoreDeletedTripRequest = Message<"loci.trip.RestoreDeletedTripRequest"> & {
+  /**
+   * @generated from field: string trip_id = 1;
+   */
+  tripId: string;
+};
+
+/**
+ * Describes the message loci.trip.RestoreDeletedTripRequest.
+ * Use `create(RestoreDeletedTripRequestSchema)` to create a new message.
+ */
+export declare const RestoreDeletedTripRequestSchema: GenMessage<RestoreDeletedTripRequest>;
+
+/**
+ * AddDayRequest adds an empty day after after_day_id, or at the end when it is
+ * not set.
+ *
+ * @generated from message loci.trip.AddDayRequest
+ */
+export declare type AddDayRequest = Message<"loci.trip.AddDayRequest"> & {
+  /**
+   * @generated from field: string trip_id = 1;
+   */
+  tripId: string;
+
+  /**
+   * @generated from field: int64 base_version = 2;
+   */
+  baseVersion: bigint;
+
+  /**
+   * @generated from field: optional string after_day_id = 3;
+   */
+  afterDayId?: string;
+};
+
+/**
+ * Describes the message loci.trip.AddDayRequest.
+ * Use `create(AddDayRequestSchema)` to create a new message.
+ */
+export declare const AddDayRequestSchema: GenMessage<AddDayRequest>;
+
+/**
+ * @generated from message loci.trip.RemoveDayRequest
+ */
+export declare type RemoveDayRequest = Message<"loci.trip.RemoveDayRequest"> & {
+  /**
+   * @generated from field: string trip_id = 1;
+   */
+  tripId: string;
+
+  /**
+   * @generated from field: int64 base_version = 2;
+   */
+  baseVersion: bigint;
+
+  /**
+   * @generated from field: string day_id = 3;
+   */
+  dayId: string;
+};
+
+/**
+ * Describes the message loci.trip.RemoveDayRequest.
+ * Use `create(RemoveDayRequestSchema)` to create a new message.
+ */
+export declare const RemoveDayRequestSchema: GenMessage<RemoveDayRequest>;
+
+/**
+ * SetStopNoteRequest sets the traveller's note on a stop. An empty note clears it.
+ *
+ * @generated from message loci.trip.SetStopNoteRequest
+ */
+export declare type SetStopNoteRequest = Message<"loci.trip.SetStopNoteRequest"> & {
+  /**
+   * @generated from field: string trip_id = 1;
+   */
+  tripId: string;
+
+  /**
+   * @generated from field: int64 base_version = 2;
+   */
+  baseVersion: bigint;
+
+  /**
+   * @generated from field: string stop_id = 3;
+   */
+  stopId: string;
+
+  /**
+   * @generated from field: string note = 4;
+   */
+  note: string;
+};
+
+/**
+ * Describes the message loci.trip.SetStopNoteRequest.
+ * Use `create(SetStopNoteRequestSchema)` to create a new message.
+ */
+export declare const SetStopNoteRequestSchema: GenMessage<SetStopNoteRequest>;
+
+/**
+ * TripVersion is one entry in a trip's version history.
+ *
+ * @generated from message loci.trip.TripVersion
+ */
+export declare type TripVersion = Message<"loci.trip.TripVersion"> & {
+  /**
+   * @generated from field: int64 version = 1;
+   */
+  version: bigint;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp created_at = 2;
+   */
+  createdAt?: Timestamp;
+
+  /**
+   * What wrote this version, e.g. "save" or "restore".
+   *
+   * @generated from field: string source = 3;
+   */
+  source: string;
+
+  /**
+   * A one-line description of what the version holds.
+   *
+   * @generated from field: string summary = 4;
+   */
+  summary: string;
+};
+
+/**
+ * Describes the message loci.trip.TripVersion.
+ * Use `create(TripVersionSchema)` to create a new message.
+ */
+export declare const TripVersionSchema: GenMessage<TripVersion>;
+
+/**
+ * @generated from message loci.trip.ListTripVersionsRequest
+ */
+export declare type ListTripVersionsRequest = Message<"loci.trip.ListTripVersionsRequest"> & {
+  /**
+   * @generated from field: string trip_id = 1;
+   */
+  tripId: string;
+
+  /**
+   * @generated from field: loci.common.PaginationRequest pagination = 2;
+   */
+  pagination?: PaginationRequest;
+};
+
+/**
+ * Describes the message loci.trip.ListTripVersionsRequest.
+ * Use `create(ListTripVersionsRequestSchema)` to create a new message.
+ */
+export declare const ListTripVersionsRequestSchema: GenMessage<ListTripVersionsRequest>;
+
+/**
+ * @generated from message loci.trip.ListTripVersionsResponse
+ */
+export declare type ListTripVersionsResponse = Message<"loci.trip.ListTripVersionsResponse"> & {
+  /**
+   * @generated from field: repeated loci.trip.TripVersion versions = 1;
+   */
+  versions: TripVersion[];
+
+  /**
+   * @generated from field: loci.common.PaginationMetadata pagination = 2;
+   */
+  pagination?: PaginationMetadata;
+};
+
+/**
+ * Describes the message loci.trip.ListTripVersionsResponse.
+ * Use `create(ListTripVersionsResponseSchema)` to create a new message.
+ */
+export declare const ListTripVersionsResponseSchema: GenMessage<ListTripVersionsResponse>;
+
+/**
+ * @generated from message loci.trip.GetTripVersionRequest
+ */
+export declare type GetTripVersionRequest = Message<"loci.trip.GetTripVersionRequest"> & {
+  /**
+   * @generated from field: string trip_id = 1;
+   */
+  tripId: string;
+
+  /**
+   * @generated from field: int64 version = 2;
+   */
+  version: bigint;
+};
+
+/**
+ * Describes the message loci.trip.GetTripVersionRequest.
+ * Use `create(GetTripVersionRequestSchema)` to create a new message.
+ */
+export declare const GetTripVersionRequestSchema: GenMessage<GetTripVersionRequest>;
+
+/**
+ * RestoreTripVersionRequest makes an earlier version the current one, as a new
+ * version on top of base_version.
+ *
+ * @generated from message loci.trip.RestoreTripVersionRequest
+ */
+export declare type RestoreTripVersionRequest = Message<"loci.trip.RestoreTripVersionRequest"> & {
+  /**
+   * @generated from field: string trip_id = 1;
+   */
+  tripId: string;
+
+  /**
+   * @generated from field: int64 version = 2;
+   */
+  version: bigint;
+
+  /**
+   * @generated from field: int64 base_version = 3;
+   */
+  baseVersion: bigint;
+};
+
+/**
+ * Describes the message loci.trip.RestoreTripVersionRequest.
+ * Use `create(RestoreTripVersionRequestSchema)` to create a new message.
+ */
+export declare const RestoreTripVersionRequestSchema: GenMessage<RestoreTripVersionRequest>;
+
+/**
  * @generated from message loci.trip.ExportTripRequest
  */
 export declare type ExportTripRequest = Message<"loci.trip.ExportTripRequest"> & {
@@ -2896,6 +3227,46 @@ export enum ChecklistItemKind {
 export declare const ChecklistItemKindSchema: GenEnum<ChecklistItemKind>;
 
 /**
+ * TripListFilter narrows ListTrips.
+ *
+ * @generated from enum loci.trip.TripListFilter
+ */
+export enum TripListFilter {
+  /**
+   * Every non-deleted trip.
+   *
+   * @generated from enum value: TRIP_LIST_FILTER_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * Only trips that were kept (saved_at set).
+   *
+   * @generated from enum value: TRIP_LIST_FILTER_KEPT = 1;
+   */
+  KEPT = 1,
+
+  /**
+   * Only trips that were not kept (saved_at null).
+   *
+   * @generated from enum value: TRIP_LIST_FILTER_DRAFTS = 2;
+   */
+  DRAFTS = 2,
+
+  /**
+   * Deleted trips, for restoring. Owner only; ignores include_member.
+   *
+   * @generated from enum value: TRIP_LIST_FILTER_DELETED = 3;
+   */
+  DELETED = 3,
+}
+
+/**
+ * Describes the enum loci.trip.TripListFilter.
+ */
+export declare const TripListFilterSchema: GenEnum<TripListFilter>;
+
+/**
  * ExportFormat selects the export artifact.
  *
  * @generated from enum loci.trip.ExportFormat
@@ -2976,6 +3347,100 @@ export declare const TripService: GenService<{
     methodKind: "unary";
     input: typeof ListTripsRequestSchema;
     output: typeof ListTripsResponseSchema;
+  },
+  /**
+   * SetTripKept keeps a trip, or turns it back into a draft. Owner only.
+   *
+   * @generated from rpc loci.trip.TripService.SetTripKept
+   */
+  setTripKept: {
+    methodKind: "unary";
+    input: typeof SetTripKeptRequestSchema;
+    output: typeof TripDraftSchema;
+  },
+  /**
+   * RenameTrip changes the trip's title. Takes base_version.
+   *
+   * @generated from rpc loci.trip.TripService.RenameTrip
+   */
+  renameTrip: {
+    methodKind: "unary";
+    input: typeof RenameTripRequestSchema;
+    output: typeof TripDraftSchema;
+  },
+  /**
+   * DeleteTrip soft-deletes a trip. Owner only; undo with RestoreDeletedTrip.
+   *
+   * @generated from rpc loci.trip.TripService.DeleteTrip
+   */
+  deleteTrip: {
+    methodKind: "unary";
+    input: typeof DeleteTripRequestSchema;
+    output: typeof DeleteTripResponseSchema;
+  },
+  /**
+   * RestoreDeletedTrip brings back a trip deleted with DeleteTrip.
+   *
+   * @generated from rpc loci.trip.TripService.RestoreDeletedTrip
+   */
+  restoreDeletedTrip: {
+    methodKind: "unary";
+    input: typeof RestoreDeletedTripRequestSchema;
+    output: typeof TripDraftSchema;
+  },
+  /**
+   * AddDay adds an empty day after after_day_id, or at the end.
+   *
+   * @generated from rpc loci.trip.TripService.AddDay
+   */
+  addDay: {
+    methodKind: "unary";
+    input: typeof AddDayRequestSchema;
+    output: typeof TripDraftSchema;
+  },
+  /**
+   * @generated from rpc loci.trip.TripService.RemoveDay
+   */
+  removeDay: {
+    methodKind: "unary";
+    input: typeof RemoveDayRequestSchema;
+    output: typeof TripDraftSchema;
+  },
+  /**
+   * SetStopNote sets the traveller's own note on a stop (TripStop.user_note).
+   *
+   * @generated from rpc loci.trip.TripService.SetStopNote
+   */
+  setStopNote: {
+    methodKind: "unary";
+    input: typeof SetStopNoteRequestSchema;
+    output: typeof TripDraftSchema;
+  },
+  /**
+   * Version history of a trip.
+   *
+   * @generated from rpc loci.trip.TripService.ListTripVersions
+   */
+  listTripVersions: {
+    methodKind: "unary";
+    input: typeof ListTripVersionsRequestSchema;
+    output: typeof ListTripVersionsResponseSchema;
+  },
+  /**
+   * @generated from rpc loci.trip.TripService.GetTripVersion
+   */
+  getTripVersion: {
+    methodKind: "unary";
+    input: typeof GetTripVersionRequestSchema;
+    output: typeof TripDraftSchema;
+  },
+  /**
+   * @generated from rpc loci.trip.TripService.RestoreTripVersion
+   */
+  restoreTripVersion: {
+    methodKind: "unary";
+    input: typeof RestoreTripVersionRequestSchema;
+    output: typeof TripDraftSchema;
   },
   /**
    * ShareTrip is the old sharing call: is_public = true sets LINK visibility,

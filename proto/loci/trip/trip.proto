@@ -145,6 +145,9 @@ message TripStop {
   // and ignored by SaveTrip). Absent when the server has not looked the place
   // up, or does not check places at all: render no stamp then.
   optional StopCheck check = 17;
+  // The traveller's own note on the stop, set with SetStopNote. Separate from
+  // notes above, which holds the AI's rationale and is never overwritten by it.
+  string user_note = 18 [(buf.validate.field).string = {max_len: 2000}];
 }
 
 // StopCheck is the result of looking a stop's place up on a real map. It
@@ -605,6 +608,9 @@ message TripDraft {
   // Whether co-planners may apply suggestions themselves, not only the
   // owner. Set with SetTripPlanningRules; on the owner's and members' reads.
   bool co_planners_may_apply = 24;
+  // When the trip was kept, with SetTripKept. Null means the trip is a draft.
+  // Read only: SaveTrip ignores it.
+  optional google.protobuf.Timestamp saved_at = 25;
 }
 
 // TripSnapshot is an immutable point-in-time copy of a trip, written on each
@@ -771,10 +777,23 @@ message GetTripRequest {
   }];
 }
 
+// TripListFilter narrows ListTrips.
+enum TripListFilter {
+  // Every non-deleted trip.
+  TRIP_LIST_FILTER_UNSPECIFIED = 0;
+  // Only trips that were kept (saved_at set).
+  TRIP_LIST_FILTER_KEPT = 1;
+  // Only trips that were not kept (saved_at null).
+  TRIP_LIST_FILTER_DRAFTS = 2;
+  // Deleted trips, for restoring. Owner only; ignores include_member.
+  TRIP_LIST_FILTER_DELETED = 3;
+}
+
 message ListTripsRequest {
   loci.common.PaginationRequest pagination = 1 [(buf.validate.field).required = true];
   // Also list trips the caller is a member of, each with viewer_role set.
   bool include_member = 2;
+  TripListFilter filter = 3;
 }
 
 message ListTripsResponse {
@@ -1125,6 +1144,86 @@ message ReplaceStopRequest {
   int64 base_version = 4 [(buf.validate.field).int64 = {gte: 0}];
 }
 
+// SetTripKeptRequest keeps a trip (kept = true) or turns it back into a draft.
+message SetTripKeptRequest {
+  string trip_id = 1 [(buf.validate.field).string.uuid = true];
+  bool kept = 2;
+}
+
+message RenameTripRequest {
+  string trip_id = 1 [(buf.validate.field).string.uuid = true];
+  int64 base_version = 2 [(buf.validate.field).int64 = {gte: 0}];
+  string title = 3 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 120
+  }];
+}
+
+message DeleteTripRequest {
+  string trip_id = 1 [(buf.validate.field).string.uuid = true];
+}
+
+message DeleteTripResponse {}
+
+message RestoreDeletedTripRequest {
+  string trip_id = 1 [(buf.validate.field).string.uuid = true];
+}
+
+// AddDayRequest adds an empty day after after_day_id, or at the end when it is
+// not set.
+message AddDayRequest {
+  string trip_id = 1 [(buf.validate.field).string.uuid = true];
+  int64 base_version = 2 [(buf.validate.field).int64 = {gte: 0}];
+  optional string after_day_id = 3 [(buf.validate.field).string.uuid = true];
+}
+
+message RemoveDayRequest {
+  string trip_id = 1 [(buf.validate.field).string.uuid = true];
+  int64 base_version = 2 [(buf.validate.field).int64 = {gte: 0}];
+  string day_id = 3 [(buf.validate.field).string.uuid = true];
+}
+
+// SetStopNoteRequest sets the traveller's note on a stop. An empty note clears it.
+message SetStopNoteRequest {
+  string trip_id = 1 [(buf.validate.field).string.uuid = true];
+  int64 base_version = 2 [(buf.validate.field).int64 = {gte: 0}];
+  string stop_id = 3 [(buf.validate.field).string.uuid = true];
+  string note = 4 [(buf.validate.field).string = {max_len: 2000}];
+}
+
+// TripVersion is one entry in a trip's version history.
+message TripVersion {
+  int64 version = 1;
+  google.protobuf.Timestamp created_at = 2;
+  // What wrote this version, e.g. "save" or "restore".
+  string source = 3;
+  // A one-line description of what the version holds.
+  string summary = 4;
+}
+
+message ListTripVersionsRequest {
+  string trip_id = 1 [(buf.validate.field).string.uuid = true];
+  loci.common.PaginationRequest pagination = 2 [(buf.validate.field).required = true];
+}
+
+message ListTripVersionsResponse {
+  repeated TripVersion versions = 1;
+  loci.common.PaginationMetadata pagination = 2;
+}
+
+message GetTripVersionRequest {
+  string trip_id = 1 [(buf.validate.field).string.uuid = true];
+  int64 version = 2 [(buf.validate.field).int64 = {gte: 0}];
+}
+
+// RestoreTripVersionRequest makes an earlier version the current one, as a new
+// version on top of base_version.
+message RestoreTripVersionRequest {
+  string trip_id = 1 [(buf.validate.field).string.uuid = true];
+  int64 version = 2 [(buf.validate.field).int64 = {gte: 0}];
+  int64 base_version = 3 [(buf.validate.field).int64 = {gte: 0}];
+}
+
 // ExportFormat selects the export artifact.
 enum ExportFormat {
   EXPORT_FORMAT_UNSPECIFIED = 0;
@@ -1167,6 +1266,23 @@ service TripService {
   // updated wins.
   rpc GetTripForSession(GetTripForSessionRequest) returns (TripDraft);
   rpc ListTrips(ListTripsRequest) returns (ListTripsResponse);
+  // SetTripKept keeps a trip, or turns it back into a draft. Owner only.
+  rpc SetTripKept(SetTripKeptRequest) returns (TripDraft);
+  // RenameTrip changes the trip's title. Takes base_version.
+  rpc RenameTrip(RenameTripRequest) returns (TripDraft);
+  // DeleteTrip soft-deletes a trip. Owner only; undo with RestoreDeletedTrip.
+  rpc DeleteTrip(DeleteTripRequest) returns (DeleteTripResponse);
+  // RestoreDeletedTrip brings back a trip deleted with DeleteTrip.
+  rpc RestoreDeletedTrip(RestoreDeletedTripRequest) returns (TripDraft);
+  // AddDay adds an empty day after after_day_id, or at the end.
+  rpc AddDay(AddDayRequest) returns (TripDraft);
+  rpc RemoveDay(RemoveDayRequest) returns (TripDraft);
+  // SetStopNote sets the traveller's own note on a stop (TripStop.user_note).
+  rpc SetStopNote(SetStopNoteRequest) returns (TripDraft);
+  // Version history of a trip.
+  rpc ListTripVersions(ListTripVersionsRequest) returns (ListTripVersionsResponse);
+  rpc GetTripVersion(GetTripVersionRequest) returns (TripDraft);
+  rpc RestoreTripVersion(RestoreTripVersionRequest) returns (TripDraft);
   // ShareTrip is the old sharing call: is_public = true sets LINK visibility,
   // false sets PRIVATE. Use SetTripVisibility.
   rpc ShareTrip(ShareTripRequest) returns (ShareTripResponse) {
