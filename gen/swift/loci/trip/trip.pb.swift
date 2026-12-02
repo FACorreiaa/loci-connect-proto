@@ -906,6 +906,15 @@ public struct Loci_Trip_TripStop: @unchecked Sendable {
     set {_uniqueStorage()._userNote = newValue}
   }
 
+  /// The traveller wants this stop to keep its place in the day: SuggestStopOrder
+  /// works around it. Set with SetStopLocked; SaveTrip ignores it. It does not
+  /// stop the traveller from moving the stop themselves. Nothing to do with the
+  /// stop's pin, which is latitude/longitude above.
+  public var locked: Bool {
+    get {return _storage._locked}
+    set {_uniqueStorage()._locked = newValue}
+  }
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -2888,6 +2897,128 @@ public struct Loci_Trip_SetStopNoteRequest: Sendable {
   public init() {}
 }
 
+public struct Loci_Trip_SetStopLockedRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var tripID: String = String()
+
+  public var baseVersion: Int64 = 0
+
+  public var stopID: String = String()
+
+  public var locked: Bool = false
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+/// RoutePosition is a point on the map.
+public struct Loci_Trip_RoutePosition: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var latitude: Double = 0
+
+  public var longitude: Double = 0
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+/// RoutePoint is one stop to put in order.
+public struct Loci_Trip_RoutePoint: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  /// The caller's own id for the stop, returned in ordered_ids. Unique within
+  /// the request.
+  public var id: String = String()
+
+  /// Absent when nothing says where the stop is. It then keeps its place in the
+  /// order, as if fixed, and adds nothing to the distances.
+  public var position: Loci_Trip_RoutePosition {
+    get {return _position ?? Loci_Trip_RoutePosition()}
+    set {_position = newValue}
+  }
+  /// Returns true if `position` has been explicitly set.
+  public var hasPosition: Bool {return self._position != nil}
+  /// Clears the value of `position`. Subsequent reads from it will return its default value.
+  public mutating func clearPosition() {self._position = nil}
+
+  /// Keep this stop's place in the order: locked, done, skipped, or planned for
+  /// a set time.
+  public var fixed: Bool = false
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _position: Loci_Trip_RoutePosition? = nil
+}
+
+public struct Loci_Trip_SuggestStopOrderRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  /// The day's stops in their current order.
+  public var points: [Loci_Trip_RoutePoint] = []
+
+  /// Where the day starts: the traveller, or their hotel. Absent starts the
+  /// route at its first stop, whichever one that turns out to be.
+  public var origin: Loci_Trip_RoutePosition {
+    get {return _origin ?? Loci_Trip_RoutePosition()}
+    set {_origin = newValue}
+  }
+  /// Returns true if `origin` has been explicitly set.
+  public var hasOrigin: Bool {return self._origin != nil}
+  /// Clears the value of `origin`. Subsequent reads from it will return its default value.
+  public mutating func clearOrigin() {self._origin = nil}
+
+  /// Where the day should end, when that matters.
+  public var end: Loci_Trip_RoutePosition {
+    get {return _end ?? Loci_Trip_RoutePosition()}
+    set {_end = newValue}
+  }
+  /// Returns true if `end` has been explicitly set.
+  public var hasEnd: Bool {return self._end != nil}
+  /// Clears the value of `end`. Subsequent reads from it will return its default value.
+  public mutating func clearEnd() {self._end = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _origin: Loci_Trip_RoutePosition? = nil
+  fileprivate var _end: Loci_Trip_RoutePosition? = nil
+}
+
+public struct Loci_Trip_SuggestStopOrderResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  /// Every id of the request, once each, in the suggested order. The same order
+  /// as the request when nothing shorter was found.
+  public var orderedIds: [String] = []
+
+  /// Straight-line length of the route in the order sent, and as suggested.
+  /// For comparing the two, not for showing as a walking distance.
+  public var beforeMeters: Double = 0
+
+  public var afterMeters: Double = 0
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
 /// TripVersion is one entry in a trip's version history.
 public struct Loci_Trip_TripVersion: Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
@@ -3251,6 +3382,7 @@ extension Loci_Trip_TripStop: SwiftProtobuf.Message, SwiftProtobuf._MessageImple
     16: .same(proto: "address"),
     17: .same(proto: "check"),
     18: .standard(proto: "user_note"),
+    19: .same(proto: "locked"),
   ]
 
   fileprivate class _StorageClass {
@@ -3272,6 +3404,7 @@ extension Loci_Trip_TripStop: SwiftProtobuf.Message, SwiftProtobuf._MessageImple
     var _address: String? = nil
     var _check: Loci_Trip_StopCheck? = nil
     var _userNote: String = String()
+    var _locked: Bool = false
 
     #if swift(>=5.10)
       // This property is used as the initial default value for new instances of the type.
@@ -3304,6 +3437,7 @@ extension Loci_Trip_TripStop: SwiftProtobuf.Message, SwiftProtobuf._MessageImple
       _address = source._address
       _check = source._check
       _userNote = source._userNote
+      _locked = source._locked
     }
   }
 
@@ -3340,6 +3474,7 @@ extension Loci_Trip_TripStop: SwiftProtobuf.Message, SwiftProtobuf._MessageImple
         case 16: try { try decoder.decodeSingularStringField(value: &_storage._address) }()
         case 17: try { try decoder.decodeSingularMessageField(value: &_storage._check) }()
         case 18: try { try decoder.decodeSingularStringField(value: &_storage._userNote) }()
+        case 19: try { try decoder.decodeSingularBoolField(value: &_storage._locked) }()
         default: break
         }
       }
@@ -3406,6 +3541,9 @@ extension Loci_Trip_TripStop: SwiftProtobuf.Message, SwiftProtobuf._MessageImple
       if !_storage._userNote.isEmpty {
         try visitor.visitSingularStringField(value: _storage._userNote, fieldNumber: 18)
       }
+      if _storage._locked != false {
+        try visitor.visitSingularBoolField(value: _storage._locked, fieldNumber: 19)
+      }
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -3433,6 +3571,7 @@ extension Loci_Trip_TripStop: SwiftProtobuf.Message, SwiftProtobuf._MessageImple
         if _storage._address != rhs_storage._address {return false}
         if _storage._check != rhs_storage._check {return false}
         if _storage._userNote != rhs_storage._userNote {return false}
+        if _storage._locked != rhs_storage._locked {return false}
         return true
       }
       if !storagesAreEqual {return false}
@@ -7094,6 +7233,234 @@ extension Loci_Trip_SetStopNoteRequest: SwiftProtobuf.Message, SwiftProtobuf._Me
     if lhs.baseVersion != rhs.baseVersion {return false}
     if lhs.stopID != rhs.stopID {return false}
     if lhs.note != rhs.note {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+extension Loci_Trip_SetStopLockedRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".SetStopLockedRequest"
+  public static let _protobuf_nameMap: SwiftProtobuf._NameMap = [
+    1: .standard(proto: "trip_id"),
+    2: .standard(proto: "base_version"),
+    3: .standard(proto: "stop_id"),
+    4: .same(proto: "locked"),
+  ]
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self.tripID) }()
+      case 2: try { try decoder.decodeSingularInt64Field(value: &self.baseVersion) }()
+      case 3: try { try decoder.decodeSingularStringField(value: &self.stopID) }()
+      case 4: try { try decoder.decodeSingularBoolField(value: &self.locked) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if !self.tripID.isEmpty {
+      try visitor.visitSingularStringField(value: self.tripID, fieldNumber: 1)
+    }
+    if self.baseVersion != 0 {
+      try visitor.visitSingularInt64Field(value: self.baseVersion, fieldNumber: 2)
+    }
+    if !self.stopID.isEmpty {
+      try visitor.visitSingularStringField(value: self.stopID, fieldNumber: 3)
+    }
+    if self.locked != false {
+      try visitor.visitSingularBoolField(value: self.locked, fieldNumber: 4)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Loci_Trip_SetStopLockedRequest, rhs: Loci_Trip_SetStopLockedRequest) -> Bool {
+    if lhs.tripID != rhs.tripID {return false}
+    if lhs.baseVersion != rhs.baseVersion {return false}
+    if lhs.stopID != rhs.stopID {return false}
+    if lhs.locked != rhs.locked {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+extension Loci_Trip_RoutePosition: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".RoutePosition"
+  public static let _protobuf_nameMap: SwiftProtobuf._NameMap = [
+    1: .same(proto: "latitude"),
+    2: .same(proto: "longitude"),
+  ]
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularDoubleField(value: &self.latitude) }()
+      case 2: try { try decoder.decodeSingularDoubleField(value: &self.longitude) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if self.latitude.bitPattern != 0 {
+      try visitor.visitSingularDoubleField(value: self.latitude, fieldNumber: 1)
+    }
+    if self.longitude.bitPattern != 0 {
+      try visitor.visitSingularDoubleField(value: self.longitude, fieldNumber: 2)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Loci_Trip_RoutePosition, rhs: Loci_Trip_RoutePosition) -> Bool {
+    if lhs.latitude != rhs.latitude {return false}
+    if lhs.longitude != rhs.longitude {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+extension Loci_Trip_RoutePoint: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".RoutePoint"
+  public static let _protobuf_nameMap: SwiftProtobuf._NameMap = [
+    1: .same(proto: "id"),
+    2: .same(proto: "position"),
+    3: .same(proto: "fixed"),
+  ]
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self.id) }()
+      case 2: try { try decoder.decodeSingularMessageField(value: &self._position) }()
+      case 3: try { try decoder.decodeSingularBoolField(value: &self.fixed) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    if !self.id.isEmpty {
+      try visitor.visitSingularStringField(value: self.id, fieldNumber: 1)
+    }
+    try { if let v = self._position {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 2)
+    } }()
+    if self.fixed != false {
+      try visitor.visitSingularBoolField(value: self.fixed, fieldNumber: 3)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Loci_Trip_RoutePoint, rhs: Loci_Trip_RoutePoint) -> Bool {
+    if lhs.id != rhs.id {return false}
+    if lhs._position != rhs._position {return false}
+    if lhs.fixed != rhs.fixed {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+extension Loci_Trip_SuggestStopOrderRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".SuggestStopOrderRequest"
+  public static let _protobuf_nameMap: SwiftProtobuf._NameMap = [
+    1: .same(proto: "points"),
+    2: .same(proto: "origin"),
+    3: .same(proto: "end"),
+  ]
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeRepeatedMessageField(value: &self.points) }()
+      case 2: try { try decoder.decodeSingularMessageField(value: &self._origin) }()
+      case 3: try { try decoder.decodeSingularMessageField(value: &self._end) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    if !self.points.isEmpty {
+      try visitor.visitRepeatedMessageField(value: self.points, fieldNumber: 1)
+    }
+    try { if let v = self._origin {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 2)
+    } }()
+    try { if let v = self._end {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 3)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Loci_Trip_SuggestStopOrderRequest, rhs: Loci_Trip_SuggestStopOrderRequest) -> Bool {
+    if lhs.points != rhs.points {return false}
+    if lhs._origin != rhs._origin {return false}
+    if lhs._end != rhs._end {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+extension Loci_Trip_SuggestStopOrderResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".SuggestStopOrderResponse"
+  public static let _protobuf_nameMap: SwiftProtobuf._NameMap = [
+    1: .standard(proto: "ordered_ids"),
+    2: .standard(proto: "before_meters"),
+    3: .standard(proto: "after_meters"),
+  ]
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeRepeatedStringField(value: &self.orderedIds) }()
+      case 2: try { try decoder.decodeSingularDoubleField(value: &self.beforeMeters) }()
+      case 3: try { try decoder.decodeSingularDoubleField(value: &self.afterMeters) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if !self.orderedIds.isEmpty {
+      try visitor.visitRepeatedStringField(value: self.orderedIds, fieldNumber: 1)
+    }
+    if self.beforeMeters.bitPattern != 0 {
+      try visitor.visitSingularDoubleField(value: self.beforeMeters, fieldNumber: 2)
+    }
+    if self.afterMeters.bitPattern != 0 {
+      try visitor.visitSingularDoubleField(value: self.afterMeters, fieldNumber: 3)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Loci_Trip_SuggestStopOrderResponse, rhs: Loci_Trip_SuggestStopOrderResponse) -> Bool {
+    if lhs.orderedIds != rhs.orderedIds {return false}
+    if lhs.beforeMeters != rhs.beforeMeters {return false}
+    if lhs.afterMeters != rhs.afterMeters {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

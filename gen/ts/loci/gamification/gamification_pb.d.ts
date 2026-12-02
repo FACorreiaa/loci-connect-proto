@@ -8,6 +8,7 @@ import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import type { PublicUser } from "../social/social_pb";
 import type { Achievement } from "../achievement/achievement_pb";
 import type { TripStopStatus } from "../trip/trip_pb";
+import type { DeviceFix } from "../travelhistory/travelhistory_pb";
 
 /**
  * Describes the file loci/gamification/gamification.proto.
@@ -930,6 +931,15 @@ export declare type MarkStopRequest = Message<"loci.gamification.MarkStopRequest
    * @generated from field: string timezone = 5;
    */
   timezone: string;
+
+  /**
+   * Where the device was when the stop was marked done. Marking a stop done
+   * also records the visit to its place; a recent fix close to the place
+   * records it as a visit made on the spot. Earns no points of its own.
+   *
+   * @generated from field: optional loci.travelhistory.DeviceFix device_location = 6;
+   */
+  deviceLocation?: DeviceFix;
 };
 
 /**
@@ -979,6 +989,15 @@ export declare type MarkStopResponse = Message<"loci.gamification.MarkStopRespon
    * @generated from field: repeated loci.achievement.Achievement unlocked = 6;
    */
   unlocked: Achievement[];
+
+  /**
+   * True when the caller's travel history holds the visit for this stop, so
+   * the client must not send RecordVisit for it as well. Servers that predate
+   * this leave it false.
+   *
+   * @generated from field: bool visit_recorded = 7;
+   */
+  visitRecorded: boolean;
 };
 
 /**
