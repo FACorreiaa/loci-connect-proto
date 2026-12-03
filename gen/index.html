@@ -2111,6 +2111,10 @@
                 </li>
               
                 <li>
+                  <a href="#loci.chat.ReplacePlanAction"><span class="badge">M</span>ReplacePlanAction</a>
+                </li>
+              
+                <li>
                   <a href="#loci.chat.ReplaceStopAction"><span class="badge">M</span>ReplaceStopAction</a>
                 </li>
               
@@ -2183,7 +2187,23 @@
                 </li>
               
                 <li>
+                  <a href="#loci.chat.TripCandidate"><span class="badge">M</span>TripCandidate</a>
+                </li>
+              
+                <li>
+                  <a href="#loci.chat.TripEditPayload"><span class="badge">M</span>TripEditPayload</a>
+                </li>
+              
+                <li>
+                  <a href="#loci.chat.TripPickPayload"><span class="badge">M</span>TripPickPayload</a>
+                </li>
+              
+                <li>
                   <a href="#loci.chat.TripStopInput"><span class="badge">M</span>TripStopInput</a>
+                </li>
+              
+                <li>
+                  <a href="#loci.chat.UnresolvedPlace"><span class="badge">M</span>UnresolvedPlace</a>
                 </li>
               
                 <li>
@@ -2202,6 +2222,10 @@
                   <a href="#loci.chat.WatchProposal"><span class="badge">M</span>WatchProposal</a>
                 </li>
               
+              
+                <li>
+                  <a href="#loci.chat.ChatIntent"><span class="badge">E</span>ChatIntent</a>
+                </li>
               
                 <li>
                   <a href="#loci.chat.ClientCapability"><span class="badge">E</span>ClientCapability</a>
@@ -2325,6 +2349,10 @@
                   <a href="#loci.assistant.ToolStatus"><span class="badge">M</span>ToolStatus</a>
                 </li>
               
+              
+                <li>
+                  <a href="#loci.assistant.AssistantCapability"><span class="badge">E</span>AssistantCapability</a>
+                </li>
               
                 <li>
                   <a href="#loci.assistant.ContextEntityType"><span class="badge">E</span>ContextEntityType</a>
@@ -23014,6 +23042,13 @@ server only sends a newer event to a client that lists it, so an older
 build keeps getting an answer it can show. </p></td>
                 </tr>
               
+                <tr>
+                  <td>intent</td>
+                  <td><a href="#loci.chat.ChatIntent">ChatIntent</a></td>
+                  <td></td>
+                  <td><p>What the message is for. Unset behaves as CHAT_INTENT_AUTO. </p></td>
+                </tr>
+              
             </tbody>
           </table>
 
@@ -24858,6 +24893,37 @@ and source_label &#34;Standing task&#34;. Clients can append it without refetchi
 
         
       
+        <h3 id="loci.chat.ReplacePlanAction">ReplacePlanAction</h3>
+        <p>What a replace_plan proposal will put in place of the current plan.</p>
+
+        
+          <table class="field-table">
+            <thead>
+              <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td>day_count</td>
+                  <td><a href="#int32">int32</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>stop_count</td>
+                  <td><a href="#int32">int32</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+            </tbody>
+          </table>
+
+          
+
+        
+      
         <h3 id="loci.chat.ReplaceStopAction">ReplaceStopAction</h3>
         <p></p>
 
@@ -25823,6 +25889,21 @@ follow. The session keeps the question and the verdict, not the
 report: a client that wants it later keeps the one it was sent. </p></td>
                 </tr>
               
+                <tr>
+                  <td>trip_edit</td>
+                  <td><a href="#loci.chat.TripEditPayload">TripEditPayload</a></td>
+                  <td></td>
+                  <td><p>Only sent to a client that listed CLIENT_CAPABILITY_TRIP_EDIT.
+A trip edit that was applied, or sent to the trip&#39;s owner. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>trip_pick</td>
+                  <td><a href="#loci.chat.TripPickPayload">TripPickPayload</a></td>
+                  <td></td>
+                  <td><p>The server asks which trip the message is about. </p></td>
+                </tr>
+              
             </tbody>
           </table>
 
@@ -25936,6 +26017,176 @@ owner applies is FailedPrecondition. </p></td>
                   <td><p>Pick one of the hotels a comparison report looked at as the stay. </p></td>
                 </tr>
               
+                <tr>
+                  <td>replace_plan</td>
+                  <td><a href="#loci.chat.ReplacePlanAction">ReplacePlanAction</a></td>
+                  <td></td>
+                  <td><p>Replaces the whole plan with a regenerated one. </p></td>
+                </tr>
+              
+            </tbody>
+          </table>
+
+          
+
+        
+      
+        <h3 id="loci.chat.TripCandidate">TripCandidate</h3>
+        <p></p>
+
+        
+          <table class="field-table">
+            <thead>
+              <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td>trip_id</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>title</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>city_name</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>day_count</td>
+                  <td><a href="#int32">int32</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>saved_at</td>
+                  <td><a href="#google.protobuf.Timestamp">google.protobuf.Timestamp</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>updated_at</td>
+                  <td><a href="#google.protobuf.Timestamp">google.protobuf.Timestamp</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+            </tbody>
+          </table>
+
+          
+
+        
+      
+        <h3 id="loci.chat.TripEditPayload">TripEditPayload</h3>
+        <p>A trip edit the server applied (or, for a co-planner, sent to the owner).</p><p>prior_version == applied_version means nothing was written and there is</p><p>nothing to undo. Otherwise Undo is</p><p>RestoreTripVersion(version = prior_version, base_version = applied_version).</p><p>trip is unset for a co-planner.</p>
+
+        
+          <table class="field-table">
+            <thead>
+              <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td>trip_id</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>trip</td>
+                  <td><a href="#loci.trip.TripDraft">loci.trip.TripDraft</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>added_stop_ids</td>
+                  <td><a href="#string">string</a></td>
+                  <td>repeated</td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>changed_stop_ids</td>
+                  <td><a href="#string">string</a></td>
+                  <td>repeated</td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>summary</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>prior_version</td>
+                  <td><a href="#int64">int64</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>applied_version</td>
+                  <td><a href="#int64">int64</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>unresolved</td>
+                  <td><a href="#loci.chat.UnresolvedPlace">UnresolvedPlace</a></td>
+                  <td>repeated</td>
+                  <td><p>Places the message named that could not be found. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>awaits_owner</td>
+                  <td><a href="#bool">bool</a></td>
+                  <td></td>
+                  <td><p>The caller is a co-planner, so the edit went to the trip&#39;s owner. </p></td>
+                </tr>
+              
+            </tbody>
+          </table>
+
+          
+
+        
+      
+        <h3 id="loci.chat.TripPickPayload">TripPickPayload</h3>
+        <p>Asks the traveller which trip a message is about. The client re-sends the</p><p>message with trip_id set.</p>
+
+        
+          <table class="field-table">
+            <thead>
+              <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td>candidates</td>
+                  <td><a href="#loci.chat.TripCandidate">TripCandidate</a></td>
+                  <td>repeated</td>
+                  <td><p> </p></td>
+                </tr>
+              
             </tbody>
           </table>
 
@@ -25972,6 +26223,44 @@ owner applies is FailedPrecondition. </p></td>
                   <td><a href="#string">string</a></td>
                   <td>optional</td>
                   <td><p> </p></td>
+                </tr>
+              
+            </tbody>
+          </table>
+
+          
+
+        
+      
+        <h3 id="loci.chat.UnresolvedPlace">UnresolvedPlace</h3>
+        <p></p>
+
+        
+          <table class="field-table">
+            <thead>
+              <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td>query</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>city_name</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>day_number</td>
+                  <td><a href="#int32">int32</a></td>
+                  <td></td>
+                  <td><p>0 when no day was named. </p></td>
                 </tr>
               
             </tbody>
@@ -26228,6 +26517,35 @@ straight-line estimate: clients must say &#34;route not checked&#34;. </p></td>
       
 
       
+        <h3 id="loci.chat.ChatIntent">ChatIntent</h3>
+        <p>ChatIntent lets a client say a message is a search, not an edit, so a trip</p><p>turn is not routed to the edit engine.</p>
+        <table class="enum-table">
+          <thead>
+            <tr><td>Name</td><td>Number</td><td>Description</td></tr>
+          </thead>
+          <tbody>
+            
+              <tr>
+                <td>CHAT_INTENT_UNSPECIFIED</td>
+                <td>0</td>
+                <td><p>Same as CHAT_INTENT_AUTO.</p></td>
+              </tr>
+            
+              <tr>
+                <td>CHAT_INTENT_AUTO</td>
+                <td>1</td>
+                <td><p>The server decides whether the message edits the trip.</p></td>
+              </tr>
+            
+              <tr>
+                <td>CHAT_INTENT_SEARCH</td>
+                <td>2</td>
+                <td><p>Never an edit: answer as a search.</p></td>
+              </tr>
+            
+          </tbody>
+        </table>
+      
         <h3 id="loci.chat.ClientCapability">ClientCapability</h3>
         <p></p>
         <table class="enum-table">
@@ -26246,6 +26564,12 @@ straight-line estimate: clients must say &#34;route not checked&#34;. </p></td>
                 <td>CLIENT_CAPABILITY_HOTEL_COMPARISON</td>
                 <td>1</td>
                 <td><p>Renders hotel_comparison events and the choose_stay action.</p></td>
+              </tr>
+            
+              <tr>
+                <td>CLIENT_CAPABILITY_TRIP_EDIT</td>
+                <td>2</td>
+                <td><p>Renders trip_edit and trip_pick events and the replace_plan action.</p></td>
               </tr>
             
           </tbody>
@@ -26839,6 +27163,18 @@ itinerary — the same rule the trip builder applies.</p></td>
                 <td><p></p></td>
               </tr>
             
+              <tr>
+                <td>STREAM_EVENT_TYPE_TRIP_EDIT</td>
+                <td>18</td>
+                <td><p>Only sent to a client that listed CLIENT_CAPABILITY_TRIP_EDIT.</p></td>
+              </tr>
+            
+              <tr>
+                <td>STREAM_EVENT_TYPE_TRIP_PICK</td>
+                <td>19</td>
+                <td><p></p></td>
+              </tr>
+            
           </tbody>
         </table>
       
@@ -27071,6 +27407,13 @@ next comes back in Done. Conversations last a day. </p></td>
                   <td><p> </p></td>
                 </tr>
               
+                <tr>
+                  <td>capabilities</td>
+                  <td><a href="#loci.assistant.AssistantCapability">AssistantCapability</a></td>
+                  <td>repeated</td>
+                  <td><p>What this client can render beyond the original events. </p></td>
+                </tr>
+              
             </tbody>
           </table>
 
@@ -27130,6 +27473,14 @@ next comes back in Done. Conversations last a day. </p></td>
                   <td><p>A comparison of hotel links the caller pasted. When one of the caller&#39;s
 trips has the city, a trip Proposal with the same hotels as options
 follows it. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>trip_edited</td>
+                  <td><a href="#loci.chat.TripEditPayload">loci.chat.TripEditPayload</a></td>
+                  <td></td>
+                  <td><p>A trip edit the assistant applied. Only sent to a client that listed
+ASSISTANT_CAPABILITY_TRIP_EDIT. </p></td>
                 </tr>
               
             </tbody>
@@ -27571,6 +27922,29 @@ sent, with nothing to confirm. </p></td>
         
       
 
+      
+        <h3 id="loci.assistant.AssistantCapability">AssistantCapability</h3>
+        <p></p>
+        <table class="enum-table">
+          <thead>
+            <tr><td>Name</td><td>Number</td><td>Description</td></tr>
+          </thead>
+          <tbody>
+            
+              <tr>
+                <td>ASSISTANT_CAPABILITY_UNSPECIFIED</td>
+                <td>0</td>
+                <td><p></p></td>
+              </tr>
+            
+              <tr>
+                <td>ASSISTANT_CAPABILITY_TRIP_EDIT</td>
+                <td>1</td>
+                <td><p>Renders trip_edited events.</p></td>
+              </tr>
+            
+          </tbody>
+        </table>
       
         <h3 id="loci.assistant.ContextEntityType">ContextEntityType</h3>
         <p></p>
@@ -50701,6 +51075,14 @@ empty string has to pass. The `in` rule alone rejects it.
                   <td><p> </p></td>
                 </tr>
               
+                <tr>
+                  <td>include_trip_edits</td>
+                  <td><a href="#bool">bool</a></td>
+                  <td></td>
+                  <td><p>Include INTERACTION_TYPE_EDIT_TRIP rows. An older client never sets it,
+so it never receives a row it cannot route. </p></td>
+                </tr>
+              
             </tbody>
           </table>
 
@@ -51207,6 +51589,13 @@ feed&#39;s type chips — is rejected for leaving these two blank. </p></td>
                   <td><p> </p></td>
                 </tr>
               
+                <tr>
+                  <td>trip_id</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p>Set on INTERACTION_TYPE_EDIT_TRIP rows. </p></td>
+                </tr>
+              
             </tbody>
           </table>
 
@@ -51498,6 +51887,12 @@ feed&#39;s type chips — is rejected for leaving these two blank. </p></td>
               <tr>
                 <td>INTERACTION_TYPE_BOOKING_ATTEMPT</td>
                 <td>10</td>
+                <td><p></p></td>
+              </tr>
+            
+              <tr>
+                <td>INTERACTION_TYPE_EDIT_TRIP</td>
+                <td>11</td>
                 <td><p></p></td>
               </tr>
             

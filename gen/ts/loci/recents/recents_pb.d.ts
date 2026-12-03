@@ -85,6 +85,13 @@ export declare type RecentInteraction = Message<"loci.recents.RecentInteraction"
    * @generated from field: google.protobuf.Timestamp created_at = 13;
    */
   createdAt?: Timestamp;
+
+  /**
+   * Set on INTERACTION_TYPE_EDIT_TRIP rows.
+   *
+   * @generated from field: string trip_id = 14;
+   */
+  tripId: string;
 };
 
 /**
@@ -829,6 +836,14 @@ export declare type GetInteractionHistoryRequest = Message<"loci.recents.GetInte
    * @generated from field: bool include_analytics = 7;
    */
   includeAnalytics: boolean;
+
+  /**
+   * Include INTERACTION_TYPE_EDIT_TRIP rows. An older client never sets it,
+   * so it never receives a row it cannot route.
+   *
+   * @generated from field: bool include_trip_edits = 8;
+   */
+  includeTripEdits: boolean;
 };
 
 /**
@@ -1088,6 +1103,11 @@ export enum InteractionType {
    * @generated from enum value: INTERACTION_TYPE_BOOKING_ATTEMPT = 10;
    */
   BOOKING_ATTEMPT = 10,
+
+  /**
+   * @generated from enum value: INTERACTION_TYPE_EDIT_TRIP = 11;
+   */
+  EDIT_TRIP = 11,
 }
 
 /**

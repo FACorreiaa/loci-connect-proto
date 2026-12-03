@@ -342,6 +342,10 @@ public enum Loci_Chat_StreamEventType: SwiftProtobuf.Enum, Swift.CaseIterable {
   case actionProposal // = 15
   case accessibleRoute // = 16
   case hotelComparison // = 17
+
+  /// Only sent to a client that listed CLIENT_CAPABILITY_TRIP_EDIT.
+  case tripEdit // = 18
+  case tripPick // = 19
   case UNRECOGNIZED(Int)
 
   public init() {
@@ -368,6 +372,8 @@ public enum Loci_Chat_StreamEventType: SwiftProtobuf.Enum, Swift.CaseIterable {
     case 15: self = .actionProposal
     case 16: self = .accessibleRoute
     case 17: self = .hotelComparison
+    case 18: self = .tripEdit
+    case 19: self = .tripPick
     default: self = .UNRECOGNIZED(rawValue)
     }
   }
@@ -392,6 +398,8 @@ public enum Loci_Chat_StreamEventType: SwiftProtobuf.Enum, Swift.CaseIterable {
     case .actionProposal: return 15
     case .accessibleRoute: return 16
     case .hotelComparison: return 17
+    case .tripEdit: return 18
+    case .tripPick: return 19
     case .UNRECOGNIZED(let i): return i
     }
   }
@@ -416,6 +424,8 @@ public enum Loci_Chat_StreamEventType: SwiftProtobuf.Enum, Swift.CaseIterable {
     .actionProposal,
     .accessibleRoute,
     .hotelComparison,
+    .tripEdit,
+    .tripPick,
   ]
 
 }
@@ -460,12 +470,61 @@ public enum Loci_Chat_MessageOrigin: SwiftProtobuf.Enum, Swift.CaseIterable {
 
 }
 
+/// ChatIntent lets a client say a message is a search, not an edit, so a trip
+/// turn is not routed to the edit engine.
+public enum Loci_Chat_ChatIntent: SwiftProtobuf.Enum, Swift.CaseIterable {
+  public typealias RawValue = Int
+
+  /// Same as CHAT_INTENT_AUTO.
+  case unspecified // = 0
+
+  /// The server decides whether the message edits the trip.
+  case auto // = 1
+
+  /// Never an edit: answer as a search.
+  case search // = 2
+  case UNRECOGNIZED(Int)
+
+  public init() {
+    self = .unspecified
+  }
+
+  public init?(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .unspecified
+    case 1: self = .auto
+    case 2: self = .search
+    default: self = .UNRECOGNIZED(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .unspecified: return 0
+    case .auto: return 1
+    case .search: return 2
+    case .UNRECOGNIZED(let i): return i
+    }
+  }
+
+  // The compiler won't synthesize support with the UNRECOGNIZED case.
+  public static let allCases: [Loci_Chat_ChatIntent] = [
+    .unspecified,
+    .auto,
+    .search,
+  ]
+
+}
+
 public enum Loci_Chat_ClientCapability: SwiftProtobuf.Enum, Swift.CaseIterable {
   public typealias RawValue = Int
   case unspecified // = 0
 
   /// Renders hotel_comparison events and the choose_stay action.
   case hotelComparison // = 1
+
+  /// Renders trip_edit and trip_pick events and the replace_plan action.
+  case tripEdit // = 2
   case UNRECOGNIZED(Int)
 
   public init() {
@@ -476,6 +535,7 @@ public enum Loci_Chat_ClientCapability: SwiftProtobuf.Enum, Swift.CaseIterable {
     switch rawValue {
     case 0: self = .unspecified
     case 1: self = .hotelComparison
+    case 2: self = .tripEdit
     default: self = .UNRECOGNIZED(rawValue)
     }
   }
@@ -484,6 +544,7 @@ public enum Loci_Chat_ClientCapability: SwiftProtobuf.Enum, Swift.CaseIterable {
     switch self {
     case .unspecified: return 0
     case .hotelComparison: return 1
+    case .tripEdit: return 2
     case .UNRECOGNIZED(let i): return i
     }
   }
@@ -492,6 +553,7 @@ public enum Loci_Chat_ClientCapability: SwiftProtobuf.Enum, Swift.CaseIterable {
   public static let allCases: [Loci_Chat_ClientCapability] = [
     .unspecified,
     .hotelComparison,
+    .tripEdit,
   ]
 
 }
@@ -1371,6 +1433,9 @@ public struct Loci_Chat_ChatRequest: Sendable {
   /// build keeps getting an answer it can show.
   public var capabilities: [Loci_Chat_ClientCapability] = []
 
+  /// What the message is for. Unset behaves as CHAT_INTENT_AUTO.
+  public var intent: Loci_Chat_ChatIntent = .unspecified
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -2080,6 +2145,25 @@ public struct Loci_Chat_StreamEvent: @unchecked Sendable {
     set {_uniqueStorage()._payload = .hotelComparison(newValue)}
   }
 
+  /// Only sent to a client that listed CLIENT_CAPABILITY_TRIP_EDIT.
+  /// A trip edit that was applied, or sent to the trip's owner.
+  public var tripEdit: Loci_Chat_TripEditPayload {
+    get {
+      if case .tripEdit(let v)? = _storage._payload {return v}
+      return Loci_Chat_TripEditPayload()
+    }
+    set {_uniqueStorage()._payload = .tripEdit(newValue)}
+  }
+
+  /// The server asks which trip the message is about.
+  public var tripPick: Loci_Chat_TripPickPayload {
+    get {
+      if case .tripPick(let v)? = _storage._payload {return v}
+      return Loci_Chat_TripPickPayload()
+    }
+    set {_uniqueStorage()._payload = .tripPick(newValue)}
+  }
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   /// payload is the typed body; its oneof case matches event_type. Absent for
@@ -2108,6 +2192,11 @@ public struct Loci_Chat_StreamEvent: @unchecked Sendable {
     /// follow. The session keeps the question and the verdict, not the
     /// report: a client that wants it later keeps the one it was sent.
     case hotelComparison(Loci_Chat_HotelComparisonPayload)
+    /// Only sent to a client that listed CLIENT_CAPABILITY_TRIP_EDIT.
+    /// A trip edit that was applied, or sent to the trip's owner.
+    case tripEdit(Loci_Chat_TripEditPayload)
+    /// The server asks which trip the message is about.
+    case tripPick(Loci_Chat_TripPickPayload)
 
   }
 
@@ -2837,6 +2926,15 @@ public struct Loci_Chat_TripAction: Sendable {
     set {kind = .chooseStay(newValue)}
   }
 
+  /// Replaces the whole plan with a regenerated one.
+  public var replacePlan: Loci_Chat_ReplacePlanAction {
+    get {
+      if case .replacePlan(let v)? = kind {return v}
+      return Loci_Chat_ReplacePlanAction()
+    }
+    set {kind = .replacePlan(newValue)}
+  }
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public enum OneOf_Kind: Equatable, Sendable {
@@ -2853,10 +2951,142 @@ public struct Loci_Chat_TripAction: Sendable {
     case moveStop(Loci_Chat_MoveStopAction)
     /// Pick one of the hotels a comparison report looked at as the stay.
     case chooseStay(Loci_Chat_ChooseStayAction)
+    /// Replaces the whole plan with a regenerated one.
+    case replacePlan(Loci_Chat_ReplacePlanAction)
 
   }
 
   public init() {}
+}
+
+/// What a replace_plan proposal will put in place of the current plan.
+public struct Loci_Chat_ReplacePlanAction: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var dayCount: Int32 = 0
+
+  public var stopCount: Int32 = 0
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+/// A trip edit the server applied (or, for a co-planner, sent to the owner).
+///
+/// prior_version == applied_version means nothing was written and there is
+/// nothing to undo. Otherwise Undo is
+/// RestoreTripVersion(version = prior_version, base_version = applied_version).
+/// trip is unset for a co-planner.
+public struct Loci_Chat_TripEditPayload: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var tripID: String = String()
+
+  public var trip: Loci_Trip_TripDraft {
+    get {return _trip ?? Loci_Trip_TripDraft()}
+    set {_trip = newValue}
+  }
+  /// Returns true if `trip` has been explicitly set.
+  public var hasTrip: Bool {return self._trip != nil}
+  /// Clears the value of `trip`. Subsequent reads from it will return its default value.
+  public mutating func clearTrip() {self._trip = nil}
+
+  public var addedStopIds: [String] = []
+
+  public var changedStopIds: [String] = []
+
+  public var summary: String = String()
+
+  public var priorVersion: Int64 = 0
+
+  public var appliedVersion: Int64 = 0
+
+  /// Places the message named that could not be found.
+  public var unresolved: [Loci_Chat_UnresolvedPlace] = []
+
+  /// The caller is a co-planner, so the edit went to the trip's owner.
+  public var awaitsOwner: Bool = false
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _trip: Loci_Trip_TripDraft? = nil
+}
+
+public struct Loci_Chat_UnresolvedPlace: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var query: String = String()
+
+  public var cityName: String = String()
+
+  /// 0 when no day was named.
+  public var dayNumber: Int32 = 0
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+/// Asks the traveller which trip a message is about. The client re-sends the
+/// message with trip_id set.
+public struct Loci_Chat_TripPickPayload: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var candidates: [Loci_Chat_TripCandidate] = []
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+public struct Loci_Chat_TripCandidate: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var tripID: String = String()
+
+  public var title: String = String()
+
+  public var cityName: String = String()
+
+  public var dayCount: Int32 = 0
+
+  public var savedAt: SwiftProtobuf.Google_Protobuf_Timestamp {
+    get {return _savedAt ?? SwiftProtobuf.Google_Protobuf_Timestamp()}
+    set {_savedAt = newValue}
+  }
+  /// Returns true if `savedAt` has been explicitly set.
+  public var hasSavedAt: Bool {return self._savedAt != nil}
+  /// Clears the value of `savedAt`. Subsequent reads from it will return its default value.
+  public mutating func clearSavedAt() {self._savedAt = nil}
+
+  public var updatedAt: SwiftProtobuf.Google_Protobuf_Timestamp {
+    get {return _updatedAt ?? SwiftProtobuf.Google_Protobuf_Timestamp()}
+    set {_updatedAt = newValue}
+  }
+  /// Returns true if `updatedAt` has been explicitly set.
+  public var hasUpdatedAt: Bool {return self._updatedAt != nil}
+  /// Clears the value of `updatedAt`. Subsequent reads from it will return its default value.
+  public mutating func clearUpdatedAt() {self._updatedAt = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _savedAt: SwiftProtobuf.Google_Protobuf_Timestamp? = nil
+  fileprivate var _updatedAt: SwiftProtobuf.Google_Protobuf_Timestamp? = nil
 }
 
 /// The proposal's options are the compared hotels, each a stay ready to save,
@@ -3682,6 +3912,8 @@ extension Loci_Chat_StreamEventType: SwiftProtobuf._ProtoNameProviding {
     15: .same(proto: "STREAM_EVENT_TYPE_ACTION_PROPOSAL"),
     16: .same(proto: "STREAM_EVENT_TYPE_ACCESSIBLE_ROUTE"),
     17: .same(proto: "STREAM_EVENT_TYPE_HOTEL_COMPARISON"),
+    18: .same(proto: "STREAM_EVENT_TYPE_TRIP_EDIT"),
+    19: .same(proto: "STREAM_EVENT_TYPE_TRIP_PICK"),
   ]
 }
 
@@ -3693,10 +3925,19 @@ extension Loci_Chat_MessageOrigin: SwiftProtobuf._ProtoNameProviding {
   ]
 }
 
+extension Loci_Chat_ChatIntent: SwiftProtobuf._ProtoNameProviding {
+  public static let _protobuf_nameMap: SwiftProtobuf._NameMap = [
+    0: .same(proto: "CHAT_INTENT_UNSPECIFIED"),
+    1: .same(proto: "CHAT_INTENT_AUTO"),
+    2: .same(proto: "CHAT_INTENT_SEARCH"),
+  ]
+}
+
 extension Loci_Chat_ClientCapability: SwiftProtobuf._ProtoNameProviding {
   public static let _protobuf_nameMap: SwiftProtobuf._NameMap = [
     0: .same(proto: "CLIENT_CAPABILITY_UNSPECIFIED"),
     1: .same(proto: "CLIENT_CAPABILITY_HOTEL_COMPARISON"),
+    2: .same(proto: "CLIENT_CAPABILITY_TRIP_EDIT"),
   ]
 }
 
@@ -4839,6 +5080,7 @@ extension Loci_Chat_ChatRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageIm
     9: .same(proto: "stops"),
     10: .standard(proto: "suggest_order"),
     11: .same(proto: "capabilities"),
+    12: .same(proto: "intent"),
   ]
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
@@ -4858,6 +5100,7 @@ extension Loci_Chat_ChatRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageIm
       case 9: try { try decoder.decodeRepeatedMessageField(value: &self.stops) }()
       case 10: try { try decoder.decodeSingularBoolField(value: &self.suggestOrder) }()
       case 11: try { try decoder.decodeRepeatedEnumField(value: &self.capabilities) }()
+      case 12: try { try decoder.decodeSingularEnumField(value: &self.intent) }()
       default: break
       }
     }
@@ -4901,6 +5144,9 @@ extension Loci_Chat_ChatRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageIm
     if !self.capabilities.isEmpty {
       try visitor.visitPackedEnumField(value: self.capabilities, fieldNumber: 11)
     }
+    if self.intent != .unspecified {
+      try visitor.visitSingularEnumField(value: self.intent, fieldNumber: 12)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -4916,6 +5162,7 @@ extension Loci_Chat_ChatRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageIm
     if lhs.stops != rhs.stops {return false}
     if lhs.suggestOrder != rhs.suggestOrder {return false}
     if lhs.capabilities != rhs.capabilities {return false}
+    if lhs.intent != rhs.intent {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -5855,6 +6102,8 @@ extension Loci_Chat_StreamEvent: SwiftProtobuf.Message, SwiftProtobuf._MessageIm
     34: .standard(proto: "action_proposal"),
     35: .standard(proto: "accessible_route"),
     36: .standard(proto: "hotel_comparison"),
+    37: .standard(proto: "trip_edit"),
+    38: .standard(proto: "trip_pick"),
   ]
 
   fileprivate class _StorageClass {
@@ -6137,6 +6386,32 @@ extension Loci_Chat_StreamEvent: SwiftProtobuf.Message, SwiftProtobuf._MessageIm
             _storage._payload = .hotelComparison(v)
           }
         }()
+        case 37: try {
+          var v: Loci_Chat_TripEditPayload?
+          var hadOneofValue = false
+          if let current = _storage._payload {
+            hadOneofValue = true
+            if case .tripEdit(let m) = current {v = m}
+          }
+          try decoder.decodeSingularMessageField(value: &v)
+          if let v = v {
+            if hadOneofValue {try decoder.handleConflictingOneOf()}
+            _storage._payload = .tripEdit(v)
+          }
+        }()
+        case 38: try {
+          var v: Loci_Chat_TripPickPayload?
+          var hadOneofValue = false
+          if let current = _storage._payload {
+            hadOneofValue = true
+            if case .tripPick(let m) = current {v = m}
+          }
+          try decoder.decodeSingularMessageField(value: &v)
+          if let v = v {
+            if hadOneofValue {try decoder.handleConflictingOneOf()}
+            _storage._payload = .tripPick(v)
+          }
+        }()
         default: break
         }
       }
@@ -6241,6 +6516,14 @@ extension Loci_Chat_StreamEvent: SwiftProtobuf.Message, SwiftProtobuf._MessageIm
       case .hotelComparison?: try {
         guard case .hotelComparison(let v)? = _storage._payload else { preconditionFailure() }
         try visitor.visitSingularMessageField(value: v, fieldNumber: 36)
+      }()
+      case .tripEdit?: try {
+        guard case .tripEdit(let v)? = _storage._payload else { preconditionFailure() }
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 37)
+      }()
+      case .tripPick?: try {
+        guard case .tripPick(let v)? = _storage._payload else { preconditionFailure() }
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 38)
       }()
       case nil: break
       }
@@ -7319,6 +7602,7 @@ extension Loci_Chat_TripAction: SwiftProtobuf.Message, SwiftProtobuf._MessageImp
     7: .standard(proto: "replace_stop"),
     8: .standard(proto: "move_stop"),
     9: .standard(proto: "choose_stay"),
+    10: .standard(proto: "replace_plan"),
   ]
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
@@ -7444,6 +7728,19 @@ extension Loci_Chat_TripAction: SwiftProtobuf.Message, SwiftProtobuf._MessageImp
           self.kind = .chooseStay(v)
         }
       }()
+      case 10: try {
+        var v: Loci_Chat_ReplacePlanAction?
+        var hadOneofValue = false
+        if let current = self.kind {
+          hadOneofValue = true
+          if case .replacePlan(let m) = current {v = m}
+        }
+        try decoder.decodeSingularMessageField(value: &v)
+        if let v = v {
+          if hadOneofValue {try decoder.handleConflictingOneOf()}
+          self.kind = .replacePlan(v)
+        }
+      }()
       default: break
       }
     }
@@ -7491,6 +7788,10 @@ extension Loci_Chat_TripAction: SwiftProtobuf.Message, SwiftProtobuf._MessageImp
       guard case .chooseStay(let v)? = self.kind else { preconditionFailure() }
       try visitor.visitSingularMessageField(value: v, fieldNumber: 9)
     }()
+    case .replacePlan?: try {
+      guard case .replacePlan(let v)? = self.kind else { preconditionFailure() }
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 10)
+    }()
     case nil: break
     }
     try unknownFields.traverse(visitor: &visitor)
@@ -7498,6 +7799,270 @@ extension Loci_Chat_TripAction: SwiftProtobuf.Message, SwiftProtobuf._MessageImp
 
   public static func ==(lhs: Loci_Chat_TripAction, rhs: Loci_Chat_TripAction) -> Bool {
     if lhs.kind != rhs.kind {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+extension Loci_Chat_ReplacePlanAction: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".ReplacePlanAction"
+  public static let _protobuf_nameMap: SwiftProtobuf._NameMap = [
+    1: .standard(proto: "day_count"),
+    2: .standard(proto: "stop_count"),
+  ]
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularInt32Field(value: &self.dayCount) }()
+      case 2: try { try decoder.decodeSingularInt32Field(value: &self.stopCount) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if self.dayCount != 0 {
+      try visitor.visitSingularInt32Field(value: self.dayCount, fieldNumber: 1)
+    }
+    if self.stopCount != 0 {
+      try visitor.visitSingularInt32Field(value: self.stopCount, fieldNumber: 2)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Loci_Chat_ReplacePlanAction, rhs: Loci_Chat_ReplacePlanAction) -> Bool {
+    if lhs.dayCount != rhs.dayCount {return false}
+    if lhs.stopCount != rhs.stopCount {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+extension Loci_Chat_TripEditPayload: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".TripEditPayload"
+  public static let _protobuf_nameMap: SwiftProtobuf._NameMap = [
+    1: .standard(proto: "trip_id"),
+    2: .same(proto: "trip"),
+    3: .standard(proto: "added_stop_ids"),
+    4: .standard(proto: "changed_stop_ids"),
+    5: .same(proto: "summary"),
+    6: .standard(proto: "prior_version"),
+    7: .standard(proto: "applied_version"),
+    8: .same(proto: "unresolved"),
+    9: .standard(proto: "awaits_owner"),
+  ]
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self.tripID) }()
+      case 2: try { try decoder.decodeSingularMessageField(value: &self._trip) }()
+      case 3: try { try decoder.decodeRepeatedStringField(value: &self.addedStopIds) }()
+      case 4: try { try decoder.decodeRepeatedStringField(value: &self.changedStopIds) }()
+      case 5: try { try decoder.decodeSingularStringField(value: &self.summary) }()
+      case 6: try { try decoder.decodeSingularInt64Field(value: &self.priorVersion) }()
+      case 7: try { try decoder.decodeSingularInt64Field(value: &self.appliedVersion) }()
+      case 8: try { try decoder.decodeRepeatedMessageField(value: &self.unresolved) }()
+      case 9: try { try decoder.decodeSingularBoolField(value: &self.awaitsOwner) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    if !self.tripID.isEmpty {
+      try visitor.visitSingularStringField(value: self.tripID, fieldNumber: 1)
+    }
+    try { if let v = self._trip {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 2)
+    } }()
+    if !self.addedStopIds.isEmpty {
+      try visitor.visitRepeatedStringField(value: self.addedStopIds, fieldNumber: 3)
+    }
+    if !self.changedStopIds.isEmpty {
+      try visitor.visitRepeatedStringField(value: self.changedStopIds, fieldNumber: 4)
+    }
+    if !self.summary.isEmpty {
+      try visitor.visitSingularStringField(value: self.summary, fieldNumber: 5)
+    }
+    if self.priorVersion != 0 {
+      try visitor.visitSingularInt64Field(value: self.priorVersion, fieldNumber: 6)
+    }
+    if self.appliedVersion != 0 {
+      try visitor.visitSingularInt64Field(value: self.appliedVersion, fieldNumber: 7)
+    }
+    if !self.unresolved.isEmpty {
+      try visitor.visitRepeatedMessageField(value: self.unresolved, fieldNumber: 8)
+    }
+    if self.awaitsOwner != false {
+      try visitor.visitSingularBoolField(value: self.awaitsOwner, fieldNumber: 9)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Loci_Chat_TripEditPayload, rhs: Loci_Chat_TripEditPayload) -> Bool {
+    if lhs.tripID != rhs.tripID {return false}
+    if lhs._trip != rhs._trip {return false}
+    if lhs.addedStopIds != rhs.addedStopIds {return false}
+    if lhs.changedStopIds != rhs.changedStopIds {return false}
+    if lhs.summary != rhs.summary {return false}
+    if lhs.priorVersion != rhs.priorVersion {return false}
+    if lhs.appliedVersion != rhs.appliedVersion {return false}
+    if lhs.unresolved != rhs.unresolved {return false}
+    if lhs.awaitsOwner != rhs.awaitsOwner {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+extension Loci_Chat_UnresolvedPlace: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".UnresolvedPlace"
+  public static let _protobuf_nameMap: SwiftProtobuf._NameMap = [
+    1: .same(proto: "query"),
+    2: .standard(proto: "city_name"),
+    3: .standard(proto: "day_number"),
+  ]
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self.query) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self.cityName) }()
+      case 3: try { try decoder.decodeSingularInt32Field(value: &self.dayNumber) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if !self.query.isEmpty {
+      try visitor.visitSingularStringField(value: self.query, fieldNumber: 1)
+    }
+    if !self.cityName.isEmpty {
+      try visitor.visitSingularStringField(value: self.cityName, fieldNumber: 2)
+    }
+    if self.dayNumber != 0 {
+      try visitor.visitSingularInt32Field(value: self.dayNumber, fieldNumber: 3)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Loci_Chat_UnresolvedPlace, rhs: Loci_Chat_UnresolvedPlace) -> Bool {
+    if lhs.query != rhs.query {return false}
+    if lhs.cityName != rhs.cityName {return false}
+    if lhs.dayNumber != rhs.dayNumber {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+extension Loci_Chat_TripPickPayload: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".TripPickPayload"
+  public static let _protobuf_nameMap: SwiftProtobuf._NameMap = [
+    1: .same(proto: "candidates"),
+  ]
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeRepeatedMessageField(value: &self.candidates) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if !self.candidates.isEmpty {
+      try visitor.visitRepeatedMessageField(value: self.candidates, fieldNumber: 1)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Loci_Chat_TripPickPayload, rhs: Loci_Chat_TripPickPayload) -> Bool {
+    if lhs.candidates != rhs.candidates {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+extension Loci_Chat_TripCandidate: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".TripCandidate"
+  public static let _protobuf_nameMap: SwiftProtobuf._NameMap = [
+    1: .standard(proto: "trip_id"),
+    2: .same(proto: "title"),
+    3: .standard(proto: "city_name"),
+    4: .standard(proto: "day_count"),
+    5: .standard(proto: "saved_at"),
+    6: .standard(proto: "updated_at"),
+  ]
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self.tripID) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self.title) }()
+      case 3: try { try decoder.decodeSingularStringField(value: &self.cityName) }()
+      case 4: try { try decoder.decodeSingularInt32Field(value: &self.dayCount) }()
+      case 5: try { try decoder.decodeSingularMessageField(value: &self._savedAt) }()
+      case 6: try { try decoder.decodeSingularMessageField(value: &self._updatedAt) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    if !self.tripID.isEmpty {
+      try visitor.visitSingularStringField(value: self.tripID, fieldNumber: 1)
+    }
+    if !self.title.isEmpty {
+      try visitor.visitSingularStringField(value: self.title, fieldNumber: 2)
+    }
+    if !self.cityName.isEmpty {
+      try visitor.visitSingularStringField(value: self.cityName, fieldNumber: 3)
+    }
+    if self.dayCount != 0 {
+      try visitor.visitSingularInt32Field(value: self.dayCount, fieldNumber: 4)
+    }
+    try { if let v = self._savedAt {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 5)
+    } }()
+    try { if let v = self._updatedAt {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 6)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Loci_Chat_TripCandidate, rhs: Loci_Chat_TripCandidate) -> Bool {
+    if lhs.tripID != rhs.tripID {return false}
+    if lhs.title != rhs.title {return false}
+    if lhs.cityName != rhs.cityName {return false}
+    if lhs.dayCount != rhs.dayCount {return false}
+    if lhs._savedAt != rhs._savedAt {return false}
+    if lhs._updatedAt != rhs._updatedAt {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
