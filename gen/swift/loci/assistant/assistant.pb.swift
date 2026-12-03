@@ -20,6 +20,42 @@ fileprivate struct _GeneratedWithProtocGenSwiftVersion: SwiftProtobuf.ProtobufAP
   typealias Version = _2
 }
 
+public enum Loci_Assistant_AssistantCapability: SwiftProtobuf.Enum, Swift.CaseIterable {
+  public typealias RawValue = Int
+  case unspecified // = 0
+
+  /// Renders trip_edited events.
+  case tripEdit // = 1
+  case UNRECOGNIZED(Int)
+
+  public init() {
+    self = .unspecified
+  }
+
+  public init?(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .unspecified
+    case 1: self = .tripEdit
+    default: self = .UNRECOGNIZED(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .unspecified: return 0
+    case .tripEdit: return 1
+    case .UNRECOGNIZED(let i): return i
+    }
+  }
+
+  // The compiler won't synthesize support with the UNRECOGNIZED case.
+  public static let allCases: [Loci_Assistant_AssistantCapability] = [
+    .unspecified,
+    .tripEdit,
+  ]
+
+}
+
 public enum Loci_Assistant_InputMode: SwiftProtobuf.Enum, Swift.CaseIterable {
   public typealias RawValue = Int
   case unspecified // = 0
@@ -274,6 +310,9 @@ public struct Loci_Assistant_AskAssistantRequest: Sendable {
   /// Clears the value of `context`. Subsequent reads from it will return its default value.
   public mutating func clearContext() {self._context = nil}
 
+  /// What this client can render beyond the original events.
+  public var capabilities: [Loci_Assistant_AssistantCapability] = []
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -415,6 +454,16 @@ public struct Loci_Assistant_AssistantEvent: Sendable {
     set {event = .hotelReport(newValue)}
   }
 
+  /// A trip edit the assistant applied. Only sent to a client that listed
+  /// ASSISTANT_CAPABILITY_TRIP_EDIT.
+  public var tripEdited: Loci_Chat_TripEditPayload {
+    get {
+      if case .tripEdited(let v)? = event {return v}
+      return Loci_Chat_TripEditPayload()
+    }
+    set {event = .tripEdited(newValue)}
+  }
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public enum OneOf_Event: Equatable, Sendable {
@@ -427,6 +476,9 @@ public struct Loci_Assistant_AssistantEvent: Sendable {
     /// trips has the city, a trip Proposal with the same hotels as options
     /// follows it.
     case hotelReport(Loci_Chat_HotelComparisonReport)
+    /// A trip edit the assistant applied. Only sent to a client that listed
+    /// ASSISTANT_CAPABILITY_TRIP_EDIT.
+    case tripEdited(Loci_Chat_TripEditPayload)
 
   }
 
@@ -677,6 +729,13 @@ public struct Loci_Assistant_DismissActionResponse: Sendable {
 
 fileprivate let _protobuf_package = "loci.assistant"
 
+extension Loci_Assistant_AssistantCapability: SwiftProtobuf._ProtoNameProviding {
+  public static let _protobuf_nameMap: SwiftProtobuf._NameMap = [
+    0: .same(proto: "ASSISTANT_CAPABILITY_UNSPECIFIED"),
+    1: .same(proto: "ASSISTANT_CAPABILITY_TRIP_EDIT"),
+  ]
+}
+
 extension Loci_Assistant_InputMode: SwiftProtobuf._ProtoNameProviding {
   public static let _protobuf_nameMap: SwiftProtobuf._NameMap = [
     0: .same(proto: "INPUT_MODE_UNSPECIFIED"),
@@ -730,6 +789,7 @@ extension Loci_Assistant_AskAssistantRequest: SwiftProtobuf.Message, SwiftProtob
     2: .same(proto: "text"),
     3: .standard(proto: "input_mode"),
     4: .same(proto: "context"),
+    5: .same(proto: "capabilities"),
   ]
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
@@ -742,6 +802,7 @@ extension Loci_Assistant_AskAssistantRequest: SwiftProtobuf.Message, SwiftProtob
       case 2: try { try decoder.decodeSingularStringField(value: &self.text) }()
       case 3: try { try decoder.decodeSingularEnumField(value: &self.inputMode) }()
       case 4: try { try decoder.decodeSingularMessageField(value: &self._context) }()
+      case 5: try { try decoder.decodeRepeatedEnumField(value: &self.capabilities) }()
       default: break
       }
     }
@@ -764,6 +825,9 @@ extension Loci_Assistant_AskAssistantRequest: SwiftProtobuf.Message, SwiftProtob
     try { if let v = self._context {
       try visitor.visitSingularMessageField(value: v, fieldNumber: 4)
     } }()
+    if !self.capabilities.isEmpty {
+      try visitor.visitPackedEnumField(value: self.capabilities, fieldNumber: 5)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -772,6 +836,7 @@ extension Loci_Assistant_AskAssistantRequest: SwiftProtobuf.Message, SwiftProtob
     if lhs.text != rhs.text {return false}
     if lhs.inputMode != rhs.inputMode {return false}
     if lhs._context != rhs._context {return false}
+    if lhs.capabilities != rhs.capabilities {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -902,6 +967,7 @@ extension Loci_Assistant_AssistantEvent: SwiftProtobuf.Message, SwiftProtobuf._M
     4: .same(proto: "handoff"),
     5: .same(proto: "done"),
     6: .standard(proto: "hotel_report"),
+    7: .standard(proto: "trip_edited"),
   ]
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
@@ -988,6 +1054,19 @@ extension Loci_Assistant_AssistantEvent: SwiftProtobuf.Message, SwiftProtobuf._M
           self.event = .hotelReport(v)
         }
       }()
+      case 7: try {
+        var v: Loci_Chat_TripEditPayload?
+        var hadOneofValue = false
+        if let current = self.event {
+          hadOneofValue = true
+          if case .tripEdited(let m) = current {v = m}
+        }
+        try decoder.decodeSingularMessageField(value: &v)
+        if let v = v {
+          if hadOneofValue {try decoder.handleConflictingOneOf()}
+          self.event = .tripEdited(v)
+        }
+      }()
       default: break
       }
     }
@@ -1022,6 +1101,10 @@ extension Loci_Assistant_AssistantEvent: SwiftProtobuf.Message, SwiftProtobuf._M
     case .hotelReport?: try {
       guard case .hotelReport(let v)? = self.event else { preconditionFailure() }
       try visitor.visitSingularMessageField(value: v, fieldNumber: 6)
+    }()
+    case .tripEdited?: try {
+      guard case .tripEdited(let v)? = self.event else { preconditionFailure() }
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 7)
     }()
     case nil: break
     }

@@ -14480,8 +14480,21 @@ components:
         context:
           title: context
           $ref: '#/components/schemas/loci.assistant.ClientContext'
+        capabilities:
+          type: array
+          items:
+            $ref: '#/components/schemas/loci.assistant.AssistantCapability'
+          title: capabilities
+          maxItems: 16
+          description: What this client can render beyond the original events.
       title: AskAssistantRequest
       additionalProperties: false
+    loci.assistant.AssistantCapability:
+      type: string
+      title: AssistantCapability
+      enum:
+        - ASSISTANT_CAPABILITY_UNSPECIFIED
+        - ASSISTANT_CAPABILITY_TRIP_EDIT
     loci.assistant.AssistantEvent:
       type: object
       oneOf:
@@ -14531,6 +14544,16 @@ components:
           title: tool_status
           required:
             - toolStatus
+        - properties:
+            tripEdited:
+              title: trip_edited
+              description: |-
+                A trip edit the assistant applied. Only sent to a client that listed
+                 ASSISTANT_CAPABILITY_TRIP_EDIT.
+              $ref: '#/components/schemas/loci.chat.TripEditPayload'
+          title: trip_edited
+          required:
+            - tripEdited
       title: AssistantEvent
       additionalProperties: false
     loci.assistant.ClientContext:
@@ -16997,6 +17020,16 @@ components:
           title: message
       title: BookmarkResponse
       additionalProperties: false
+    loci.chat.ChatIntent:
+      type: string
+      title: ChatIntent
+      enum:
+        - CHAT_INTENT_UNSPECIFIED
+        - CHAT_INTENT_AUTO
+        - CHAT_INTENT_SEARCH
+      description: |-
+        ChatIntent lets a client say a message is a search, not an edit, so a trip
+         turn is not routed to the edit engine.
     loci.chat.ChatRequest:
       type: object
       properties:
@@ -17080,6 +17113,10 @@ components:
             What this client can render beyond the original stream events. The
              server only sends a newer event to a client that lists it, so an older
              build keeps getting an answer it can show.
+        intent:
+          title: intent
+          description: What the message is for. Unset behaves as CHAT_INTENT_AUTO.
+          $ref: '#/components/schemas/loci.chat.ChatIntent'
       title: ChatRequest
       additionalProperties: false
     loci.chat.ChatResponse:
@@ -17276,6 +17313,7 @@ components:
       enum:
         - CLIENT_CAPABILITY_UNSPECIFIED
         - CLIENT_CAPABILITY_HOTEL_COMPARISON
+        - CLIENT_CAPABILITY_TRIP_EDIT
     loci.chat.ComparedHotel:
       type: object
       properties:
@@ -18433,6 +18471,20 @@ components:
           format: uuid
       title: RemoveStopAction
       additionalProperties: false
+    loci.chat.ReplacePlanAction:
+      type: object
+      properties:
+        dayCount:
+          type: integer
+          title: day_count
+          format: int32
+        stopCount:
+          type: integer
+          title: stop_count
+          format: int32
+      title: ReplacePlanAction
+      additionalProperties: false
+      description: What a replace_plan proposal will put in place of the current plan.
     loci.chat.ReplaceStopAction:
       type: object
       properties:
@@ -19104,6 +19156,24 @@ components:
               title: token
               required:
                 - token
+            - properties:
+                tripEdit:
+                  title: trip_edit
+                  description: |-
+                    Only sent to a client that listed CLIENT_CAPABILITY_TRIP_EDIT.
+                     A trip edit that was applied, or sent to the trip's owner.
+                  $ref: '#/components/schemas/loci.chat.TripEditPayload'
+              title: trip_edit
+              required:
+                - tripEdit
+            - properties:
+                tripPick:
+                  title: trip_pick
+                  description: The server asks which trip the message is about.
+                  $ref: '#/components/schemas/loci.chat.TripPickPayload'
+              title: trip_pick
+              required:
+                - tripPick
       title: StreamEvent
       required:
         - timestamp
@@ -19134,6 +19204,8 @@ components:
         - STREAM_EVENT_TYPE_ACTION_PROPOSAL
         - STREAM_EVENT_TYPE_ACCESSIBLE_ROUTE
         - STREAM_EVENT_TYPE_HOTEL_COMPARISON
+        - STREAM_EVENT_TYPE_TRIP_EDIT
+        - STREAM_EVENT_TYPE_TRIP_PICK
       description: |-
         StreamEventType is the typed discriminator for a StreamEvent. It replaces the
          old free-form string `type` field. The concrete payload (when present) is
@@ -19202,6 +19274,14 @@ components:
           required:
             - removeStop
         - properties:
+            replacePlan:
+              title: replace_plan
+              description: Replaces the whole plan with a regenerated one.
+              $ref: '#/components/schemas/loci.chat.ReplacePlanAction'
+          title: replace_plan
+          required:
+            - replacePlan
+        - properties:
             replaceStop:
               title: replace_stop
               $ref: '#/components/schemas/loci.chat.ReplaceStopAction'
@@ -19236,6 +19316,97 @@ components:
          bound to a trip, the server turns the message into ActionProposals (stored
          server-side, one per change) and streams each as action_proposal. Nothing
          changes until ApplyTripAction; DismissTripAction drops one.
+    loci.chat.TripCandidate:
+      type: object
+      properties:
+        tripId:
+          type: string
+          title: trip_id
+        title:
+          type: string
+          title: title
+        cityName:
+          type: string
+          title: city_name
+        dayCount:
+          type: integer
+          title: day_count
+          format: int32
+        savedAt:
+          title: saved_at
+          $ref: '#/components/schemas/google.protobuf.Timestamp'
+        updatedAt:
+          title: updated_at
+          $ref: '#/components/schemas/google.protobuf.Timestamp'
+      title: TripCandidate
+      additionalProperties: false
+    loci.chat.TripEditPayload:
+      type: object
+      properties:
+        tripId:
+          type: string
+          title: trip_id
+        trip:
+          title: trip
+          $ref: '#/components/schemas/loci.trip.TripDraft'
+        addedStopIds:
+          type: array
+          items:
+            type: string
+          title: added_stop_ids
+        changedStopIds:
+          type: array
+          items:
+            type: string
+          title: changed_stop_ids
+        summary:
+          type: string
+          title: summary
+        priorVersion:
+          type:
+            - integer
+            - string
+          title: prior_version
+          format: int64
+        appliedVersion:
+          type:
+            - integer
+            - string
+          title: applied_version
+          format: int64
+        unresolved:
+          type: array
+          items:
+            $ref: '#/components/schemas/loci.chat.UnresolvedPlace'
+          title: unresolved
+          description: Places the message named that could not be found.
+        awaitsOwner:
+          type: boolean
+          title: awaits_owner
+          description: The caller is a co-planner, so the edit went to the trip's owner.
+      title: TripEditPayload
+      additionalProperties: false
+      description: |-
+        A trip edit the server applied (or, for a co-planner, sent to the owner).
+
+         prior_version == applied_version means nothing was written and there is
+         nothing to undo. Otherwise Undo is
+         RestoreTripVersion(version = prior_version, base_version = applied_version).
+         trip is unset for a co-planner.
+    loci.chat.TripPickPayload:
+      type: object
+      properties:
+        candidates:
+          type: array
+          items:
+            $ref: '#/components/schemas/loci.chat.TripCandidate'
+          title: candidates
+          maxItems: 5
+      title: TripPickPayload
+      additionalProperties: false
+      description: |-
+        Asks the traveller which trip a message is about. The client re-sends the
+         message with trip_id set.
     loci.chat.TripStopInput:
       type: object
       properties:
@@ -19265,6 +19436,22 @@ components:
       description: |-
         ChatRequest for sending a message
          TripStopInput is one city the traveller asked for, in the order given.
+    loci.chat.UnresolvedPlace:
+      type: object
+      properties:
+        query:
+          type: string
+          title: query
+        cityName:
+          type: string
+          title: city_name
+        dayNumber:
+          type: integer
+          title: day_number
+          format: int32
+          description: 0 when no day was named.
+      title: UnresolvedPlace
+      additionalProperties: false
     loci.chat.UserLocation:
       type: object
       properties:
@@ -31241,6 +31428,12 @@ components:
         includeAnalytics:
           type: boolean
           title: include_analytics
+        includeTripEdits:
+          type: boolean
+          title: include_trip_edits
+          description: |-
+            Include INTERACTION_TYPE_EDIT_TRIP rows. An older client never sets it,
+             so it never receives a row it cannot route.
       title: GetInteractionHistoryRequest
       additionalProperties: false
     loci.recents.GetInteractionHistoryResponse:
@@ -31466,6 +31659,7 @@ components:
         - INTERACTION_TYPE_DISCOVERY
         - INTERACTION_TYPE_RECOMMENDATION_CLICK
         - INTERACTION_TYPE_BOOKING_ATTEMPT
+        - INTERACTION_TYPE_EDIT_TRIP
       description: Types of interactions
     loci.recents.InteractionTypeCount:
       type: object
@@ -31527,6 +31721,10 @@ components:
         createdAt:
           title: created_at
           $ref: '#/components/schemas/google.protobuf.Timestamp'
+        tripId:
+          type: string
+          title: trip_id
+          description: Set on INTERACTION_TYPE_EDIT_TRIP rows.
       title: RecentInteraction
       additionalProperties: false
       description: Recent interaction entity

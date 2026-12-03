@@ -731,6 +731,13 @@ export declare type ChatRequest = Message<"loci.chat.ChatRequest"> & {
    * @generated from field: repeated loci.chat.ClientCapability capabilities = 11;
    */
   capabilities: ClientCapability[];
+
+  /**
+   * What the message is for. Unset behaves as CHAT_INTENT_AUTO.
+   *
+   * @generated from field: loci.chat.ChatIntent intent = 12;
+   */
+  intent: ChatIntent;
 };
 
 /**
@@ -1481,6 +1488,23 @@ export declare type StreamEvent = Message<"loci.chat.StreamEvent"> & {
      */
     value: HotelComparisonPayload;
     case: "hotelComparison";
+  } | {
+    /**
+     * Only sent to a client that listed CLIENT_CAPABILITY_TRIP_EDIT.
+     * A trip edit that was applied, or sent to the trip's owner.
+     *
+     * @generated from field: loci.chat.TripEditPayload trip_edit = 37;
+     */
+    value: TripEditPayload;
+    case: "tripEdit";
+  } | {
+    /**
+     * The server asks which trip the message is about.
+     *
+     * @generated from field: loci.chat.TripPickPayload trip_pick = 38;
+     */
+    value: TripPickPayload;
+    case: "tripPick";
   } | { case: undefined; value?: undefined };
 };
 
@@ -2198,6 +2222,14 @@ export declare type TripAction = Message<"loci.chat.TripAction"> & {
      */
     value: ChooseStayAction;
     case: "chooseStay";
+  } | {
+    /**
+     * Replaces the whole plan with a regenerated one.
+     *
+     * @generated from field: loci.chat.ReplacePlanAction replace_plan = 10;
+     */
+    value: ReplacePlanAction;
+    case: "replacePlan";
   } | { case: undefined; value?: undefined };
 };
 
@@ -2206,6 +2238,184 @@ export declare type TripAction = Message<"loci.chat.TripAction"> & {
  * Use `create(TripActionSchema)` to create a new message.
  */
 export declare const TripActionSchema: GenMessage<TripAction>;
+
+/**
+ * What a replace_plan proposal will put in place of the current plan.
+ *
+ * @generated from message loci.chat.ReplacePlanAction
+ */
+export declare type ReplacePlanAction = Message<"loci.chat.ReplacePlanAction"> & {
+  /**
+   * @generated from field: int32 day_count = 1;
+   */
+  dayCount: number;
+
+  /**
+   * @generated from field: int32 stop_count = 2;
+   */
+  stopCount: number;
+};
+
+/**
+ * Describes the message loci.chat.ReplacePlanAction.
+ * Use `create(ReplacePlanActionSchema)` to create a new message.
+ */
+export declare const ReplacePlanActionSchema: GenMessage<ReplacePlanAction>;
+
+/**
+ * A trip edit the server applied (or, for a co-planner, sent to the owner).
+ *
+ * prior_version == applied_version means nothing was written and there is
+ * nothing to undo. Otherwise Undo is
+ * RestoreTripVersion(version = prior_version, base_version = applied_version).
+ * trip is unset for a co-planner.
+ *
+ * @generated from message loci.chat.TripEditPayload
+ */
+export declare type TripEditPayload = Message<"loci.chat.TripEditPayload"> & {
+  /**
+   * @generated from field: string trip_id = 1;
+   */
+  tripId: string;
+
+  /**
+   * @generated from field: loci.trip.TripDraft trip = 2;
+   */
+  trip?: TripDraft;
+
+  /**
+   * @generated from field: repeated string added_stop_ids = 3;
+   */
+  addedStopIds: string[];
+
+  /**
+   * @generated from field: repeated string changed_stop_ids = 4;
+   */
+  changedStopIds: string[];
+
+  /**
+   * @generated from field: string summary = 5;
+   */
+  summary: string;
+
+  /**
+   * @generated from field: int64 prior_version = 6;
+   */
+  priorVersion: bigint;
+
+  /**
+   * @generated from field: int64 applied_version = 7;
+   */
+  appliedVersion: bigint;
+
+  /**
+   * Places the message named that could not be found.
+   *
+   * @generated from field: repeated loci.chat.UnresolvedPlace unresolved = 8;
+   */
+  unresolved: UnresolvedPlace[];
+
+  /**
+   * The caller is a co-planner, so the edit went to the trip's owner.
+   *
+   * @generated from field: bool awaits_owner = 9;
+   */
+  awaitsOwner: boolean;
+};
+
+/**
+ * Describes the message loci.chat.TripEditPayload.
+ * Use `create(TripEditPayloadSchema)` to create a new message.
+ */
+export declare const TripEditPayloadSchema: GenMessage<TripEditPayload>;
+
+/**
+ * @generated from message loci.chat.UnresolvedPlace
+ */
+export declare type UnresolvedPlace = Message<"loci.chat.UnresolvedPlace"> & {
+  /**
+   * @generated from field: string query = 1;
+   */
+  query: string;
+
+  /**
+   * @generated from field: string city_name = 2;
+   */
+  cityName: string;
+
+  /**
+   * 0 when no day was named.
+   *
+   * @generated from field: int32 day_number = 3;
+   */
+  dayNumber: number;
+};
+
+/**
+ * Describes the message loci.chat.UnresolvedPlace.
+ * Use `create(UnresolvedPlaceSchema)` to create a new message.
+ */
+export declare const UnresolvedPlaceSchema: GenMessage<UnresolvedPlace>;
+
+/**
+ * Asks the traveller which trip a message is about. The client re-sends the
+ * message with trip_id set.
+ *
+ * @generated from message loci.chat.TripPickPayload
+ */
+export declare type TripPickPayload = Message<"loci.chat.TripPickPayload"> & {
+  /**
+   * @generated from field: repeated loci.chat.TripCandidate candidates = 1;
+   */
+  candidates: TripCandidate[];
+};
+
+/**
+ * Describes the message loci.chat.TripPickPayload.
+ * Use `create(TripPickPayloadSchema)` to create a new message.
+ */
+export declare const TripPickPayloadSchema: GenMessage<TripPickPayload>;
+
+/**
+ * @generated from message loci.chat.TripCandidate
+ */
+export declare type TripCandidate = Message<"loci.chat.TripCandidate"> & {
+  /**
+   * @generated from field: string trip_id = 1;
+   */
+  tripId: string;
+
+  /**
+   * @generated from field: string title = 2;
+   */
+  title: string;
+
+  /**
+   * @generated from field: string city_name = 3;
+   */
+  cityName: string;
+
+  /**
+   * @generated from field: int32 day_count = 4;
+   */
+  dayCount: number;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp saved_at = 5;
+   */
+  savedAt?: Timestamp;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp updated_at = 6;
+   */
+  updatedAt?: Timestamp;
+};
+
+/**
+ * Describes the message loci.chat.TripCandidate.
+ * Use `create(TripCandidateSchema)` to create a new message.
+ */
+export declare const TripCandidateSchema: GenMessage<TripCandidate>;
 
 /**
  * The proposal's options are the compared hotels, each a stay ready to save,
@@ -3371,6 +3581,18 @@ export enum StreamEventType {
    * @generated from enum value: STREAM_EVENT_TYPE_HOTEL_COMPARISON = 17;
    */
   HOTEL_COMPARISON = 17,
+
+  /**
+   * Only sent to a client that listed CLIENT_CAPABILITY_TRIP_EDIT.
+   *
+   * @generated from enum value: STREAM_EVENT_TYPE_TRIP_EDIT = 18;
+   */
+  TRIP_EDIT = 18,
+
+  /**
+   * @generated from enum value: STREAM_EVENT_TYPE_TRIP_PICK = 19;
+   */
+  TRIP_PICK = 19,
 }
 
 /**
@@ -3407,6 +3629,40 @@ export enum MessageOrigin {
 export declare const MessageOriginSchema: GenEnum<MessageOrigin>;
 
 /**
+ * ChatIntent lets a client say a message is a search, not an edit, so a trip
+ * turn is not routed to the edit engine.
+ *
+ * @generated from enum loci.chat.ChatIntent
+ */
+export enum ChatIntent {
+  /**
+   * Same as CHAT_INTENT_AUTO.
+   *
+   * @generated from enum value: CHAT_INTENT_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * The server decides whether the message edits the trip.
+   *
+   * @generated from enum value: CHAT_INTENT_AUTO = 1;
+   */
+  AUTO = 1,
+
+  /**
+   * Never an edit: answer as a search.
+   *
+   * @generated from enum value: CHAT_INTENT_SEARCH = 2;
+   */
+  SEARCH = 2,
+}
+
+/**
+ * Describes the enum loci.chat.ChatIntent.
+ */
+export declare const ChatIntentSchema: GenEnum<ChatIntent>;
+
+/**
  * @generated from enum loci.chat.ClientCapability
  */
 export enum ClientCapability {
@@ -3421,6 +3677,13 @@ export enum ClientCapability {
    * @generated from enum value: CLIENT_CAPABILITY_HOTEL_COMPARISON = 1;
    */
   HOTEL_COMPARISON = 1,
+
+  /**
+   * Renders trip_edit and trip_pick events and the replace_plan action.
+   *
+   * @generated from enum value: CLIENT_CAPABILITY_TRIP_EDIT = 2;
+   */
+  TRIP_EDIT = 2,
 }
 
 /**

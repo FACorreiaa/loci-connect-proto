@@ -5,7 +5,7 @@
 import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import type { Message } from "@bufbuild/protobuf";
 import type { HotelComparisonReport } from "../chat/hotel_report_pb";
-import type { ActionProposal } from "../chat/chat_pb";
+import type { ActionProposal, TripEditPayload } from "../chat/chat_pb";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import type { TripDraft } from "../trip/trip_pb";
 
@@ -40,6 +40,13 @@ export declare type AskAssistantRequest = Message<"loci.assistant.AskAssistantRe
    * @generated from field: loci.assistant.ClientContext context = 4;
    */
   context?: ClientContext;
+
+  /**
+   * What this client can render beyond the original events.
+   *
+   * @generated from field: repeated loci.assistant.AssistantCapability capabilities = 5;
+   */
+  capabilities: AssistantCapability[];
 };
 
 /**
@@ -183,6 +190,15 @@ export declare type AssistantEvent = Message<"loci.assistant.AssistantEvent"> & 
      */
     value: HotelComparisonReport;
     case: "hotelReport";
+  } | {
+    /**
+     * A trip edit the assistant applied. Only sent to a client that listed
+     * ASSISTANT_CAPABILITY_TRIP_EDIT.
+     *
+     * @generated from field: loci.chat.TripEditPayload trip_edited = 7;
+     */
+    value: TripEditPayload;
+    case: "tripEdited";
   } | { case: undefined; value?: undefined };
 };
 
@@ -459,6 +475,28 @@ export declare type DismissActionResponse = Message<"loci.assistant.DismissActio
  * Use `create(DismissActionResponseSchema)` to create a new message.
  */
 export declare const DismissActionResponseSchema: GenMessage<DismissActionResponse>;
+
+/**
+ * @generated from enum loci.assistant.AssistantCapability
+ */
+export enum AssistantCapability {
+  /**
+   * @generated from enum value: ASSISTANT_CAPABILITY_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * Renders trip_edited events.
+   *
+   * @generated from enum value: ASSISTANT_CAPABILITY_TRIP_EDIT = 1;
+   */
+  TRIP_EDIT = 1,
+}
+
+/**
+ * Describes the enum loci.assistant.AssistantCapability.
+ */
+export declare const AssistantCapabilitySchema: GenEnum<AssistantCapability>;
 
 /**
  * @generated from enum loci.assistant.InputMode

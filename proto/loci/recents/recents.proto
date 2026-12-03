@@ -40,6 +40,8 @@ message RecentInteraction {
   InteractionContext context = 11;
   map<string, string> metadata = 12;
   google.protobuf.Timestamp created_at = 13;
+  // Set on INTERACTION_TYPE_EDIT_TRIP rows.
+  string trip_id = 14;
 }
 
 // Types of interactions
@@ -55,6 +57,7 @@ enum InteractionType {
   INTERACTION_TYPE_DISCOVERY = 8;
   INTERACTION_TYPE_RECOMMENDATION_CLICK = 9;
   INTERACTION_TYPE_BOOKING_ATTEMPT = 10;
+  INTERACTION_TYPE_EDIT_TRIP = 11;
 }
 
 // Context of the interaction
@@ -384,6 +387,9 @@ message GetInteractionHistoryRequest {
     }
   ]; // "asc", "desc"
   bool include_analytics = 7;
+  // Include INTERACTION_TYPE_EDIT_TRIP rows. An older client never sets it,
+  // so it never receives a row it cannot route.
+  bool include_trip_edits = 8;
 }
 
 message GetInteractionHistoryResponse {
