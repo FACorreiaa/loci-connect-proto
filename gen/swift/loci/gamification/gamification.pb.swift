@@ -1058,6 +1058,9 @@ public struct Loci_Gamification_MarkStopRequest: Sendable {
   /// Where the device was when the stop was marked done. Marking a stop done
   /// also records the visit to its place; a recent fix close to the place
   /// records it as a visit made on the spot. Earns no points of its own.
+  /// Keep it with a mark made offline and send it as it was: a fix taken close
+  /// to the place within the last 7 days also dates the visit, which is
+  /// otherwise dated when the server receives the mark.
   public var deviceLocation: Loci_Travelhistory_DeviceFix {
     get {return _deviceLocation ?? Loci_Travelhistory_DeviceFix()}
     set {_deviceLocation = newValue}

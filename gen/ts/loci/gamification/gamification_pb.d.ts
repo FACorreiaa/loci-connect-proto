@@ -936,6 +936,9 @@ export declare type MarkStopRequest = Message<"loci.gamification.MarkStopRequest
    * Where the device was when the stop was marked done. Marking a stop done
    * also records the visit to its place; a recent fix close to the place
    * records it as a visit made on the spot. Earns no points of its own.
+   * Keep it with a mark made offline and send it as it was: a fix taken close
+   * to the place within the last 7 days also dates the visit, which is
+   * otherwise dated when the server receives the mark.
    *
    * @generated from field: optional loci.travelhistory.DeviceFix device_location = 6;
    */
