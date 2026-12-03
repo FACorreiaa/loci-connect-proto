@@ -95,6 +95,9 @@ enum StreamEventType {
   STREAM_EVENT_TYPE_ACTION_PROPOSAL = 15;
   STREAM_EVENT_TYPE_ACCESSIBLE_ROUTE = 16;
   STREAM_EVENT_TYPE_HOTEL_COMPARISON = 17;
+  // Only sent to a client that listed CLIENT_CAPABILITY_TRIP_EDIT.
+  STREAM_EVENT_TYPE_TRIP_EDIT = 18;
+  STREAM_EVENT_TYPE_TRIP_PICK = 19;
 }
 
 // LlmInteraction represents an interaction with the LLM
@@ -471,12 +474,27 @@ message ChatRequest {
       enum: {defined_only: true}
     }
   }];
+  // What the message is for. Unset behaves as CHAT_INTENT_AUTO.
+  ChatIntent intent = 12 [(buf.validate.field).enum.defined_only = true];
+}
+
+// ChatIntent lets a client say a message is a search, not an edit, so a trip
+// turn is not routed to the edit engine.
+enum ChatIntent {
+  // Same as CHAT_INTENT_AUTO.
+  CHAT_INTENT_UNSPECIFIED = 0;
+  // The server decides whether the message edits the trip.
+  CHAT_INTENT_AUTO = 1;
+  // Never an edit: answer as a search.
+  CHAT_INTENT_SEARCH = 2;
 }
 
 enum ClientCapability {
   CLIENT_CAPABILITY_UNSPECIFIED = 0;
   // Renders hotel_comparison events and the choose_stay action.
   CLIENT_CAPABILITY_HOTEL_COMPARISON = 1;
+  // Renders trip_edit and trip_pick events and the replace_plan action.
+  CLIENT_CAPABILITY_TRIP_EDIT = 2;
 }
 
 // ChatResponse for chat response
@@ -757,6 +775,11 @@ message StreamEvent {
     // follow. The session keeps the question and the verdict, not the
     // report: a client that wants it later keeps the one it was sent.
     HotelComparisonPayload hotel_comparison = 36;
+    // Only sent to a client that listed CLIENT_CAPABILITY_TRIP_EDIT.
+    // A trip edit that was applied, or sent to the trip's owner.
+    TripEditPayload trip_edit = 37;
+    // The server asks which trip the message is about.
+    TripPickPayload trip_pick = 38;
   }
 }
 
@@ -1118,7 +1141,57 @@ message TripAction {
     MoveStopAction move_stop = 8;
     // Pick one of the hotels a comparison report looked at as the stay.
     ChooseStayAction choose_stay = 9;
+    // Replaces the whole plan with a regenerated one.
+    ReplacePlanAction replace_plan = 10;
   }
+}
+
+// What a replace_plan proposal will put in place of the current plan.
+message ReplacePlanAction {
+  int32 day_count = 1;
+  int32 stop_count = 2;
+}
+
+// A trip edit the server applied (or, for a co-planner, sent to the owner).
+//
+// prior_version == applied_version means nothing was written and there is
+// nothing to undo. Otherwise Undo is
+// RestoreTripVersion(version = prior_version, base_version = applied_version).
+// trip is unset for a co-planner.
+message TripEditPayload {
+  string trip_id = 1;
+  loci.trip.TripDraft trip = 2;
+  repeated string added_stop_ids = 3;
+  repeated string changed_stop_ids = 4;
+  string summary = 5;
+  int64 prior_version = 6;
+  int64 applied_version = 7;
+  // Places the message named that could not be found.
+  repeated UnresolvedPlace unresolved = 8;
+  // The caller is a co-planner, so the edit went to the trip's owner.
+  bool awaits_owner = 9;
+}
+
+message UnresolvedPlace {
+  string query = 1;
+  string city_name = 2;
+  // 0 when no day was named.
+  int32 day_number = 3;
+}
+
+// Asks the traveller which trip a message is about. The client re-sends the
+// message with trip_id set.
+message TripPickPayload {
+  repeated TripCandidate candidates = 1 [(buf.validate.field).repeated = {max_items: 5}];
+}
+
+message TripCandidate {
+  string trip_id = 1;
+  string title = 2;
+  string city_name = 3;
+  int32 day_count = 4;
+  google.protobuf.Timestamp saved_at = 5;
+  google.protobuf.Timestamp updated_at = 6;
 }
 
 // The proposal's options are the compared hotels, each a stay ready to save,

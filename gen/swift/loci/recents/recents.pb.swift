@@ -34,6 +34,7 @@ public enum Loci_Recents_InteractionType: SwiftProtobuf.Enum, Swift.CaseIterable
   case discovery // = 8
   case recommendationClick // = 9
   case bookingAttempt // = 10
+  case editTrip // = 11
   case UNRECOGNIZED(Int)
 
   public init() {
@@ -53,6 +54,7 @@ public enum Loci_Recents_InteractionType: SwiftProtobuf.Enum, Swift.CaseIterable
     case 8: self = .discovery
     case 9: self = .recommendationClick
     case 10: self = .bookingAttempt
+    case 11: self = .editTrip
     default: self = .UNRECOGNIZED(rawValue)
     }
   }
@@ -70,6 +72,7 @@ public enum Loci_Recents_InteractionType: SwiftProtobuf.Enum, Swift.CaseIterable
     case .discovery: return 8
     case .recommendationClick: return 9
     case .bookingAttempt: return 10
+    case .editTrip: return 11
     case .UNRECOGNIZED(let i): return i
     }
   }
@@ -87,6 +90,7 @@ public enum Loci_Recents_InteractionType: SwiftProtobuf.Enum, Swift.CaseIterable
     .discovery,
     .recommendationClick,
     .bookingAttempt,
+    .editTrip,
   ]
 
 }
@@ -171,6 +175,12 @@ public struct Loci_Recents_RecentInteraction: @unchecked Sendable {
   public var hasCreatedAt: Bool {return _storage._createdAt != nil}
   /// Clears the value of `createdAt`. Subsequent reads from it will return its default value.
   public mutating func clearCreatedAt() {_uniqueStorage()._createdAt = nil}
+
+  /// Set on INTERACTION_TYPE_EDIT_TRIP rows.
+  public var tripID: String {
+    get {return _storage._tripID}
+    set {_uniqueStorage()._tripID = newValue}
+  }
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
@@ -762,6 +772,10 @@ public struct Loci_Recents_GetInteractionHistoryRequest: Sendable {
 
   public var includeAnalytics: Bool = false
 
+  /// Include INTERACTION_TYPE_EDIT_TRIP rows. An older client never sets it,
+  /// so it never receives a row it cannot route.
+  public var includeTripEdits: Bool = false
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -925,6 +939,7 @@ extension Loci_Recents_InteractionType: SwiftProtobuf._ProtoNameProviding {
     8: .same(proto: "INTERACTION_TYPE_DISCOVERY"),
     9: .same(proto: "INTERACTION_TYPE_RECOMMENDATION_CLICK"),
     10: .same(proto: "INTERACTION_TYPE_BOOKING_ATTEMPT"),
+    11: .same(proto: "INTERACTION_TYPE_EDIT_TRIP"),
   ]
 }
 
@@ -944,6 +959,7 @@ extension Loci_Recents_RecentInteraction: SwiftProtobuf.Message, SwiftProtobuf._
     11: .same(proto: "context"),
     12: .same(proto: "metadata"),
     13: .standard(proto: "created_at"),
+    14: .standard(proto: "trip_id"),
   ]
 
   fileprivate class _StorageClass {
@@ -960,6 +976,7 @@ extension Loci_Recents_RecentInteraction: SwiftProtobuf.Message, SwiftProtobuf._
     var _context: Loci_Recents_InteractionContext? = nil
     var _metadata: Dictionary<String,String> = [:]
     var _createdAt: SwiftProtobuf.Google_Protobuf_Timestamp? = nil
+    var _tripID: String = String()
 
     #if swift(>=5.10)
       // This property is used as the initial default value for new instances of the type.
@@ -987,6 +1004,7 @@ extension Loci_Recents_RecentInteraction: SwiftProtobuf.Message, SwiftProtobuf._
       _context = source._context
       _metadata = source._metadata
       _createdAt = source._createdAt
+      _tripID = source._tripID
     }
   }
 
@@ -1018,6 +1036,7 @@ extension Loci_Recents_RecentInteraction: SwiftProtobuf.Message, SwiftProtobuf._
         case 11: try { try decoder.decodeSingularMessageField(value: &_storage._context) }()
         case 12: try { try decoder.decodeMapField(fieldType: SwiftProtobuf._ProtobufMap<SwiftProtobuf.ProtobufString,SwiftProtobuf.ProtobufString>.self, value: &_storage._metadata) }()
         case 13: try { try decoder.decodeSingularMessageField(value: &_storage._createdAt) }()
+        case 14: try { try decoder.decodeSingularStringField(value: &_storage._tripID) }()
         default: break
         }
       }
@@ -1069,6 +1088,9 @@ extension Loci_Recents_RecentInteraction: SwiftProtobuf.Message, SwiftProtobuf._
       try { if let v = _storage._createdAt {
         try visitor.visitSingularMessageField(value: v, fieldNumber: 13)
       } }()
+      if !_storage._tripID.isEmpty {
+        try visitor.visitSingularStringField(value: _storage._tripID, fieldNumber: 14)
+      }
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -1091,6 +1113,7 @@ extension Loci_Recents_RecentInteraction: SwiftProtobuf.Message, SwiftProtobuf._
         if _storage._context != rhs_storage._context {return false}
         if _storage._metadata != rhs_storage._metadata {return false}
         if _storage._createdAt != rhs_storage._createdAt {return false}
+        if _storage._tripID != rhs_storage._tripID {return false}
         return true
       }
       if !storagesAreEqual {return false}
@@ -2228,6 +2251,7 @@ extension Loci_Recents_GetInteractionHistoryRequest: SwiftProtobuf.Message, Swif
     5: .standard(proto: "sort_by"),
     6: .standard(proto: "sort_order"),
     7: .standard(proto: "include_analytics"),
+    8: .standard(proto: "include_trip_edits"),
   ]
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
@@ -2243,6 +2267,7 @@ extension Loci_Recents_GetInteractionHistoryRequest: SwiftProtobuf.Message, Swif
       case 5: try { try decoder.decodeSingularStringField(value: &self.sortBy) }()
       case 6: try { try decoder.decodeSingularStringField(value: &self.sortOrder) }()
       case 7: try { try decoder.decodeSingularBoolField(value: &self.includeAnalytics) }()
+      case 8: try { try decoder.decodeSingularBoolField(value: &self.includeTripEdits) }()
       default: break
       }
     }
@@ -2274,6 +2299,9 @@ extension Loci_Recents_GetInteractionHistoryRequest: SwiftProtobuf.Message, Swif
     if self.includeAnalytics != false {
       try visitor.visitSingularBoolField(value: self.includeAnalytics, fieldNumber: 7)
     }
+    if self.includeTripEdits != false {
+      try visitor.visitSingularBoolField(value: self.includeTripEdits, fieldNumber: 8)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -2285,6 +2313,7 @@ extension Loci_Recents_GetInteractionHistoryRequest: SwiftProtobuf.Message, Swif
     if lhs.sortBy != rhs.sortBy {return false}
     if lhs.sortOrder != rhs.sortOrder {return false}
     if lhs.includeAnalytics != rhs.includeAnalytics {return false}
+    if lhs.includeTripEdits != rhs.includeTripEdits {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
