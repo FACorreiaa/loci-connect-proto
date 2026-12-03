@@ -59,6 +59,16 @@ public protocol Loci_Trip_TripServiceClientInterface: Sendable {
     @available(iOS 13, *)
     func `setStopNote`(request: Loci_Trip_SetStopNoteRequest, headers: Connect.Headers) async -> ResponseMessage<Loci_Trip_TripDraft>
 
+    /// SetStopLocked sets whether a stop keeps its place when an order is
+    /// suggested (TripStop.locked).
+    @available(iOS 13, *)
+    func `setStopLocked`(request: Loci_Trip_SetStopLockedRequest, headers: Connect.Headers) async -> ResponseMessage<Loci_Trip_TripDraft>
+
+    /// SuggestStopOrder finds a shorter order for a day's stops. It only answers:
+    /// nothing is read from or written to a trip. Accept it with ReorderStops.
+    @available(iOS 13, *)
+    func `suggestStopOrder`(request: Loci_Trip_SuggestStopOrderRequest, headers: Connect.Headers) async -> ResponseMessage<Loci_Trip_SuggestStopOrderResponse>
+
     /// Version history of a trip.
     @available(iOS 13, *)
     func `listTripVersions`(request: Loci_Trip_ListTripVersionsRequest, headers: Connect.Headers) async -> ResponseMessage<Loci_Trip_ListTripVersionsResponse>
@@ -316,6 +326,16 @@ public final class Loci_Trip_TripServiceClient: Loci_Trip_TripServiceClientInter
     }
 
     @available(iOS 13, *)
+    public func `setStopLocked`(request: Loci_Trip_SetStopLockedRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<Loci_Trip_TripDraft> {
+        return await self.client.unary(path: "/loci.trip.TripService/SetStopLocked", idempotencyLevel: .unknown, request: request, headers: headers)
+    }
+
+    @available(iOS 13, *)
+    public func `suggestStopOrder`(request: Loci_Trip_SuggestStopOrderRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<Loci_Trip_SuggestStopOrderResponse> {
+        return await self.client.unary(path: "/loci.trip.TripService/SuggestStopOrder", idempotencyLevel: .unknown, request: request, headers: headers)
+    }
+
+    @available(iOS 13, *)
     public func `listTripVersions`(request: Loci_Trip_ListTripVersionsRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<Loci_Trip_ListTripVersionsResponse> {
         return await self.client.unary(path: "/loci.trip.TripService/ListTripVersions", idempotencyLevel: .unknown, request: request, headers: headers)
     }
@@ -558,6 +578,8 @@ public final class Loci_Trip_TripServiceClient: Loci_Trip_TripServiceClientInter
             public static let addDay = Connect.MethodSpec(name: "AddDay", service: "loci.trip.TripService", type: .unary)
             public static let removeDay = Connect.MethodSpec(name: "RemoveDay", service: "loci.trip.TripService", type: .unary)
             public static let setStopNote = Connect.MethodSpec(name: "SetStopNote", service: "loci.trip.TripService", type: .unary)
+            public static let setStopLocked = Connect.MethodSpec(name: "SetStopLocked", service: "loci.trip.TripService", type: .unary)
+            public static let suggestStopOrder = Connect.MethodSpec(name: "SuggestStopOrder", service: "loci.trip.TripService", type: .unary)
             public static let listTripVersions = Connect.MethodSpec(name: "ListTripVersions", service: "loci.trip.TripService", type: .unary)
             public static let getTripVersion = Connect.MethodSpec(name: "GetTripVersion", service: "loci.trip.TripService", type: .unary)
             public static let restoreTripVersion = Connect.MethodSpec(name: "RestoreTripVersion", service: "loci.trip.TripService", type: .unary)

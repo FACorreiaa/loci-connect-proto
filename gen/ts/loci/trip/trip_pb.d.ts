@@ -208,6 +208,16 @@ export declare type TripStop = Message<"loci.trip.TripStop"> & {
    * @generated from field: string user_note = 18;
    */
   userNote: string;
+
+  /**
+   * The traveller wants this stop to keep its place in the day: SuggestStopOrder
+   * works around it. Set with SetStopLocked; SaveTrip ignores it. It does not
+   * stop the traveller from moving the stop themselves. Nothing to do with the
+   * stop's pin, which is latitude/longitude above.
+   *
+   * @generated from field: bool locked = 19;
+   */
+  locked: boolean;
 };
 
 /**
@@ -2614,6 +2624,162 @@ export declare type SetStopNoteRequest = Message<"loci.trip.SetStopNoteRequest">
 export declare const SetStopNoteRequestSchema: GenMessage<SetStopNoteRequest>;
 
 /**
+ * @generated from message loci.trip.SetStopLockedRequest
+ */
+export declare type SetStopLockedRequest = Message<"loci.trip.SetStopLockedRequest"> & {
+  /**
+   * @generated from field: string trip_id = 1;
+   */
+  tripId: string;
+
+  /**
+   * @generated from field: int64 base_version = 2;
+   */
+  baseVersion: bigint;
+
+  /**
+   * @generated from field: string stop_id = 3;
+   */
+  stopId: string;
+
+  /**
+   * @generated from field: bool locked = 4;
+   */
+  locked: boolean;
+};
+
+/**
+ * Describes the message loci.trip.SetStopLockedRequest.
+ * Use `create(SetStopLockedRequestSchema)` to create a new message.
+ */
+export declare const SetStopLockedRequestSchema: GenMessage<SetStopLockedRequest>;
+
+/**
+ * RoutePosition is a point on the map.
+ *
+ * @generated from message loci.trip.RoutePosition
+ */
+export declare type RoutePosition = Message<"loci.trip.RoutePosition"> & {
+  /**
+   * @generated from field: double latitude = 1;
+   */
+  latitude: number;
+
+  /**
+   * @generated from field: double longitude = 2;
+   */
+  longitude: number;
+};
+
+/**
+ * Describes the message loci.trip.RoutePosition.
+ * Use `create(RoutePositionSchema)` to create a new message.
+ */
+export declare const RoutePositionSchema: GenMessage<RoutePosition>;
+
+/**
+ * RoutePoint is one stop to put in order.
+ *
+ * @generated from message loci.trip.RoutePoint
+ */
+export declare type RoutePoint = Message<"loci.trip.RoutePoint"> & {
+  /**
+   * The caller's own id for the stop, returned in ordered_ids. Unique within
+   * the request.
+   *
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * Absent when nothing says where the stop is. It then keeps its place in the
+   * order, as if fixed, and adds nothing to the distances.
+   *
+   * @generated from field: loci.trip.RoutePosition position = 2;
+   */
+  position?: RoutePosition;
+
+  /**
+   * Keep this stop's place in the order: locked, done, skipped, or planned for
+   * a set time.
+   *
+   * @generated from field: bool fixed = 3;
+   */
+  fixed: boolean;
+};
+
+/**
+ * Describes the message loci.trip.RoutePoint.
+ * Use `create(RoutePointSchema)` to create a new message.
+ */
+export declare const RoutePointSchema: GenMessage<RoutePoint>;
+
+/**
+ * @generated from message loci.trip.SuggestStopOrderRequest
+ */
+export declare type SuggestStopOrderRequest = Message<"loci.trip.SuggestStopOrderRequest"> & {
+  /**
+   * The day's stops in their current order.
+   *
+   * @generated from field: repeated loci.trip.RoutePoint points = 1;
+   */
+  points: RoutePoint[];
+
+  /**
+   * Where the day starts: the traveller, or their hotel. Absent starts the
+   * route at its first stop, whichever one that turns out to be.
+   *
+   * @generated from field: loci.trip.RoutePosition origin = 2;
+   */
+  origin?: RoutePosition;
+
+  /**
+   * Where the day should end, when that matters.
+   *
+   * @generated from field: loci.trip.RoutePosition end = 3;
+   */
+  end?: RoutePosition;
+};
+
+/**
+ * Describes the message loci.trip.SuggestStopOrderRequest.
+ * Use `create(SuggestStopOrderRequestSchema)` to create a new message.
+ */
+export declare const SuggestStopOrderRequestSchema: GenMessage<SuggestStopOrderRequest>;
+
+/**
+ * @generated from message loci.trip.SuggestStopOrderResponse
+ */
+export declare type SuggestStopOrderResponse = Message<"loci.trip.SuggestStopOrderResponse"> & {
+  /**
+   * Every id of the request, once each, in the suggested order. The same order
+   * as the request when nothing shorter was found.
+   *
+   * @generated from field: repeated string ordered_ids = 1;
+   */
+  orderedIds: string[];
+
+  /**
+   * Straight-line length of the route in the order sent, and as suggested.
+   * For comparing the two, not for showing as a walking distance.
+   *
+   * @generated from field: double before_meters = 2;
+   */
+  beforeMeters: number;
+
+  /**
+   * @generated from field: double after_meters = 3;
+   */
+  afterMeters: number;
+};
+
+/**
+ * Describes the message loci.trip.SuggestStopOrderResponse.
+ * Use `create(SuggestStopOrderResponseSchema)` to create a new message.
+ */
+export declare const SuggestStopOrderResponseSchema: GenMessage<SuggestStopOrderResponse>;
+
+/**
  * TripVersion is one entry in a trip's version history.
  *
  * @generated from message loci.trip.TripVersion
@@ -3415,6 +3581,28 @@ export declare const TripService: GenService<{
     methodKind: "unary";
     input: typeof SetStopNoteRequestSchema;
     output: typeof TripDraftSchema;
+  },
+  /**
+   * SetStopLocked sets whether a stop keeps its place when an order is
+   * suggested (TripStop.locked).
+   *
+   * @generated from rpc loci.trip.TripService.SetStopLocked
+   */
+  setStopLocked: {
+    methodKind: "unary";
+    input: typeof SetStopLockedRequestSchema;
+    output: typeof TripDraftSchema;
+  },
+  /**
+   * SuggestStopOrder finds a shorter order for a day's stops. It only answers:
+   * nothing is read from or written to a trip. Accept it with ReorderStops.
+   *
+   * @generated from rpc loci.trip.TripService.SuggestStopOrder
+   */
+  suggestStopOrder: {
+    methodKind: "unary";
+    input: typeof SuggestStopOrderRequestSchema;
+    output: typeof SuggestStopOrderResponseSchema;
   },
   /**
    * Version history of a trip.

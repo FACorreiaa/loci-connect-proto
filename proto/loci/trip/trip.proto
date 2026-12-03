@@ -148,6 +148,11 @@ message TripStop {
   // The traveller's own note on the stop, set with SetStopNote. Separate from
   // notes above, which holds the AI's rationale and is never overwritten by it.
   string user_note = 18 [(buf.validate.field).string = {max_len: 2000}];
+  // The traveller wants this stop to keep its place in the day: SuggestStopOrder
+  // works around it. Set with SetStopLocked; SaveTrip ignores it. It does not
+  // stop the traveller from moving the stop themselves. Nothing to do with the
+  // stop's pin, which is latitude/longitude above.
+  bool locked = 19;
 }
 
 // StopCheck is the result of looking a stop's place up on a real map. It
@@ -1191,6 +1196,64 @@ message SetStopNoteRequest {
   string note = 4 [(buf.validate.field).string = {max_len: 2000}];
 }
 
+message SetStopLockedRequest {
+  string trip_id = 1 [(buf.validate.field).string.uuid = true];
+  int64 base_version = 2 [(buf.validate.field).int64 = {gte: 0}];
+  string stop_id = 3 [(buf.validate.field).string.uuid = true];
+  bool locked = 4;
+}
+
+// RoutePosition is a point on the map.
+message RoutePosition {
+  double latitude = 1 [(buf.validate.field).double = {
+    gte: -90
+    lte: 90
+  }];
+  double longitude = 2 [(buf.validate.field).double = {
+    gte: -180
+    lte: 180
+  }];
+}
+
+// RoutePoint is one stop to put in order.
+message RoutePoint {
+  // The caller's own id for the stop, returned in ordered_ids. Unique within
+  // the request.
+  string id = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 200
+  }];
+  // Absent when nothing says where the stop is. It then keeps its place in the
+  // order, as if fixed, and adds nothing to the distances.
+  RoutePosition position = 2;
+  // Keep this stop's place in the order: locked, done, skipped, or planned for
+  // a set time.
+  bool fixed = 3;
+}
+
+message SuggestStopOrderRequest {
+  // The day's stops in their current order.
+  repeated RoutePoint points = 1 [(buf.validate.field).repeated = {
+    min_items: 2
+    max_items: 25
+  }];
+  // Where the day starts: the traveller, or their hotel. Absent starts the
+  // route at its first stop, whichever one that turns out to be.
+  RoutePosition origin = 2;
+  // Where the day should end, when that matters.
+  RoutePosition end = 3;
+}
+
+message SuggestStopOrderResponse {
+  // Every id of the request, once each, in the suggested order. The same order
+  // as the request when nothing shorter was found.
+  repeated string ordered_ids = 1;
+  // Straight-line length of the route in the order sent, and as suggested.
+  // For comparing the two, not for showing as a walking distance.
+  double before_meters = 2 [(buf.validate.field).double = {gte: 0}];
+  double after_meters = 3 [(buf.validate.field).double = {gte: 0}];
+}
+
 // TripVersion is one entry in a trip's version history.
 message TripVersion {
   int64 version = 1;
@@ -1279,6 +1342,12 @@ service TripService {
   rpc RemoveDay(RemoveDayRequest) returns (TripDraft);
   // SetStopNote sets the traveller's own note on a stop (TripStop.user_note).
   rpc SetStopNote(SetStopNoteRequest) returns (TripDraft);
+  // SetStopLocked sets whether a stop keeps its place when an order is
+  // suggested (TripStop.locked).
+  rpc SetStopLocked(SetStopLockedRequest) returns (TripDraft);
+  // SuggestStopOrder finds a shorter order for a day's stops. It only answers:
+  // nothing is read from or written to a trip. Accept it with ReorderStops.
+  rpc SuggestStopOrder(SuggestStopOrderRequest) returns (SuggestStopOrderResponse);
   // Version history of a trip.
   rpc ListTripVersions(ListTripVersionsRequest) returns (ListTripVersionsResponse);
   rpc GetTripVersion(GetTripVersionRequest) returns (TripDraft);

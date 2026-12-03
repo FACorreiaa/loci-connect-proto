@@ -12734,6 +12734,44 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/loci.trip.TripDraft'
+  /loci.trip.TripService/SetStopLocked:
+    post:
+      tags:
+        - loci.trip.TripService
+      summary: SetStopLocked
+      description: |-
+        SetStopLocked sets whether a stop keeps its place when an order is
+         suggested (TripStop.locked).
+      operationId: loci.trip.TripService.SetStopLocked
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          required: true
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+        - name: Connect-Timeout-Ms
+          in: header
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/loci.trip.SetStopLockedRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/loci.trip.TripDraft'
   /loci.trip.TripService/SetStopNote:
     post:
       tags:
@@ -12995,6 +13033,44 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/loci.trip.SuggestPackingResponse'
+  /loci.trip.TripService/SuggestStopOrder:
+    post:
+      tags:
+        - loci.trip.TripService
+      summary: SuggestStopOrder
+      description: |-
+        SuggestStopOrder finds a shorter order for a day's stops. It only answers:
+         nothing is read from or written to a trip. Accept it with ReorderStops.
+      operationId: loci.trip.TripService.SuggestStopOrder
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          required: true
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+        - name: Connect-Timeout-Ms
+          in: header
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/loci.trip.SuggestStopOrderRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/loci.trip.SuggestStopOrderResponse'
   /loci.trip.TripService/UpsertChecklistItem:
     post:
       tags:
@@ -22652,6 +22728,18 @@ components:
           maxLength: 64
           minLength: 1
           description: IANA zone of the device, as in DailyCheckInRequest.
+        deviceLocation:
+          oneOf:
+            - $ref: '#/components/schemas/loci.travelhistory.DeviceFix'
+            - type: "null"
+          title: device_location
+          description: |-
+            Where the device was when the stop was marked done. Marking a stop done
+             also records the visit to its place; a recent fix close to the place
+             records it as a visit made on the spot. Earns no points of its own.
+             Keep it with a mark made offline and send it as it was: a fix taken close
+             to the place within the last 7 days also dates the visit, which is
+             otherwise dated when the server receives the mark.
       title: MarkStopRequest
       additionalProperties: false
     loci.gamification.MarkStopResponse:
@@ -22687,6 +22775,13 @@ components:
             $ref: '#/components/schemas/loci.achievement.Achievement'
           title: unlocked
           description: Achievements (and track tiers) this call earned.
+        visitRecorded:
+          type: boolean
+          title: visit_recorded
+          description: |-
+            True when the caller's travel history holds the visit for this stop, so
+             the client must not send RecordVisit for it as well. Servers that predate
+             this leave it false.
       title: MarkStopResponse
       additionalProperties: false
     loci.gamification.PersonalWeek:
@@ -38031,6 +38126,50 @@ components:
       type: object
       title: RevokeTripInviteResponse
       additionalProperties: false
+    loci.trip.RoutePoint:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+          maxLength: 200
+          minLength: 1
+          description: |-
+            The caller's own id for the stop, returned in ordered_ids. Unique within
+             the request.
+        position:
+          title: position
+          description: |-
+            Absent when nothing says where the stop is. It then keeps its place in the
+             order, as if fixed, and adds nothing to the distances.
+          $ref: '#/components/schemas/loci.trip.RoutePosition'
+        fixed:
+          type: boolean
+          title: fixed
+          description: |-
+            Keep this stop's place in the order: locked, done, skipped, or planned for
+             a set time.
+      title: RoutePoint
+      additionalProperties: false
+      description: RoutePoint is one stop to put in order.
+    loci.trip.RoutePosition:
+      type: object
+      properties:
+        latitude:
+          type: number
+          title: latitude
+          maximum: 90
+          minimum: -90
+          format: double
+        longitude:
+          type: number
+          title: longitude
+          maximum: 180
+          minimum: -180
+          format: double
+      title: RoutePosition
+      additionalProperties: false
+      description: RoutePosition is a point on the map.
     loci.trip.SaveTripRequest:
       type: object
       properties:
@@ -38125,6 +38264,29 @@ components:
       title: SetStayRequest
       required:
         - stay
+      additionalProperties: false
+    loci.trip.SetStopLockedRequest:
+      type: object
+      properties:
+        tripId:
+          type: string
+          title: trip_id
+          format: uuid
+        baseVersion:
+          type:
+            - integer
+            - string
+          title: base_version
+          minimum: 0
+          format: int64
+        stopId:
+          type: string
+          title: stop_id
+          format: uuid
+        locked:
+          type: boolean
+          title: locked
+      title: SetStopLockedRequest
       additionalProperties: false
     loci.trip.SetStopNoteRequest:
       type: object
@@ -38438,6 +38600,55 @@ components:
       title: SuggestPackingResponse
       additionalProperties: false
       description: SuggestPackingResponse carries the suggestions and how they were derived.
+    loci.trip.SuggestStopOrderRequest:
+      type: object
+      properties:
+        points:
+          type: array
+          items:
+            $ref: '#/components/schemas/loci.trip.RoutePoint'
+          title: points
+          maxItems: 25
+          minItems: 2
+          description: The day's stops in their current order.
+        origin:
+          title: origin
+          description: |-
+            Where the day starts: the traveller, or their hotel. Absent starts the
+             route at its first stop, whichever one that turns out to be.
+          $ref: '#/components/schemas/loci.trip.RoutePosition'
+        end:
+          title: end
+          description: Where the day should end, when that matters.
+          $ref: '#/components/schemas/loci.trip.RoutePosition'
+      title: SuggestStopOrderRequest
+      additionalProperties: false
+    loci.trip.SuggestStopOrderResponse:
+      type: object
+      properties:
+        orderedIds:
+          type: array
+          items:
+            type: string
+          title: ordered_ids
+          description: |-
+            Every id of the request, once each, in the suggested order. The same order
+             as the request when nothing shorter was found.
+        beforeMeters:
+          type: number
+          title: before_meters
+          minimum: 0
+          format: double
+          description: |-
+            Straight-line length of the route in the order sent, and as suggested.
+             For comparing the two, not for showing as a walking distance.
+        afterMeters:
+          type: number
+          title: after_meters
+          minimum: 0
+          format: double
+      title: SuggestStopOrderResponse
+      additionalProperties: false
     loci.trip.TransitMode:
       type: string
       title: TransitMode
@@ -39413,6 +39624,14 @@ components:
           description: |-
             The traveller's own note on the stop, set with SetStopNote. Separate from
              notes above, which holds the AI's rationale and is never overwritten by it.
+        locked:
+          type: boolean
+          title: locked
+          description: |-
+            The traveller wants this stop to keep its place in the day: SuggestStopOrder
+             works around it. Set with SetStopLocked; SaveTrip ignores it. It does not
+             stop the traveller from moving the stop themselves. Nothing to do with the
+             stop's pin, which is latitude/longitude above.
       title: TripStop
       additionalProperties: false
       description: TripStop is a single place on a day's timeline.
@@ -40257,6 +40476,12 @@ tags:
     description: ExportService handles PDF export for various content types
   - name: loci.favorites.v1.FavoritesService
     description: FavoritesService provides favorites management functionality
+  - name: loci.travelhistory.TravelHistoryService
+    description: |-
+      TravelHistoryService is the source of truth for where a traveller has
+       actually been. It replaces two fabrications: statistics'
+       visited_cities_count (a hard-coded hotels+restaurants sum) and
+       users.places_visited (a counter with no backing rows).
   - name: loci.gamification.GamificationService
     description: |-
       GamificationService is Loci's field score: a ledger of exploration a
@@ -40296,12 +40521,6 @@ tags:
        place someone did not enjoy pushes their taste away from it.
 
        Every method requires a signed-in caller. ListUserRankings is friends-only.
-  - name: loci.travelhistory.TravelHistoryService
-    description: |-
-      TravelHistoryService is the source of truth for where a traveller has
-       actually been. It replaces two fabrications: statistics'
-       visited_cities_count (a hard-coded hotels+restaurants sum) and
-       users.places_visited (a counter with no backing rows).
   - name: loci.journal.JournalService
     description: |-
       JournalService turns a trip into a diary: the plan, the places actually

@@ -6,6 +6,7 @@ import "buf/validate/validate.proto";
 import "google/protobuf/timestamp.proto";
 import "loci/achievement/achievement.proto";
 import "loci/social/social.proto";
+import "loci/travelhistory/travelhistory.proto";
 import "loci/trip/trip.proto";
 
 option go_package = "github.com/FACorreiaa/loci-connect-proto/v5/gen/go/loci/gamification;gamification";
@@ -411,6 +412,13 @@ message MarkStopRequest {
     min_len: 1
     max_len: 64
   }];
+  // Where the device was when the stop was marked done. Marking a stop done
+  // also records the visit to its place; a recent fix close to the place
+  // records it as a visit made on the spot. Earns no points of its own.
+  // Keep it with a mark made offline and send it as it was: a fix taken close
+  // to the place within the last 7 days also dates the visit, which is
+  // otherwise dated when the server receives the mark.
+  optional loci.travelhistory.DeviceFix device_location = 6;
 }
 
 message MarkStopResponse {
@@ -424,6 +432,10 @@ message MarkStopResponse {
   int64 week_score = 5 [(buf.validate.field).int64.gte = 0];
   // Achievements (and track tiers) this call earned.
   repeated loci.achievement.Achievement unlocked = 6;
+  // True when the caller's travel history holds the visit for this stop, so
+  // the client must not send RecordVisit for it as well. Servers that predate
+  // this leave it false.
+  bool visit_recorded = 7;
 }
 
 message ListAchievementsRequest {

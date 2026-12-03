@@ -1055,9 +1055,26 @@ public struct Loci_Gamification_MarkStopRequest: Sendable {
   /// IANA zone of the device, as in DailyCheckInRequest.
   public var timezone: String = String()
 
+  /// Where the device was when the stop was marked done. Marking a stop done
+  /// also records the visit to its place; a recent fix close to the place
+  /// records it as a visit made on the spot. Earns no points of its own.
+  /// Keep it with a mark made offline and send it as it was: a fix taken close
+  /// to the place within the last 7 days also dates the visit, which is
+  /// otherwise dated when the server receives the mark.
+  public var deviceLocation: Loci_Travelhistory_DeviceFix {
+    get {return _deviceLocation ?? Loci_Travelhistory_DeviceFix()}
+    set {_deviceLocation = newValue}
+  }
+  /// Returns true if `deviceLocation` has been explicitly set.
+  public var hasDeviceLocation: Bool {return self._deviceLocation != nil}
+  /// Clears the value of `deviceLocation`. Subsequent reads from it will return its default value.
+  public mutating func clearDeviceLocation() {self._deviceLocation = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
+
+  fileprivate var _deviceLocation: Loci_Travelhistory_DeviceFix? = nil
 }
 
 public struct Loci_Gamification_MarkStopResponse: Sendable {
@@ -1080,6 +1097,11 @@ public struct Loci_Gamification_MarkStopResponse: Sendable {
 
   /// Achievements (and track tiers) this call earned.
   public var unlocked: [Loci_Achievement_Achievement] = []
+
+  /// True when the caller's travel history holds the visit for this stop, so
+  /// the client must not send RecordVisit for it as well. Servers that predate
+  /// this leave it false.
+  public var visitRecorded: Bool = false
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
@@ -2574,6 +2596,7 @@ extension Loci_Gamification_MarkStopRequest: SwiftProtobuf.Message, SwiftProtobu
     3: .standard(proto: "stop_id"),
     4: .same(proto: "status"),
     5: .same(proto: "timezone"),
+    6: .standard(proto: "device_location"),
   ]
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
@@ -2587,12 +2610,17 @@ extension Loci_Gamification_MarkStopRequest: SwiftProtobuf.Message, SwiftProtobu
       case 3: try { try decoder.decodeSingularStringField(value: &self.stopID) }()
       case 4: try { try decoder.decodeSingularEnumField(value: &self.status) }()
       case 5: try { try decoder.decodeSingularStringField(value: &self.timezone) }()
+      case 6: try { try decoder.decodeSingularMessageField(value: &self._deviceLocation) }()
       default: break
       }
     }
   }
 
   public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
     if !self.tripID.isEmpty {
       try visitor.visitSingularStringField(value: self.tripID, fieldNumber: 1)
     }
@@ -2608,6 +2636,9 @@ extension Loci_Gamification_MarkStopRequest: SwiftProtobuf.Message, SwiftProtobu
     if !self.timezone.isEmpty {
       try visitor.visitSingularStringField(value: self.timezone, fieldNumber: 5)
     }
+    try { if let v = self._deviceLocation {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 6)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -2617,6 +2648,7 @@ extension Loci_Gamification_MarkStopRequest: SwiftProtobuf.Message, SwiftProtobu
     if lhs.stopID != rhs.stopID {return false}
     if lhs.status != rhs.status {return false}
     if lhs.timezone != rhs.timezone {return false}
+    if lhs._deviceLocation != rhs._deviceLocation {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -2631,6 +2663,7 @@ extension Loci_Gamification_MarkStopResponse: SwiftProtobuf.Message, SwiftProtob
     4: .standard(proto: "trip_finished"),
     5: .standard(proto: "week_score"),
     6: .same(proto: "unlocked"),
+    7: .standard(proto: "visit_recorded"),
   ]
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
@@ -2645,6 +2678,7 @@ extension Loci_Gamification_MarkStopResponse: SwiftProtobuf.Message, SwiftProtob
       case 4: try { try decoder.decodeSingularBoolField(value: &self.tripFinished) }()
       case 5: try { try decoder.decodeSingularInt64Field(value: &self.weekScore) }()
       case 6: try { try decoder.decodeRepeatedMessageField(value: &self.unlocked) }()
+      case 7: try { try decoder.decodeSingularBoolField(value: &self.visitRecorded) }()
       default: break
       }
     }
@@ -2669,6 +2703,9 @@ extension Loci_Gamification_MarkStopResponse: SwiftProtobuf.Message, SwiftProtob
     if !self.unlocked.isEmpty {
       try visitor.visitRepeatedMessageField(value: self.unlocked, fieldNumber: 6)
     }
+    if self.visitRecorded != false {
+      try visitor.visitSingularBoolField(value: self.visitRecorded, fieldNumber: 7)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -2679,6 +2716,7 @@ extension Loci_Gamification_MarkStopResponse: SwiftProtobuf.Message, SwiftProtob
     if lhs.tripFinished != rhs.tripFinished {return false}
     if lhs.weekScore != rhs.weekScore {return false}
     if lhs.unlocked != rhs.unlocked {return false}
+    if lhs.visitRecorded != rhs.visitRecorded {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
