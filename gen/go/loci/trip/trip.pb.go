@@ -5507,22 +5507,26 @@ func (x *MoveStopRequest) GetBaseVersion() int64 {
 
 // FixChange is one change a fix made to a stop.
 type FixChange struct {
-	state               protoimpl.MessageState `protogen:"open.v1"`
-	Kind                FixChangeKind          `protobuf:"varint,1,opt,name=kind,proto3,enum=loci.trip.FixChangeKind" json:"kind,omitempty"`
-	StopId              string                 `protobuf:"bytes,2,opt,name=stop_id,json=stopId,proto3" json:"stop_id,omitempty"`
-	StopName            string                 `protobuf:"bytes,3,opt,name=stop_name,json=stopName,proto3" json:"stop_name,omitempty"`
-	FromStartMinute     *int32                 `protobuf:"varint,4,opt,name=from_start_minute,json=fromStartMinute,proto3,oneof" json:"from_start_minute,omitempty"`
-	ToStartMinute       int32                  `protobuf:"varint,5,opt,name=to_start_minute,json=toStartMinute,proto3" json:"to_start_minute,omitempty"`
-	FromDurationMinutes int32                  `protobuf:"varint,6,opt,name=from_duration_minutes,json=fromDurationMinutes,proto3" json:"from_duration_minutes,omitempty"`
-	ToDurationMinutes   int32                  `protobuf:"varint,7,opt,name=to_duration_minutes,json=toDurationMinutes,proto3" json:"to_duration_minutes,omitempty"`
-	ToDayId             string                 `protobuf:"bytes,8,opt,name=to_day_id,json=toDayId,proto3" json:"to_day_id,omitempty"`
-	ToDayNumber         int32                  `protobuf:"varint,9,opt,name=to_day_number,json=toDayNumber,proto3" json:"to_day_number,omitempty"`
-	NewStopId           string                 `protobuf:"bytes,10,opt,name=new_stop_id,json=newStopId,proto3" json:"new_stop_id,omitempty"`
-	NewStopName         string                 `protobuf:"bytes,11,opt,name=new_stop_name,json=newStopName,proto3" json:"new_stop_name,omitempty"`
-	HoursUnverified     bool                   `protobuf:"varint,12,opt,name=hours_unverified,json=hoursUnverified,proto3" json:"hours_unverified,omitempty"`
-	Why                 string                 `protobuf:"bytes,13,opt,name=why,proto3" json:"why,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	Kind     FixChangeKind          `protobuf:"varint,1,opt,name=kind,proto3,enum=loci.trip.FixChangeKind" json:"kind,omitempty"`
+	StopId   string                 `protobuf:"bytes,2,opt,name=stop_id,json=stopId,proto3" json:"stop_id,omitempty"`
+	StopName string                 `protobuf:"bytes,3,opt,name=stop_name,json=stopName,proto3" json:"stop_name,omitempty"`
+	// Minutes from local midnight; unset when the stop had no time.
+	FromStartMinute *int32 `protobuf:"varint,4,opt,name=from_start_minute,json=fromStartMinute,proto3,oneof" json:"from_start_minute,omitempty"`
+	// Minutes from local midnight; unset when the stop had no time.
+	ToStartMinute int32 `protobuf:"varint,5,opt,name=to_start_minute,json=toStartMinute,proto3" json:"to_start_minute,omitempty"`
+	// Unset when unchanged or unknown.
+	FromDurationMinutes int32 `protobuf:"varint,6,opt,name=from_duration_minutes,json=fromDurationMinutes,proto3" json:"from_duration_minutes,omitempty"`
+	// Unset when unchanged or unknown.
+	ToDurationMinutes int32  `protobuf:"varint,7,opt,name=to_duration_minutes,json=toDurationMinutes,proto3" json:"to_duration_minutes,omitempty"`
+	ToDayId           string `protobuf:"bytes,8,opt,name=to_day_id,json=toDayId,proto3" json:"to_day_id,omitempty"`
+	ToDayNumber       int32  `protobuf:"varint,9,opt,name=to_day_number,json=toDayNumber,proto3" json:"to_day_number,omitempty"`
+	NewStopId         string `protobuf:"bytes,10,opt,name=new_stop_id,json=newStopId,proto3" json:"new_stop_id,omitempty"`
+	NewStopName       string `protobuf:"bytes,11,opt,name=new_stop_name,json=newStopName,proto3" json:"new_stop_name,omitempty"`
+	HoursUnverified   bool   `protobuf:"varint,12,opt,name=hours_unverified,json=hoursUnverified,proto3" json:"hours_unverified,omitempty"`
+	Why               string `protobuf:"bytes,13,opt,name=why,proto3" json:"why,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *FixChange) Reset() {
@@ -5651,7 +5655,8 @@ type FixDayRequest struct {
 	TripId string                 `protobuf:"bytes,1,opt,name=trip_id,json=tripId,proto3" json:"trip_id,omitempty"`
 	DayId  string                 `protobuf:"bytes,2,opt,name=day_id,json=dayId,proto3" json:"day_id,omitempty"`
 	Reason FixReason              `protobuf:"varint,3,opt,name=reason,proto3,enum=loci.trip.FixReason" json:"reason,omitempty"`
-	StopId *string                `protobuf:"bytes,4,opt,name=stop_id,json=stopId,proto3,oneof" json:"stop_id,omitempty"`
+	// Omit when the fix does not target a stop; an explicit empty string is rejected.
+	StopId *string `protobuf:"bytes,4,opt,name=stop_id,json=stopId,proto3,oneof" json:"stop_id,omitempty"`
 	// Read once at the tap, never stored or logged.
 	Latitude      *float64 `protobuf:"fixed64,5,opt,name=latitude,proto3,oneof" json:"latitude,omitempty"`
 	Longitude     *float64 `protobuf:"fixed64,6,opt,name=longitude,proto3,oneof" json:"longitude,omitempty"`

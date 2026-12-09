@@ -2823,6 +2823,7 @@ public struct Loci_Trip_FixChange: Sendable {
 
   public var stopName: String = String()
 
+  /// Minutes from local midnight; unset when the stop had no time.
   public var fromStartMinute: Int32 {
     get {return _fromStartMinute ?? 0}
     set {_fromStartMinute = newValue}
@@ -2832,10 +2833,13 @@ public struct Loci_Trip_FixChange: Sendable {
   /// Clears the value of `fromStartMinute`. Subsequent reads from it will return its default value.
   public mutating func clearFromStartMinute() {self._fromStartMinute = nil}
 
+  /// Minutes from local midnight; unset when the stop had no time.
   public var toStartMinute: Int32 = 0
 
+  /// Unset when unchanged or unknown.
   public var fromDurationMinutes: Int32 = 0
 
+  /// Unset when unchanged or unknown.
   public var toDurationMinutes: Int32 = 0
 
   public var toDayID: String = String()
@@ -2868,6 +2872,7 @@ public struct Loci_Trip_FixDayRequest: Sendable {
 
   public var reason: Loci_Trip_FixReason = .unspecified
 
+  /// Omit when the fix does not target a stop; an explicit empty string is rejected.
   public var stopID: String {
     get {return _stopID ?? String()}
     set {_stopID = newValue}

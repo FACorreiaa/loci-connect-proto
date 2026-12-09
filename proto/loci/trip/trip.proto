@@ -1143,9 +1143,13 @@ message FixChange {
   FixChangeKind kind = 1;
   string stop_id = 2;
   string stop_name = 3;
+  // Minutes from local midnight; unset when the stop had no time.
   optional int32 from_start_minute = 4;
+  // Minutes from local midnight; unset when the stop had no time.
   int32 to_start_minute = 5;
+  // Unset when unchanged or unknown.
   int32 from_duration_minutes = 6;
+  // Unset when unchanged or unknown.
   int32 to_duration_minutes = 7;
   string to_day_id = 8;
   int32 to_day_number = 9;
@@ -1162,6 +1166,7 @@ message FixDayRequest {
     defined_only: true
     not_in: [0]
   }];
+  // Omit when the fix does not target a stop; an explicit empty string is rejected.
   optional string stop_id = 4 [(buf.validate.field).string.uuid = true];
   // Read once at the tap, never stored or logged.
   optional double latitude = 5 [(buf.validate.field).double = {

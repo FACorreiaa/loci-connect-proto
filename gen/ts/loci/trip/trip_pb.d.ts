@@ -2389,21 +2389,29 @@ export declare type FixChange = Message<"loci.trip.FixChange"> & {
   stopName: string;
 
   /**
+   * Minutes from local midnight; unset when the stop had no time.
+   *
    * @generated from field: optional int32 from_start_minute = 4;
    */
   fromStartMinute?: number;
 
   /**
+   * Minutes from local midnight; unset when the stop had no time.
+   *
    * @generated from field: int32 to_start_minute = 5;
    */
   toStartMinute: number;
 
   /**
+   * Unset when unchanged or unknown.
+   *
    * @generated from field: int32 from_duration_minutes = 6;
    */
   fromDurationMinutes: number;
 
   /**
+   * Unset when unchanged or unknown.
+   *
    * @generated from field: int32 to_duration_minutes = 7;
    */
   toDurationMinutes: number;
@@ -2465,6 +2473,8 @@ export declare type FixDayRequest = Message<"loci.trip.FixDayRequest"> & {
   reason: FixReason;
 
   /**
+   * Omit when the fix does not target a stop; an explicit empty string is rejected.
+   *
    * @generated from field: optional string stop_id = 4;
    */
   stopId?: string;

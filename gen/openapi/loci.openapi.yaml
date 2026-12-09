@@ -37425,18 +37425,22 @@ components:
             - "null"
           title: from_start_minute
           format: int32
+          description: Minutes from local midnight; unset when the stop had no time.
         toStartMinute:
           type: integer
           title: to_start_minute
           format: int32
+          description: Minutes from local midnight; unset when the stop had no time.
         fromDurationMinutes:
           type: integer
           title: from_duration_minutes
           format: int32
+          description: Unset when unchanged or unknown.
         toDurationMinutes:
           type: integer
           title: to_duration_minutes
           format: int32
+          description: Unset when unchanged or unknown.
         toDayId:
           type: string
           title: to_day_id
@@ -37493,6 +37497,7 @@ components:
             - "null"
           title: stop_id
           format: uuid
+          description: Omit when the fix does not target a stop; an explicit empty string is rejected.
         latitude:
           type:
             - number
