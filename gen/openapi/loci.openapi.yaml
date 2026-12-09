@@ -11498,6 +11498,44 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/loci.trip.ExportTripResponse'
+  /loci.trip.TripService/FixDay:
+    post:
+      tags:
+        - loci.trip.TripService
+      summary: FixDay
+      description: |-
+        Fixes the rest of a day after a disruption (running late, rain, a closed
+         stop, or one stop too many).
+      operationId: loci.trip.TripService.FixDay
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          required: true
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+        - name: Connect-Timeout-Ms
+          in: header
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/loci.trip.FixDayRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/loci.trip.FixDayResponse'
   /loci.trip.TripService/GetFriendTrip:
     post:
       tags:
@@ -17648,6 +17686,25 @@ components:
       title: DroppedStop
       additionalProperties: false
       description: DroppedStop is a requested city the route left out, and why.
+    loci.chat.FixDayAction:
+      type: object
+      properties:
+        reason:
+          not:
+            enum:
+              - FIX_REASON_UNSPECIFIED
+          title: reason
+          $ref: '#/components/schemas/loci.trip.FixReason'
+        dayId:
+          type: string
+          title: day_id
+          format: uuid
+        stopId:
+          type: string
+          title: stop_id
+          format: uuid
+      title: FixDayAction
+      additionalProperties: false
     loci.chat.GastronomyPayload:
       type: object
       properties:
@@ -19329,6 +19386,14 @@ components:
           required:
             - chooseStay
         - properties:
+            fixDay:
+              title: fix_day
+              description: Fix the rest of a day after a disruption.
+              $ref: '#/components/schemas/loci.chat.FixDayAction'
+          title: fix_day
+          required:
+            - fixDay
+        - properties:
             moveStop:
               title: move_stop
               $ref: '#/components/schemas/loci.chat.MoveStopAction'
@@ -19460,6 +19525,18 @@ components:
           type: boolean
           title: awaits_owner
           description: The caller is a co-planner, so the edit went to the trip's owner.
+        changes:
+          type: array
+          items:
+            $ref: '#/components/schemas/loci.trip.FixChange'
+          title: changes
+          description: What a fix_day edit changed, stop by stop. Empty for other edits.
+        finish:
+          oneOf:
+            - $ref: '#/components/schemas/loci.trip.DayFinish'
+            - type: "null"
+          title: finish
+          description: Set when a fix_day edit finished the day or trip.
       title: TripEditPayload
       additionalProperties: false
       description: |-
@@ -37096,6 +37173,29 @@ components:
           $ref: '#/components/schemas/loci.trip.TripRole'
       title: CreateTripInviteRequest
       additionalProperties: false
+    loci.trip.DayFinish:
+      type: object
+      properties:
+        pointsAwarded:
+          type: integer
+          title: points_awarded
+          format: int32
+        dayFinished:
+          type: boolean
+          title: day_finished
+        tripFinished:
+          type: boolean
+          title: trip_finished
+        unlocked:
+          type: array
+          items:
+            $ref: '#/components/schemas/loci.achievement.Achievement'
+          title: unlocked
+      title: DayFinish
+      additionalProperties: false
+      description: |-
+        DayFinish has the same meaning as the fields of the same names on
+         MarkStopResponse.
     loci.trip.DayStart:
       type: object
       properties:
@@ -37307,6 +37407,172 @@ components:
           minLength: 1
       title: ExportTripResponse
       additionalProperties: false
+    loci.trip.FixChange:
+      type: object
+      properties:
+        kind:
+          title: kind
+          $ref: '#/components/schemas/loci.trip.FixChangeKind'
+        stopId:
+          type: string
+          title: stop_id
+        stopName:
+          type: string
+          title: stop_name
+        fromStartMinute:
+          type:
+            - integer
+            - "null"
+          title: from_start_minute
+          format: int32
+        toStartMinute:
+          type: integer
+          title: to_start_minute
+          format: int32
+        fromDurationMinutes:
+          type: integer
+          title: from_duration_minutes
+          format: int32
+        toDurationMinutes:
+          type: integer
+          title: to_duration_minutes
+          format: int32
+        toDayId:
+          type: string
+          title: to_day_id
+        toDayNumber:
+          type: integer
+          title: to_day_number
+          format: int32
+        newStopId:
+          type: string
+          title: new_stop_id
+        newStopName:
+          type: string
+          title: new_stop_name
+        hoursUnverified:
+          type: boolean
+          title: hours_unverified
+        why:
+          type: string
+          title: why
+      title: FixChange
+      additionalProperties: false
+      description: FixChange is one change a fix made to a stop.
+    loci.trip.FixChangeKind:
+      type: string
+      title: FixChangeKind
+      enum:
+        - FIX_CHANGE_KIND_UNSPECIFIED
+        - FIX_CHANGE_KIND_RETIMED
+        - FIX_CHANGE_KIND_MOVED_DAY
+        - FIX_CHANGE_KIND_REPLACED
+        - FIX_CHANGE_KIND_SKIPPED
+        - FIX_CHANGE_KIND_REORDERED
+      description: FixChangeKind is what a fix did to one stop.
+    loci.trip.FixDayRequest:
+      type: object
+      properties:
+        tripId:
+          type: string
+          title: trip_id
+          format: uuid
+        dayId:
+          type: string
+          title: day_id
+          format: uuid
+        reason:
+          not:
+            enum:
+              - FIX_REASON_UNSPECIFIED
+          title: reason
+          $ref: '#/components/schemas/loci.trip.FixReason'
+        stopId:
+          type:
+            - string
+            - "null"
+          title: stop_id
+          format: uuid
+        latitude:
+          type:
+            - number
+            - "null"
+          title: latitude
+          maximum: 90
+          minimum: -90
+          format: double
+          description: Read once at the tap, never stored or logged.
+        longitude:
+          type:
+            - number
+            - "null"
+          title: longitude
+          maximum: 180
+          minimum: -180
+          format: double
+        timezone:
+          type: string
+          title: timezone
+          maxLength: 64
+        baseVersion:
+          type:
+            - integer
+            - string
+          title: base_version
+          minimum: 0
+          format: int64
+        requestId:
+          type: string
+          title: request_id
+          maxLength: 64
+      title: FixDayRequest
+      additionalProperties: false
+    loci.trip.FixDayResponse:
+      type: object
+      properties:
+        trip:
+          title: trip
+          $ref: '#/components/schemas/loci.trip.TripDraft'
+        changes:
+          type: array
+          items:
+            $ref: '#/components/schemas/loci.trip.FixChange'
+          title: changes
+        summary:
+          type: string
+          title: summary
+        priorVersion:
+          type:
+            - integer
+            - string
+          title: prior_version
+          format: int64
+        appliedVersion:
+          type:
+            - integer
+            - string
+          title: applied_version
+          format: int64
+        nothingToDo:
+          type: boolean
+          title: nothing_to_do
+        finish:
+          oneOf:
+            - $ref: '#/components/schemas/loci.trip.DayFinish'
+            - type: "null"
+          title: finish
+      title: FixDayResponse
+      additionalProperties: false
+    loci.trip.FixReason:
+      type: string
+      title: FixReason
+      enum:
+        - FIX_REASON_UNSPECIFIED
+        - FIX_REASON_RUNNING_LATE
+        - FIX_REASON_RAINING
+        - FIX_REASON_CLOSED
+        - FIX_REASON_CUT_ONE
+      description: FixReason is why the traveller asked to fix their day.
     loci.trip.FlightCabin:
       type: string
       title: FlightCabin

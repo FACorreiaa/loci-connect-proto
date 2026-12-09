@@ -623,6 +623,104 @@ public enum Loci_Trip_TripListFilter: SwiftProtobuf.Enum, Swift.CaseIterable {
 
 }
 
+/// FixReason is why the traveller asked to fix their day.
+public enum Loci_Trip_FixReason: SwiftProtobuf.Enum, Swift.CaseIterable {
+  public typealias RawValue = Int
+  case unspecified // = 0
+  case runningLate // = 1
+  case raining // = 2
+  case closed // = 3
+  case cutOne // = 4
+  case UNRECOGNIZED(Int)
+
+  public init() {
+    self = .unspecified
+  }
+
+  public init?(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .unspecified
+    case 1: self = .runningLate
+    case 2: self = .raining
+    case 3: self = .closed
+    case 4: self = .cutOne
+    default: self = .UNRECOGNIZED(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .unspecified: return 0
+    case .runningLate: return 1
+    case .raining: return 2
+    case .closed: return 3
+    case .cutOne: return 4
+    case .UNRECOGNIZED(let i): return i
+    }
+  }
+
+  // The compiler won't synthesize support with the UNRECOGNIZED case.
+  public static let allCases: [Loci_Trip_FixReason] = [
+    .unspecified,
+    .runningLate,
+    .raining,
+    .closed,
+    .cutOne,
+  ]
+
+}
+
+/// FixChangeKind is what a fix did to one stop.
+public enum Loci_Trip_FixChangeKind: SwiftProtobuf.Enum, Swift.CaseIterable {
+  public typealias RawValue = Int
+  case unspecified // = 0
+  case retimed // = 1
+  case movedDay // = 2
+  case replaced // = 3
+  case skipped // = 4
+  case reordered // = 5
+  case UNRECOGNIZED(Int)
+
+  public init() {
+    self = .unspecified
+  }
+
+  public init?(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .unspecified
+    case 1: self = .retimed
+    case 2: self = .movedDay
+    case 3: self = .replaced
+    case 4: self = .skipped
+    case 5: self = .reordered
+    default: self = .UNRECOGNIZED(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .unspecified: return 0
+    case .retimed: return 1
+    case .movedDay: return 2
+    case .replaced: return 3
+    case .skipped: return 4
+    case .reordered: return 5
+    case .UNRECOGNIZED(let i): return i
+    }
+  }
+
+  // The compiler won't synthesize support with the UNRECOGNIZED case.
+  public static let allCases: [Loci_Trip_FixChangeKind] = [
+    .unspecified,
+    .retimed,
+    .movedDay,
+    .replaced,
+    .skipped,
+    .reordered,
+  ]
+
+}
+
 /// ExportFormat selects the export artifact.
 public enum Loci_Trip_ExportFormat: SwiftProtobuf.Enum, Swift.CaseIterable {
   public typealias RawValue = Int
@@ -2713,6 +2811,167 @@ public struct Loci_Trip_MoveStopRequest: Sendable {
   public init() {}
 }
 
+/// FixChange is one change a fix made to a stop.
+public struct Loci_Trip_FixChange: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var kind: Loci_Trip_FixChangeKind = .unspecified
+
+  public var stopID: String = String()
+
+  public var stopName: String = String()
+
+  public var fromStartMinute: Int32 {
+    get {return _fromStartMinute ?? 0}
+    set {_fromStartMinute = newValue}
+  }
+  /// Returns true if `fromStartMinute` has been explicitly set.
+  public var hasFromStartMinute: Bool {return self._fromStartMinute != nil}
+  /// Clears the value of `fromStartMinute`. Subsequent reads from it will return its default value.
+  public mutating func clearFromStartMinute() {self._fromStartMinute = nil}
+
+  public var toStartMinute: Int32 = 0
+
+  public var fromDurationMinutes: Int32 = 0
+
+  public var toDurationMinutes: Int32 = 0
+
+  public var toDayID: String = String()
+
+  public var toDayNumber: Int32 = 0
+
+  public var newStopID: String = String()
+
+  public var newStopName: String = String()
+
+  public var hoursUnverified: Bool = false
+
+  public var why: String = String()
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _fromStartMinute: Int32? = nil
+}
+
+public struct Loci_Trip_FixDayRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var tripID: String = String()
+
+  public var dayID: String = String()
+
+  public var reason: Loci_Trip_FixReason = .unspecified
+
+  public var stopID: String {
+    get {return _stopID ?? String()}
+    set {_stopID = newValue}
+  }
+  /// Returns true if `stopID` has been explicitly set.
+  public var hasStopID: Bool {return self._stopID != nil}
+  /// Clears the value of `stopID`. Subsequent reads from it will return its default value.
+  public mutating func clearStopID() {self._stopID = nil}
+
+  /// Read once at the tap, never stored or logged.
+  public var latitude: Double {
+    get {return _latitude ?? 0}
+    set {_latitude = newValue}
+  }
+  /// Returns true if `latitude` has been explicitly set.
+  public var hasLatitude: Bool {return self._latitude != nil}
+  /// Clears the value of `latitude`. Subsequent reads from it will return its default value.
+  public mutating func clearLatitude() {self._latitude = nil}
+
+  public var longitude: Double {
+    get {return _longitude ?? 0}
+    set {_longitude = newValue}
+  }
+  /// Returns true if `longitude` has been explicitly set.
+  public var hasLongitude: Bool {return self._longitude != nil}
+  /// Clears the value of `longitude`. Subsequent reads from it will return its default value.
+  public mutating func clearLongitude() {self._longitude = nil}
+
+  public var timezone: String = String()
+
+  public var baseVersion: Int64 = 0
+
+  public var requestID: String = String()
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _stopID: String? = nil
+  fileprivate var _latitude: Double? = nil
+  fileprivate var _longitude: Double? = nil
+}
+
+public struct Loci_Trip_FixDayResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var trip: Loci_Trip_TripDraft {
+    get {return _trip ?? Loci_Trip_TripDraft()}
+    set {_trip = newValue}
+  }
+  /// Returns true if `trip` has been explicitly set.
+  public var hasTrip: Bool {return self._trip != nil}
+  /// Clears the value of `trip`. Subsequent reads from it will return its default value.
+  public mutating func clearTrip() {self._trip = nil}
+
+  public var changes: [Loci_Trip_FixChange] = []
+
+  public var summary: String = String()
+
+  public var priorVersion: Int64 = 0
+
+  public var appliedVersion: Int64 = 0
+
+  public var nothingToDo: Bool = false
+
+  public var finish: Loci_Trip_DayFinish {
+    get {return _finish ?? Loci_Trip_DayFinish()}
+    set {_finish = newValue}
+  }
+  /// Returns true if `finish` has been explicitly set.
+  public var hasFinish: Bool {return self._finish != nil}
+  /// Clears the value of `finish`. Subsequent reads from it will return its default value.
+  public mutating func clearFinish() {self._finish = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _trip: Loci_Trip_TripDraft? = nil
+  fileprivate var _finish: Loci_Trip_DayFinish? = nil
+}
+
+/// DayFinish has the same meaning as the fields of the same names on
+/// MarkStopResponse.
+public struct Loci_Trip_DayFinish: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var pointsAwarded: Int32 = 0
+
+  public var dayFinished: Bool = false
+
+  public var tripFinished: Bool = false
+
+  public var unlocked: [Loci_Achievement_Achievement] = []
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
 /// GetTripForSessionRequest asks for the trip that was built from a chat
 /// session, so an itinerary opened by its session can be edited as that trip.
 public struct Loci_Trip_GetTripForSessionRequest: Sendable {
@@ -3277,6 +3536,27 @@ extension Loci_Trip_TripListFilter: SwiftProtobuf._ProtoNameProviding {
     1: .same(proto: "TRIP_LIST_FILTER_KEPT"),
     2: .same(proto: "TRIP_LIST_FILTER_DRAFTS"),
     3: .same(proto: "TRIP_LIST_FILTER_DELETED"),
+  ]
+}
+
+extension Loci_Trip_FixReason: SwiftProtobuf._ProtoNameProviding {
+  public static let _protobuf_nameMap: SwiftProtobuf._NameMap = [
+    0: .same(proto: "FIX_REASON_UNSPECIFIED"),
+    1: .same(proto: "FIX_REASON_RUNNING_LATE"),
+    2: .same(proto: "FIX_REASON_RAINING"),
+    3: .same(proto: "FIX_REASON_CLOSED"),
+    4: .same(proto: "FIX_REASON_CUT_ONE"),
+  ]
+}
+
+extension Loci_Trip_FixChangeKind: SwiftProtobuf._ProtoNameProviding {
+  public static let _protobuf_nameMap: SwiftProtobuf._NameMap = [
+    0: .same(proto: "FIX_CHANGE_KIND_UNSPECIFIED"),
+    1: .same(proto: "FIX_CHANGE_KIND_RETIMED"),
+    2: .same(proto: "FIX_CHANGE_KIND_MOVED_DAY"),
+    3: .same(proto: "FIX_CHANGE_KIND_REPLACED"),
+    4: .same(proto: "FIX_CHANGE_KIND_SKIPPED"),
+    5: .same(proto: "FIX_CHANGE_KIND_REORDERED"),
   ]
 }
 
@@ -6796,6 +7076,320 @@ extension Loci_Trip_MoveStopRequest: SwiftProtobuf.Message, SwiftProtobuf._Messa
     if lhs.toDayID != rhs.toDayID {return false}
     if lhs.toIndex != rhs.toIndex {return false}
     if lhs.baseVersion != rhs.baseVersion {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+extension Loci_Trip_FixChange: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".FixChange"
+  public static let _protobuf_nameMap: SwiftProtobuf._NameMap = [
+    1: .same(proto: "kind"),
+    2: .standard(proto: "stop_id"),
+    3: .standard(proto: "stop_name"),
+    4: .standard(proto: "from_start_minute"),
+    5: .standard(proto: "to_start_minute"),
+    6: .standard(proto: "from_duration_minutes"),
+    7: .standard(proto: "to_duration_minutes"),
+    8: .standard(proto: "to_day_id"),
+    9: .standard(proto: "to_day_number"),
+    10: .standard(proto: "new_stop_id"),
+    11: .standard(proto: "new_stop_name"),
+    12: .standard(proto: "hours_unverified"),
+    13: .same(proto: "why"),
+  ]
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularEnumField(value: &self.kind) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self.stopID) }()
+      case 3: try { try decoder.decodeSingularStringField(value: &self.stopName) }()
+      case 4: try { try decoder.decodeSingularInt32Field(value: &self._fromStartMinute) }()
+      case 5: try { try decoder.decodeSingularInt32Field(value: &self.toStartMinute) }()
+      case 6: try { try decoder.decodeSingularInt32Field(value: &self.fromDurationMinutes) }()
+      case 7: try { try decoder.decodeSingularInt32Field(value: &self.toDurationMinutes) }()
+      case 8: try { try decoder.decodeSingularStringField(value: &self.toDayID) }()
+      case 9: try { try decoder.decodeSingularInt32Field(value: &self.toDayNumber) }()
+      case 10: try { try decoder.decodeSingularStringField(value: &self.newStopID) }()
+      case 11: try { try decoder.decodeSingularStringField(value: &self.newStopName) }()
+      case 12: try { try decoder.decodeSingularBoolField(value: &self.hoursUnverified) }()
+      case 13: try { try decoder.decodeSingularStringField(value: &self.why) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    if self.kind != .unspecified {
+      try visitor.visitSingularEnumField(value: self.kind, fieldNumber: 1)
+    }
+    if !self.stopID.isEmpty {
+      try visitor.visitSingularStringField(value: self.stopID, fieldNumber: 2)
+    }
+    if !self.stopName.isEmpty {
+      try visitor.visitSingularStringField(value: self.stopName, fieldNumber: 3)
+    }
+    try { if let v = self._fromStartMinute {
+      try visitor.visitSingularInt32Field(value: v, fieldNumber: 4)
+    } }()
+    if self.toStartMinute != 0 {
+      try visitor.visitSingularInt32Field(value: self.toStartMinute, fieldNumber: 5)
+    }
+    if self.fromDurationMinutes != 0 {
+      try visitor.visitSingularInt32Field(value: self.fromDurationMinutes, fieldNumber: 6)
+    }
+    if self.toDurationMinutes != 0 {
+      try visitor.visitSingularInt32Field(value: self.toDurationMinutes, fieldNumber: 7)
+    }
+    if !self.toDayID.isEmpty {
+      try visitor.visitSingularStringField(value: self.toDayID, fieldNumber: 8)
+    }
+    if self.toDayNumber != 0 {
+      try visitor.visitSingularInt32Field(value: self.toDayNumber, fieldNumber: 9)
+    }
+    if !self.newStopID.isEmpty {
+      try visitor.visitSingularStringField(value: self.newStopID, fieldNumber: 10)
+    }
+    if !self.newStopName.isEmpty {
+      try visitor.visitSingularStringField(value: self.newStopName, fieldNumber: 11)
+    }
+    if self.hoursUnverified != false {
+      try visitor.visitSingularBoolField(value: self.hoursUnverified, fieldNumber: 12)
+    }
+    if !self.why.isEmpty {
+      try visitor.visitSingularStringField(value: self.why, fieldNumber: 13)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Loci_Trip_FixChange, rhs: Loci_Trip_FixChange) -> Bool {
+    if lhs.kind != rhs.kind {return false}
+    if lhs.stopID != rhs.stopID {return false}
+    if lhs.stopName != rhs.stopName {return false}
+    if lhs._fromStartMinute != rhs._fromStartMinute {return false}
+    if lhs.toStartMinute != rhs.toStartMinute {return false}
+    if lhs.fromDurationMinutes != rhs.fromDurationMinutes {return false}
+    if lhs.toDurationMinutes != rhs.toDurationMinutes {return false}
+    if lhs.toDayID != rhs.toDayID {return false}
+    if lhs.toDayNumber != rhs.toDayNumber {return false}
+    if lhs.newStopID != rhs.newStopID {return false}
+    if lhs.newStopName != rhs.newStopName {return false}
+    if lhs.hoursUnverified != rhs.hoursUnverified {return false}
+    if lhs.why != rhs.why {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+extension Loci_Trip_FixDayRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".FixDayRequest"
+  public static let _protobuf_nameMap: SwiftProtobuf._NameMap = [
+    1: .standard(proto: "trip_id"),
+    2: .standard(proto: "day_id"),
+    3: .same(proto: "reason"),
+    4: .standard(proto: "stop_id"),
+    5: .same(proto: "latitude"),
+    6: .same(proto: "longitude"),
+    7: .same(proto: "timezone"),
+    8: .standard(proto: "base_version"),
+    9: .standard(proto: "request_id"),
+  ]
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self.tripID) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self.dayID) }()
+      case 3: try { try decoder.decodeSingularEnumField(value: &self.reason) }()
+      case 4: try { try decoder.decodeSingularStringField(value: &self._stopID) }()
+      case 5: try { try decoder.decodeSingularDoubleField(value: &self._latitude) }()
+      case 6: try { try decoder.decodeSingularDoubleField(value: &self._longitude) }()
+      case 7: try { try decoder.decodeSingularStringField(value: &self.timezone) }()
+      case 8: try { try decoder.decodeSingularInt64Field(value: &self.baseVersion) }()
+      case 9: try { try decoder.decodeSingularStringField(value: &self.requestID) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    if !self.tripID.isEmpty {
+      try visitor.visitSingularStringField(value: self.tripID, fieldNumber: 1)
+    }
+    if !self.dayID.isEmpty {
+      try visitor.visitSingularStringField(value: self.dayID, fieldNumber: 2)
+    }
+    if self.reason != .unspecified {
+      try visitor.visitSingularEnumField(value: self.reason, fieldNumber: 3)
+    }
+    try { if let v = self._stopID {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 4)
+    } }()
+    try { if let v = self._latitude {
+      try visitor.visitSingularDoubleField(value: v, fieldNumber: 5)
+    } }()
+    try { if let v = self._longitude {
+      try visitor.visitSingularDoubleField(value: v, fieldNumber: 6)
+    } }()
+    if !self.timezone.isEmpty {
+      try visitor.visitSingularStringField(value: self.timezone, fieldNumber: 7)
+    }
+    if self.baseVersion != 0 {
+      try visitor.visitSingularInt64Field(value: self.baseVersion, fieldNumber: 8)
+    }
+    if !self.requestID.isEmpty {
+      try visitor.visitSingularStringField(value: self.requestID, fieldNumber: 9)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Loci_Trip_FixDayRequest, rhs: Loci_Trip_FixDayRequest) -> Bool {
+    if lhs.tripID != rhs.tripID {return false}
+    if lhs.dayID != rhs.dayID {return false}
+    if lhs.reason != rhs.reason {return false}
+    if lhs._stopID != rhs._stopID {return false}
+    if lhs._latitude != rhs._latitude {return false}
+    if lhs._longitude != rhs._longitude {return false}
+    if lhs.timezone != rhs.timezone {return false}
+    if lhs.baseVersion != rhs.baseVersion {return false}
+    if lhs.requestID != rhs.requestID {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+extension Loci_Trip_FixDayResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".FixDayResponse"
+  public static let _protobuf_nameMap: SwiftProtobuf._NameMap = [
+    1: .same(proto: "trip"),
+    2: .same(proto: "changes"),
+    3: .same(proto: "summary"),
+    4: .standard(proto: "prior_version"),
+    5: .standard(proto: "applied_version"),
+    6: .standard(proto: "nothing_to_do"),
+    7: .same(proto: "finish"),
+  ]
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularMessageField(value: &self._trip) }()
+      case 2: try { try decoder.decodeRepeatedMessageField(value: &self.changes) }()
+      case 3: try { try decoder.decodeSingularStringField(value: &self.summary) }()
+      case 4: try { try decoder.decodeSingularInt64Field(value: &self.priorVersion) }()
+      case 5: try { try decoder.decodeSingularInt64Field(value: &self.appliedVersion) }()
+      case 6: try { try decoder.decodeSingularBoolField(value: &self.nothingToDo) }()
+      case 7: try { try decoder.decodeSingularMessageField(value: &self._finish) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._trip {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 1)
+    } }()
+    if !self.changes.isEmpty {
+      try visitor.visitRepeatedMessageField(value: self.changes, fieldNumber: 2)
+    }
+    if !self.summary.isEmpty {
+      try visitor.visitSingularStringField(value: self.summary, fieldNumber: 3)
+    }
+    if self.priorVersion != 0 {
+      try visitor.visitSingularInt64Field(value: self.priorVersion, fieldNumber: 4)
+    }
+    if self.appliedVersion != 0 {
+      try visitor.visitSingularInt64Field(value: self.appliedVersion, fieldNumber: 5)
+    }
+    if self.nothingToDo != false {
+      try visitor.visitSingularBoolField(value: self.nothingToDo, fieldNumber: 6)
+    }
+    try { if let v = self._finish {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 7)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Loci_Trip_FixDayResponse, rhs: Loci_Trip_FixDayResponse) -> Bool {
+    if lhs._trip != rhs._trip {return false}
+    if lhs.changes != rhs.changes {return false}
+    if lhs.summary != rhs.summary {return false}
+    if lhs.priorVersion != rhs.priorVersion {return false}
+    if lhs.appliedVersion != rhs.appliedVersion {return false}
+    if lhs.nothingToDo != rhs.nothingToDo {return false}
+    if lhs._finish != rhs._finish {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+extension Loci_Trip_DayFinish: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".DayFinish"
+  public static let _protobuf_nameMap: SwiftProtobuf._NameMap = [
+    1: .standard(proto: "points_awarded"),
+    2: .standard(proto: "day_finished"),
+    3: .standard(proto: "trip_finished"),
+    4: .same(proto: "unlocked"),
+  ]
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularInt32Field(value: &self.pointsAwarded) }()
+      case 2: try { try decoder.decodeSingularBoolField(value: &self.dayFinished) }()
+      case 3: try { try decoder.decodeSingularBoolField(value: &self.tripFinished) }()
+      case 4: try { try decoder.decodeRepeatedMessageField(value: &self.unlocked) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if self.pointsAwarded != 0 {
+      try visitor.visitSingularInt32Field(value: self.pointsAwarded, fieldNumber: 1)
+    }
+    if self.dayFinished != false {
+      try visitor.visitSingularBoolField(value: self.dayFinished, fieldNumber: 2)
+    }
+    if self.tripFinished != false {
+      try visitor.visitSingularBoolField(value: self.tripFinished, fieldNumber: 3)
+    }
+    if !self.unlocked.isEmpty {
+      try visitor.visitRepeatedMessageField(value: self.unlocked, fieldNumber: 4)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Loci_Trip_DayFinish, rhs: Loci_Trip_DayFinish) -> Bool {
+    if lhs.pointsAwarded != rhs.pointsAwarded {return false}
+    if lhs.dayFinished != rhs.dayFinished {return false}
+    if lhs.tripFinished != rhs.tripFinished {return false}
+    if lhs.unlocked != rhs.unlocked {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
