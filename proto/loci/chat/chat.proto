@@ -1143,7 +1143,21 @@ message TripAction {
     ChooseStayAction choose_stay = 9;
     // Replaces the whole plan with a regenerated one.
     ReplacePlanAction replace_plan = 10;
+    // Fix the rest of a day after a disruption.
+    FixDayAction fix_day = 11;
   }
+}
+
+message FixDayAction {
+  loci.trip.FixReason reason = 1 [(buf.validate.field).enum = {
+    defined_only: true
+    not_in: [0]
+  }];
+  string day_id = 2 [(buf.validate.field).string.uuid = true];
+  string stop_id = 3 [
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.uuid = true
+  ];
 }
 
 // What a replace_plan proposal will put in place of the current plan.
@@ -1170,6 +1184,10 @@ message TripEditPayload {
   repeated UnresolvedPlace unresolved = 8;
   // The caller is a co-planner, so the edit went to the trip's owner.
   bool awaits_owner = 9;
+  // What a fix_day edit changed, stop by stop. Empty for other edits.
+  repeated loci.trip.FixChange changes = 10;
+  // Set when a fix_day edit finished the day or trip.
+  optional loci.trip.DayFinish finish = 11;
 }
 
 message UnresolvedPlace {

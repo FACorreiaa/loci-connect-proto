@@ -9,7 +9,7 @@ import type { UserPreferenceProfile } from "../profile/profile_pb";
 import type { AccessibilityNote, HotelDetailedInfo, POIDetailedInfo, RestaurantDetailedInfo } from "../poi/poi_pb";
 import type { GeneralCityData } from "../city/city_pb";
 import type { CityGastronomy } from "../gastronomy/gastronomy_pb";
-import type { FlightCabin, FlightPlace, TripDraft, TripFlight, TripLeg, TripStay, TripStop } from "../trip/trip_pb";
+import type { DayFinish, FixChange, FixReason, FlightCabin, FlightPlace, TripDraft, TripFlight, TripLeg, TripStay, TripStop } from "../trip/trip_pb";
 import type { HotelComparisonPayload } from "./hotel_report_pb";
 import type { PaginationMetadata, PaginationRequest, ResponseSchema } from "../common/common_pb";
 import type { PublicUser } from "../social/social_pb";
@@ -2230,6 +2230,14 @@ export declare type TripAction = Message<"loci.chat.TripAction"> & {
      */
     value: ReplacePlanAction;
     case: "replacePlan";
+  } | {
+    /**
+     * Fix the rest of a day after a disruption.
+     *
+     * @generated from field: loci.chat.FixDayAction fix_day = 11;
+     */
+    value: FixDayAction;
+    case: "fixDay";
   } | { case: undefined; value?: undefined };
 };
 
@@ -2238,6 +2246,32 @@ export declare type TripAction = Message<"loci.chat.TripAction"> & {
  * Use `create(TripActionSchema)` to create a new message.
  */
 export declare const TripActionSchema: GenMessage<TripAction>;
+
+/**
+ * @generated from message loci.chat.FixDayAction
+ */
+export declare type FixDayAction = Message<"loci.chat.FixDayAction"> & {
+  /**
+   * @generated from field: loci.trip.FixReason reason = 1;
+   */
+  reason: FixReason;
+
+  /**
+   * @generated from field: string day_id = 2;
+   */
+  dayId: string;
+
+  /**
+   * @generated from field: string stop_id = 3;
+   */
+  stopId: string;
+};
+
+/**
+ * Describes the message loci.chat.FixDayAction.
+ * Use `create(FixDayActionSchema)` to create a new message.
+ */
+export declare const FixDayActionSchema: GenMessage<FixDayAction>;
 
 /**
  * What a replace_plan proposal will put in place of the current plan.
@@ -2321,6 +2355,20 @@ export declare type TripEditPayload = Message<"loci.chat.TripEditPayload"> & {
    * @generated from field: bool awaits_owner = 9;
    */
   awaitsOwner: boolean;
+
+  /**
+   * What a fix_day edit changed, stop by stop. Empty for other edits.
+   *
+   * @generated from field: repeated loci.trip.FixChange changes = 10;
+   */
+  changes: FixChange[];
+
+  /**
+   * Set when a fix_day edit finished the day or trip.
+   *
+   * @generated from field: optional loci.trip.DayFinish finish = 11;
+   */
+  finish?: DayFinish;
 };
 
 /**

@@ -11,6 +11,7 @@ import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import type { PublicUser } from "../social/social_pb";
 import type { AcceptTripInviteRequestSchema, AcceptTripInviteResponseSchema, AddTripCommentRequestSchema, CreateTripInviteRequestSchema, DeleteTripCommentRequestSchema, DeleteTripCommentResponseSchema, GetTripInviteRequestSchema, ListReportedTripCommentsRequestSchema, ListReportedTripCommentsResponseSchema, ListTripCommentsRequestSchema, ListTripCommentsResponseSchema, ListTripMembersRequestSchema, ListTripMembersResponseSchema, RemoveTripMemberRequestSchema, RemoveTripMemberResponseSchema, ReportTripCommentRequestSchema, ReportTripCommentResponseSchema, ResolveTripCommentReportRequestSchema, ResolveTripCommentReportResponseSchema, RevokeTripInviteRequestSchema, RevokeTripInviteResponseSchema, SetTripPlanningRulesRequestSchema, SetTripPlanningRulesResponseSchema, TripCommentSchema, TripInvitePreviewSchema, TripInviteSchema, TripMember, TripRole } from "./members_pb";
 import type { PaginationMetadata, PaginationRequest } from "../common/common_pb";
+import type { Achievement } from "../achievement/achievement_pb";
 
 /**
  * Describes the file loci/trip/trip.proto.
@@ -2367,6 +2368,232 @@ export declare type MoveStopRequest = Message<"loci.trip.MoveStopRequest"> & {
 export declare const MoveStopRequestSchema: GenMessage<MoveStopRequest>;
 
 /**
+ * FixChange is one change a fix made to a stop.
+ *
+ * @generated from message loci.trip.FixChange
+ */
+export declare type FixChange = Message<"loci.trip.FixChange"> & {
+  /**
+   * @generated from field: loci.trip.FixChangeKind kind = 1;
+   */
+  kind: FixChangeKind;
+
+  /**
+   * @generated from field: string stop_id = 2;
+   */
+  stopId: string;
+
+  /**
+   * @generated from field: string stop_name = 3;
+   */
+  stopName: string;
+
+  /**
+   * Minutes from local midnight; unset when the stop had no time.
+   *
+   * @generated from field: optional int32 from_start_minute = 4;
+   */
+  fromStartMinute?: number;
+
+  /**
+   * Minutes from local midnight; unset when the stop had no time.
+   *
+   * @generated from field: int32 to_start_minute = 5;
+   */
+  toStartMinute: number;
+
+  /**
+   * Unset when unchanged or unknown.
+   *
+   * @generated from field: int32 from_duration_minutes = 6;
+   */
+  fromDurationMinutes: number;
+
+  /**
+   * Unset when unchanged or unknown.
+   *
+   * @generated from field: int32 to_duration_minutes = 7;
+   */
+  toDurationMinutes: number;
+
+  /**
+   * @generated from field: string to_day_id = 8;
+   */
+  toDayId: string;
+
+  /**
+   * @generated from field: int32 to_day_number = 9;
+   */
+  toDayNumber: number;
+
+  /**
+   * @generated from field: string new_stop_id = 10;
+   */
+  newStopId: string;
+
+  /**
+   * @generated from field: string new_stop_name = 11;
+   */
+  newStopName: string;
+
+  /**
+   * @generated from field: bool hours_unverified = 12;
+   */
+  hoursUnverified: boolean;
+
+  /**
+   * @generated from field: string why = 13;
+   */
+  why: string;
+};
+
+/**
+ * Describes the message loci.trip.FixChange.
+ * Use `create(FixChangeSchema)` to create a new message.
+ */
+export declare const FixChangeSchema: GenMessage<FixChange>;
+
+/**
+ * @generated from message loci.trip.FixDayRequest
+ */
+export declare type FixDayRequest = Message<"loci.trip.FixDayRequest"> & {
+  /**
+   * @generated from field: string trip_id = 1;
+   */
+  tripId: string;
+
+  /**
+   * @generated from field: string day_id = 2;
+   */
+  dayId: string;
+
+  /**
+   * @generated from field: loci.trip.FixReason reason = 3;
+   */
+  reason: FixReason;
+
+  /**
+   * Omit when the fix does not target a stop; an explicit empty string is rejected.
+   *
+   * @generated from field: optional string stop_id = 4;
+   */
+  stopId?: string;
+
+  /**
+   * Read once at the tap, never stored or logged.
+   *
+   * @generated from field: optional double latitude = 5;
+   */
+  latitude?: number;
+
+  /**
+   * @generated from field: optional double longitude = 6;
+   */
+  longitude?: number;
+
+  /**
+   * @generated from field: string timezone = 7;
+   */
+  timezone: string;
+
+  /**
+   * @generated from field: int64 base_version = 8;
+   */
+  baseVersion: bigint;
+
+  /**
+   * @generated from field: string request_id = 9;
+   */
+  requestId: string;
+};
+
+/**
+ * Describes the message loci.trip.FixDayRequest.
+ * Use `create(FixDayRequestSchema)` to create a new message.
+ */
+export declare const FixDayRequestSchema: GenMessage<FixDayRequest>;
+
+/**
+ * @generated from message loci.trip.FixDayResponse
+ */
+export declare type FixDayResponse = Message<"loci.trip.FixDayResponse"> & {
+  /**
+   * @generated from field: loci.trip.TripDraft trip = 1;
+   */
+  trip?: TripDraft;
+
+  /**
+   * @generated from field: repeated loci.trip.FixChange changes = 2;
+   */
+  changes: FixChange[];
+
+  /**
+   * @generated from field: string summary = 3;
+   */
+  summary: string;
+
+  /**
+   * @generated from field: int64 prior_version = 4;
+   */
+  priorVersion: bigint;
+
+  /**
+   * @generated from field: int64 applied_version = 5;
+   */
+  appliedVersion: bigint;
+
+  /**
+   * @generated from field: bool nothing_to_do = 6;
+   */
+  nothingToDo: boolean;
+
+  /**
+   * @generated from field: optional loci.trip.DayFinish finish = 7;
+   */
+  finish?: DayFinish;
+};
+
+/**
+ * Describes the message loci.trip.FixDayResponse.
+ * Use `create(FixDayResponseSchema)` to create a new message.
+ */
+export declare const FixDayResponseSchema: GenMessage<FixDayResponse>;
+
+/**
+ * DayFinish has the same meaning as the fields of the same names on
+ * MarkStopResponse.
+ *
+ * @generated from message loci.trip.DayFinish
+ */
+export declare type DayFinish = Message<"loci.trip.DayFinish"> & {
+  /**
+   * @generated from field: int32 points_awarded = 1;
+   */
+  pointsAwarded: number;
+
+  /**
+   * @generated from field: bool day_finished = 2;
+   */
+  dayFinished: boolean;
+
+  /**
+   * @generated from field: bool trip_finished = 3;
+   */
+  tripFinished: boolean;
+
+  /**
+   * @generated from field: repeated loci.achievement.Achievement unlocked = 4;
+   */
+  unlocked: Achievement[];
+};
+
+/**
+ * Describes the message loci.trip.DayFinish.
+ * Use `create(DayFinishSchema)` to create a new message.
+ */
+export declare const DayFinishSchema: GenMessage<DayFinish>;
+
+/**
  * GetTripForSessionRequest asks for the trip that was built from a chat
  * session, so an itinerary opened by its session can be edited as that trip.
  *
@@ -3433,6 +3660,85 @@ export enum TripListFilter {
 export declare const TripListFilterSchema: GenEnum<TripListFilter>;
 
 /**
+ * FixReason is why the traveller asked to fix their day.
+ *
+ * @generated from enum loci.trip.FixReason
+ */
+export enum FixReason {
+  /**
+   * @generated from enum value: FIX_REASON_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: FIX_REASON_RUNNING_LATE = 1;
+   */
+  RUNNING_LATE = 1,
+
+  /**
+   * @generated from enum value: FIX_REASON_RAINING = 2;
+   */
+  RAINING = 2,
+
+  /**
+   * @generated from enum value: FIX_REASON_CLOSED = 3;
+   */
+  CLOSED = 3,
+
+  /**
+   * @generated from enum value: FIX_REASON_CUT_ONE = 4;
+   */
+  CUT_ONE = 4,
+}
+
+/**
+ * Describes the enum loci.trip.FixReason.
+ */
+export declare const FixReasonSchema: GenEnum<FixReason>;
+
+/**
+ * FixChangeKind is what a fix did to one stop.
+ *
+ * @generated from enum loci.trip.FixChangeKind
+ */
+export enum FixChangeKind {
+  /**
+   * @generated from enum value: FIX_CHANGE_KIND_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: FIX_CHANGE_KIND_RETIMED = 1;
+   */
+  RETIMED = 1,
+
+  /**
+   * @generated from enum value: FIX_CHANGE_KIND_MOVED_DAY = 2;
+   */
+  MOVED_DAY = 2,
+
+  /**
+   * @generated from enum value: FIX_CHANGE_KIND_REPLACED = 3;
+   */
+  REPLACED = 3,
+
+  /**
+   * @generated from enum value: FIX_CHANGE_KIND_SKIPPED = 4;
+   */
+  SKIPPED = 4,
+
+  /**
+   * @generated from enum value: FIX_CHANGE_KIND_REORDERED = 5;
+   */
+  REORDERED = 5,
+}
+
+/**
+ * Describes the enum loci.trip.FixChangeKind.
+ */
+export declare const FixChangeKindSchema: GenEnum<FixChangeKind>;
+
+/**
  * ExportFormat selects the export artifact.
  *
  * @generated from enum loci.trip.ExportFormat
@@ -3766,6 +4072,17 @@ export declare const TripService: GenService<{
     methodKind: "unary";
     input: typeof MoveStopRequestSchema;
     output: typeof TripDraftSchema;
+  },
+  /**
+   * Fixes the rest of a day after a disruption (running late, rain, a closed
+   * stop, or one stop too many).
+   *
+   * @generated from rpc loci.trip.TripService.FixDay
+   */
+  fixDay: {
+    methodKind: "unary";
+    input: typeof FixDayRequestSchema;
+    output: typeof FixDayResponseSchema;
   },
   /**
    * @generated from rpc loci.trip.TripService.ReplaceStop

@@ -4,6 +4,7 @@ package loci.trip;
 
 import "buf/validate/validate.proto";
 import "google/protobuf/timestamp.proto";
+import "loci/achievement/achievement.proto";
 import "loci/common/common.proto";
 import "loci/poi/poi.proto";
 import "loci/profile/profile.proto";
@@ -1118,6 +1119,88 @@ message MoveStopRequest {
   int64 base_version = 5 [(buf.validate.field).int64 = {gte: 0}];
 }
 
+// FixReason is why the traveller asked to fix their day.
+enum FixReason {
+  FIX_REASON_UNSPECIFIED = 0;
+  FIX_REASON_RUNNING_LATE = 1;
+  FIX_REASON_RAINING = 2;
+  FIX_REASON_CLOSED = 3;
+  FIX_REASON_CUT_ONE = 4;
+}
+
+// FixChangeKind is what a fix did to one stop.
+enum FixChangeKind {
+  FIX_CHANGE_KIND_UNSPECIFIED = 0;
+  FIX_CHANGE_KIND_RETIMED = 1;
+  FIX_CHANGE_KIND_MOVED_DAY = 2;
+  FIX_CHANGE_KIND_REPLACED = 3;
+  FIX_CHANGE_KIND_SKIPPED = 4;
+  FIX_CHANGE_KIND_REORDERED = 5;
+}
+
+// FixChange is one change a fix made to a stop.
+message FixChange {
+  FixChangeKind kind = 1;
+  string stop_id = 2;
+  string stop_name = 3;
+  // Minutes from local midnight; unset when the stop had no time.
+  optional int32 from_start_minute = 4;
+  // Minutes from local midnight; unset when the stop had no time.
+  int32 to_start_minute = 5;
+  // Unset when unchanged or unknown.
+  int32 from_duration_minutes = 6;
+  // Unset when unchanged or unknown.
+  int32 to_duration_minutes = 7;
+  string to_day_id = 8;
+  int32 to_day_number = 9;
+  string new_stop_id = 10;
+  string new_stop_name = 11;
+  bool hours_unverified = 12;
+  string why = 13;
+}
+
+message FixDayRequest {
+  string trip_id = 1 [(buf.validate.field).string.uuid = true];
+  string day_id = 2 [(buf.validate.field).string.uuid = true];
+  FixReason reason = 3 [(buf.validate.field).enum = {
+    defined_only: true
+    not_in: [0]
+  }];
+  // Omit when the fix does not target a stop; an explicit empty string is rejected.
+  optional string stop_id = 4 [(buf.validate.field).string.uuid = true];
+  // Read once at the tap, never stored or logged.
+  optional double latitude = 5 [(buf.validate.field).double = {
+    gte: -90
+    lte: 90
+  }];
+  optional double longitude = 6 [(buf.validate.field).double = {
+    gte: -180
+    lte: 180
+  }];
+  string timezone = 7 [(buf.validate.field).string = {max_len: 64}];
+  int64 base_version = 8 [(buf.validate.field).int64 = {gte: 0}];
+  string request_id = 9 [(buf.validate.field).string = {max_len: 64}];
+}
+
+message FixDayResponse {
+  TripDraft trip = 1;
+  repeated FixChange changes = 2;
+  string summary = 3;
+  int64 prior_version = 4;
+  int64 applied_version = 5;
+  bool nothing_to_do = 6;
+  optional DayFinish finish = 7;
+}
+
+// DayFinish has the same meaning as the fields of the same names on
+// MarkStopResponse.
+message DayFinish {
+  int32 points_awarded = 1;
+  bool day_finished = 2;
+  bool trip_finished = 3;
+  repeated loci.achievement.Achievement unlocked = 4;
+}
+
 // GetTripForSessionRequest asks for the trip that was built from a chat
 // session, so an itinerary opened by its session can be edited as that trip.
 message GetTripForSessionRequest {
@@ -1384,6 +1467,9 @@ service TripService {
   rpc RemoveStop(RemoveStopRequest) returns (TripDraft);
   // Moves a stop within its day or to another day of the trip.
   rpc MoveStop(MoveStopRequest) returns (TripDraft);
+  // Fixes the rest of a day after a disruption (running late, rain, a closed
+  // stop, or one stop too many).
+  rpc FixDay(FixDayRequest) returns (FixDayResponse);
   rpc ReplaceStop(ReplaceStopRequest) returns (TripDraft);
   // The trip's plan. Each takes base_version and answers FailedPrecondition
   // when it is stale, like the stop edits above.

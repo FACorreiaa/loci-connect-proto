@@ -2935,6 +2935,15 @@ public struct Loci_Chat_TripAction: Sendable {
     set {kind = .replacePlan(newValue)}
   }
 
+  /// Fix the rest of a day after a disruption.
+  public var fixDay: Loci_Chat_FixDayAction {
+    get {
+      if case .fixDay(let v)? = kind {return v}
+      return Loci_Chat_FixDayAction()
+    }
+    set {kind = .fixDay(newValue)}
+  }
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public enum OneOf_Kind: Equatable, Sendable {
@@ -2953,8 +2962,26 @@ public struct Loci_Chat_TripAction: Sendable {
     case chooseStay(Loci_Chat_ChooseStayAction)
     /// Replaces the whole plan with a regenerated one.
     case replacePlan(Loci_Chat_ReplacePlanAction)
+    /// Fix the rest of a day after a disruption.
+    case fixDay(Loci_Chat_FixDayAction)
 
   }
+
+  public init() {}
+}
+
+public struct Loci_Chat_FixDayAction: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var reason: Loci_Trip_FixReason = .unspecified
+
+  public var dayID: String = String()
+
+  public var stopID: String = String()
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
 }
@@ -3012,11 +3039,25 @@ public struct Loci_Chat_TripEditPayload: Sendable {
   /// The caller is a co-planner, so the edit went to the trip's owner.
   public var awaitsOwner: Bool = false
 
+  /// What a fix_day edit changed, stop by stop. Empty for other edits.
+  public var changes: [Loci_Trip_FixChange] = []
+
+  /// Set when a fix_day edit finished the day or trip.
+  public var finish: Loci_Trip_DayFinish {
+    get {return _finish ?? Loci_Trip_DayFinish()}
+    set {_finish = newValue}
+  }
+  /// Returns true if `finish` has been explicitly set.
+  public var hasFinish: Bool {return self._finish != nil}
+  /// Clears the value of `finish`. Subsequent reads from it will return its default value.
+  public mutating func clearFinish() {self._finish = nil}
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
 
   fileprivate var _trip: Loci_Trip_TripDraft? = nil
+  fileprivate var _finish: Loci_Trip_DayFinish? = nil
 }
 
 public struct Loci_Chat_UnresolvedPlace: Sendable {
@@ -7603,6 +7644,7 @@ extension Loci_Chat_TripAction: SwiftProtobuf.Message, SwiftProtobuf._MessageImp
     8: .standard(proto: "move_stop"),
     9: .standard(proto: "choose_stay"),
     10: .standard(proto: "replace_plan"),
+    11: .standard(proto: "fix_day"),
   ]
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
@@ -7741,6 +7783,19 @@ extension Loci_Chat_TripAction: SwiftProtobuf.Message, SwiftProtobuf._MessageImp
           self.kind = .replacePlan(v)
         }
       }()
+      case 11: try {
+        var v: Loci_Chat_FixDayAction?
+        var hadOneofValue = false
+        if let current = self.kind {
+          hadOneofValue = true
+          if case .fixDay(let m) = current {v = m}
+        }
+        try decoder.decodeSingularMessageField(value: &v)
+        if let v = v {
+          if hadOneofValue {try decoder.handleConflictingOneOf()}
+          self.kind = .fixDay(v)
+        }
+      }()
       default: break
       }
     }
@@ -7792,6 +7847,10 @@ extension Loci_Chat_TripAction: SwiftProtobuf.Message, SwiftProtobuf._MessageImp
       guard case .replacePlan(let v)? = self.kind else { preconditionFailure() }
       try visitor.visitSingularMessageField(value: v, fieldNumber: 10)
     }()
+    case .fixDay?: try {
+      guard case .fixDay(let v)? = self.kind else { preconditionFailure() }
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 11)
+    }()
     case nil: break
     }
     try unknownFields.traverse(visitor: &visitor)
@@ -7799,6 +7858,50 @@ extension Loci_Chat_TripAction: SwiftProtobuf.Message, SwiftProtobuf._MessageImp
 
   public static func ==(lhs: Loci_Chat_TripAction, rhs: Loci_Chat_TripAction) -> Bool {
     if lhs.kind != rhs.kind {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+extension Loci_Chat_FixDayAction: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".FixDayAction"
+  public static let _protobuf_nameMap: SwiftProtobuf._NameMap = [
+    1: .same(proto: "reason"),
+    2: .standard(proto: "day_id"),
+    3: .standard(proto: "stop_id"),
+  ]
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularEnumField(value: &self.reason) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self.dayID) }()
+      case 3: try { try decoder.decodeSingularStringField(value: &self.stopID) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if self.reason != .unspecified {
+      try visitor.visitSingularEnumField(value: self.reason, fieldNumber: 1)
+    }
+    if !self.dayID.isEmpty {
+      try visitor.visitSingularStringField(value: self.dayID, fieldNumber: 2)
+    }
+    if !self.stopID.isEmpty {
+      try visitor.visitSingularStringField(value: self.stopID, fieldNumber: 3)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Loci_Chat_FixDayAction, rhs: Loci_Chat_FixDayAction) -> Bool {
+    if lhs.reason != rhs.reason {return false}
+    if lhs.dayID != rhs.dayID {return false}
+    if lhs.stopID != rhs.stopID {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -7854,6 +7957,8 @@ extension Loci_Chat_TripEditPayload: SwiftProtobuf.Message, SwiftProtobuf._Messa
     7: .standard(proto: "applied_version"),
     8: .same(proto: "unresolved"),
     9: .standard(proto: "awaits_owner"),
+    10: .same(proto: "changes"),
+    11: .same(proto: "finish"),
   ]
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
@@ -7871,6 +7976,8 @@ extension Loci_Chat_TripEditPayload: SwiftProtobuf.Message, SwiftProtobuf._Messa
       case 7: try { try decoder.decodeSingularInt64Field(value: &self.appliedVersion) }()
       case 8: try { try decoder.decodeRepeatedMessageField(value: &self.unresolved) }()
       case 9: try { try decoder.decodeSingularBoolField(value: &self.awaitsOwner) }()
+      case 10: try { try decoder.decodeRepeatedMessageField(value: &self.changes) }()
+      case 11: try { try decoder.decodeSingularMessageField(value: &self._finish) }()
       default: break
       }
     }
@@ -7908,6 +8015,12 @@ extension Loci_Chat_TripEditPayload: SwiftProtobuf.Message, SwiftProtobuf._Messa
     if self.awaitsOwner != false {
       try visitor.visitSingularBoolField(value: self.awaitsOwner, fieldNumber: 9)
     }
+    if !self.changes.isEmpty {
+      try visitor.visitRepeatedMessageField(value: self.changes, fieldNumber: 10)
+    }
+    try { if let v = self._finish {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 11)
+    } }()
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -7921,6 +8034,8 @@ extension Loci_Chat_TripEditPayload: SwiftProtobuf.Message, SwiftProtobuf._Messa
     if lhs.appliedVersion != rhs.appliedVersion {return false}
     if lhs.unresolved != rhs.unresolved {return false}
     if lhs.awaitsOwner != rhs.awaitsOwner {return false}
+    if lhs.changes != rhs.changes {return false}
+    if lhs._finish != rhs._finish {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

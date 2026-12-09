@@ -1383,6 +1383,10 @@
                 </li>
               
                 <li>
+                  <a href="#loci.trip.DayFinish"><span class="badge">M</span>DayFinish</a>
+                </li>
+              
+                <li>
                   <a href="#loci.trip.DayStart"><span class="badge">M</span>DayStart</a>
                 </li>
               
@@ -1424,6 +1428,18 @@
               
                 <li>
                   <a href="#loci.trip.ExportTripResponse"><span class="badge">M</span>ExportTripResponse</a>
+                </li>
+              
+                <li>
+                  <a href="#loci.trip.FixChange"><span class="badge">M</span>FixChange</a>
+                </li>
+              
+                <li>
+                  <a href="#loci.trip.FixDayRequest"><span class="badge">M</span>FixDayRequest</a>
+                </li>
+              
+                <li>
+                  <a href="#loci.trip.FixDayResponse"><span class="badge">M</span>FixDayResponse</a>
                 </li>
               
                 <li>
@@ -1689,6 +1705,14 @@
               
                 <li>
                   <a href="#loci.trip.ExportFormat"><span class="badge">E</span>ExportFormat</a>
+                </li>
+              
+                <li>
+                  <a href="#loci.trip.FixChangeKind"><span class="badge">E</span>FixChangeKind</a>
+                </li>
+              
+                <li>
+                  <a href="#loci.trip.FixReason"><span class="badge">E</span>FixReason</a>
                 </li>
               
                 <li>
@@ -1976,6 +2000,10 @@
               
                 <li>
                   <a href="#loci.chat.DroppedStop"><span class="badge">M</span>DroppedStop</a>
+                </li>
+              
+                <li>
+                  <a href="#loci.chat.FixDayAction"><span class="badge">M</span>FixDayAction</a>
                 </li>
               
                 <li>
@@ -16843,6 +16871,51 @@ items; clients default expenses to the trip&#39;s or the user&#39;s currency. </
 
         
       
+        <h3 id="loci.trip.DayFinish">DayFinish</h3>
+        <p>DayFinish has the same meaning as the fields of the same names on</p><p>MarkStopResponse.</p>
+
+        
+          <table class="field-table">
+            <thead>
+              <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td>points_awarded</td>
+                  <td><a href="#int32">int32</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>day_finished</td>
+                  <td><a href="#bool">bool</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>trip_finished</td>
+                  <td><a href="#bool">bool</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>unlocked</td>
+                  <td><a href="#loci.achievement.Achievement">loci.achievement.Achievement</a></td>
+                  <td>repeated</td>
+                  <td><p> </p></td>
+                </tr>
+              
+            </tbody>
+          </table>
+
+          
+
+        
+      
         <h3 id="loci.trip.DayStart">DayStart</h3>
         <p>DayStart is how a day begins from the stay: the walk to its first stop and</p><p>links that open the journey in a maps app's public transport mode.</p>
 
@@ -17182,6 +17255,260 @@ closes early, or shut by then. </p></td>
                   <td>filename</td>
                   <td><a href="#string">string</a></td>
                   <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+            </tbody>
+          </table>
+
+          
+
+        
+      
+        <h3 id="loci.trip.FixChange">FixChange</h3>
+        <p>FixChange is one change a fix made to a stop.</p>
+
+        
+          <table class="field-table">
+            <thead>
+              <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td>kind</td>
+                  <td><a href="#loci.trip.FixChangeKind">FixChangeKind</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>stop_id</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>stop_name</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>from_start_minute</td>
+                  <td><a href="#int32">int32</a></td>
+                  <td>optional</td>
+                  <td><p>Minutes from local midnight; unset when the stop had no time. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>to_start_minute</td>
+                  <td><a href="#int32">int32</a></td>
+                  <td></td>
+                  <td><p>Minutes from local midnight; unset when the stop had no time. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>from_duration_minutes</td>
+                  <td><a href="#int32">int32</a></td>
+                  <td></td>
+                  <td><p>Unset when unchanged or unknown. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>to_duration_minutes</td>
+                  <td><a href="#int32">int32</a></td>
+                  <td></td>
+                  <td><p>Unset when unchanged or unknown. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>to_day_id</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>to_day_number</td>
+                  <td><a href="#int32">int32</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>new_stop_id</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>new_stop_name</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>hours_unverified</td>
+                  <td><a href="#bool">bool</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>why</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+            </tbody>
+          </table>
+
+          
+
+        
+      
+        <h3 id="loci.trip.FixDayRequest">FixDayRequest</h3>
+        <p></p>
+
+        
+          <table class="field-table">
+            <thead>
+              <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td>trip_id</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>day_id</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>reason</td>
+                  <td><a href="#loci.trip.FixReason">FixReason</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>stop_id</td>
+                  <td><a href="#string">string</a></td>
+                  <td>optional</td>
+                  <td><p>Omit when the fix does not target a stop; an explicit empty string is rejected. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>latitude</td>
+                  <td><a href="#double">double</a></td>
+                  <td>optional</td>
+                  <td><p>Read once at the tap, never stored or logged. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>longitude</td>
+                  <td><a href="#double">double</a></td>
+                  <td>optional</td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>timezone</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>base_version</td>
+                  <td><a href="#int64">int64</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>request_id</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+            </tbody>
+          </table>
+
+          
+
+        
+      
+        <h3 id="loci.trip.FixDayResponse">FixDayResponse</h3>
+        <p></p>
+
+        
+          <table class="field-table">
+            <thead>
+              <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td>trip</td>
+                  <td><a href="#loci.trip.TripDraft">TripDraft</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>changes</td>
+                  <td><a href="#loci.trip.FixChange">FixChange</a></td>
+                  <td>repeated</td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>summary</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>prior_version</td>
+                  <td><a href="#int64">int64</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>applied_version</td>
+                  <td><a href="#int64">int64</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>nothing_to_do</td>
+                  <td><a href="#bool">bool</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>finish</td>
+                  <td><a href="#loci.trip.DayFinish">DayFinish</a></td>
+                  <td>optional</td>
                   <td><p> </p></td>
                 </tr>
               
@@ -20252,6 +20579,94 @@ stop&#39;s pin, which is latitude/longitude above. </p></td>
           </tbody>
         </table>
       
+        <h3 id="loci.trip.FixChangeKind">FixChangeKind</h3>
+        <p>FixChangeKind is what a fix did to one stop.</p>
+        <table class="enum-table">
+          <thead>
+            <tr><td>Name</td><td>Number</td><td>Description</td></tr>
+          </thead>
+          <tbody>
+            
+              <tr>
+                <td>FIX_CHANGE_KIND_UNSPECIFIED</td>
+                <td>0</td>
+                <td><p></p></td>
+              </tr>
+            
+              <tr>
+                <td>FIX_CHANGE_KIND_RETIMED</td>
+                <td>1</td>
+                <td><p></p></td>
+              </tr>
+            
+              <tr>
+                <td>FIX_CHANGE_KIND_MOVED_DAY</td>
+                <td>2</td>
+                <td><p></p></td>
+              </tr>
+            
+              <tr>
+                <td>FIX_CHANGE_KIND_REPLACED</td>
+                <td>3</td>
+                <td><p></p></td>
+              </tr>
+            
+              <tr>
+                <td>FIX_CHANGE_KIND_SKIPPED</td>
+                <td>4</td>
+                <td><p></p></td>
+              </tr>
+            
+              <tr>
+                <td>FIX_CHANGE_KIND_REORDERED</td>
+                <td>5</td>
+                <td><p></p></td>
+              </tr>
+            
+          </tbody>
+        </table>
+      
+        <h3 id="loci.trip.FixReason">FixReason</h3>
+        <p>FixReason is why the traveller asked to fix their day.</p>
+        <table class="enum-table">
+          <thead>
+            <tr><td>Name</td><td>Number</td><td>Description</td></tr>
+          </thead>
+          <tbody>
+            
+              <tr>
+                <td>FIX_REASON_UNSPECIFIED</td>
+                <td>0</td>
+                <td><p></p></td>
+              </tr>
+            
+              <tr>
+                <td>FIX_REASON_RUNNING_LATE</td>
+                <td>1</td>
+                <td><p></p></td>
+              </tr>
+            
+              <tr>
+                <td>FIX_REASON_RAINING</td>
+                <td>2</td>
+                <td><p></p></td>
+              </tr>
+            
+              <tr>
+                <td>FIX_REASON_CLOSED</td>
+                <td>3</td>
+                <td><p></p></td>
+              </tr>
+            
+              <tr>
+                <td>FIX_REASON_CUT_ONE</td>
+                <td>4</td>
+                <td><p></p></td>
+              </tr>
+            
+          </tbody>
+        </table>
+      
         <h3 id="loci.trip.FlightCabin">FlightCabin</h3>
         <p></p>
         <table class="enum-table">
@@ -20943,6 +21358,14 @@ not touch the copy.</p></td>
                 <td><a href="#loci.trip.MoveStopRequest">MoveStopRequest</a></td>
                 <td><a href="#loci.trip.TripDraft">TripDraft</a></td>
                 <td><p>Moves a stop within its day or to another day of the trip.</p></td>
+              </tr>
+            
+              <tr>
+                <td>FixDay</td>
+                <td><a href="#loci.trip.FixDayRequest">FixDayRequest</a></td>
+                <td><a href="#loci.trip.FixDayResponse">FixDayResponse</a></td>
+                <td><p>Fixes the rest of a day after a disruption (running late, rain, a closed
+stop, or one stop too many).</p></td>
               </tr>
             
               <tr>
@@ -23688,6 +24111,44 @@ and source_label &#34;Standing task&#34;. Clients can append it without refetchi
 
         
       
+        <h3 id="loci.chat.FixDayAction">FixDayAction</h3>
+        <p></p>
+
+        
+          <table class="field-table">
+            <thead>
+              <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td>reason</td>
+                  <td><a href="#loci.trip.FixReason">loci.trip.FixReason</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>day_id</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>stop_id</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+            </tbody>
+          </table>
+
+          
+
+        
+      
         <h3 id="loci.chat.GastronomyPayload">GastronomyPayload</h3>
         <p>GastronomyPayload carries STREAM_EVENT_TYPE_GASTRONOMY: the city's typical</p><p>gastronomy, sent as soon as it is parsed so clients can render the section</p><p>before COMPLETE. The same value is on AiCityResponse.gastronomy.</p>
 
@@ -26024,6 +26485,13 @@ owner applies is FailedPrecondition. </p></td>
                   <td><p>Replaces the whole plan with a regenerated one. </p></td>
                 </tr>
               
+                <tr>
+                  <td>fix_day</td>
+                  <td><a href="#loci.chat.FixDayAction">FixDayAction</a></td>
+                  <td></td>
+                  <td><p>Fix the rest of a day after a disruption. </p></td>
+                </tr>
+              
             </tbody>
           </table>
 
@@ -26161,6 +26629,20 @@ owner applies is FailedPrecondition. </p></td>
                   <td><a href="#bool">bool</a></td>
                   <td></td>
                   <td><p>The caller is a co-planner, so the edit went to the trip&#39;s owner. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>changes</td>
+                  <td><a href="#loci.trip.FixChange">loci.trip.FixChange</a></td>
+                  <td>repeated</td>
+                  <td><p>What a fix_day edit changed, stop by stop. Empty for other edits. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>finish</td>
+                  <td><a href="#loci.trip.DayFinish">loci.trip.DayFinish</a></td>
+                  <td>optional</td>
+                  <td><p>Set when a fix_day edit finished the day or trip. </p></td>
                 </tr>
               
             </tbody>

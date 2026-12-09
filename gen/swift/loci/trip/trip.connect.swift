@@ -137,6 +137,11 @@ public protocol Loci_Trip_TripServiceClientInterface: Sendable {
     @available(iOS 13, *)
     func `moveStop`(request: Loci_Trip_MoveStopRequest, headers: Connect.Headers) async -> ResponseMessage<Loci_Trip_TripDraft>
 
+    /// Fixes the rest of a day after a disruption (running late, rain, a closed
+    /// stop, or one stop too many).
+    @available(iOS 13, *)
+    func `fixDay`(request: Loci_Trip_FixDayRequest, headers: Connect.Headers) async -> ResponseMessage<Loci_Trip_FixDayResponse>
+
     @available(iOS 13, *)
     func `replaceStop`(request: Loci_Trip_ReplaceStopRequest, headers: Connect.Headers) async -> ResponseMessage<Loci_Trip_TripDraft>
 
@@ -421,6 +426,11 @@ public final class Loci_Trip_TripServiceClient: Loci_Trip_TripServiceClientInter
     }
 
     @available(iOS 13, *)
+    public func `fixDay`(request: Loci_Trip_FixDayRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<Loci_Trip_FixDayResponse> {
+        return await self.client.unary(path: "/loci.trip.TripService/FixDay", idempotencyLevel: .unknown, request: request, headers: headers)
+    }
+
+    @available(iOS 13, *)
     public func `replaceStop`(request: Loci_Trip_ReplaceStopRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<Loci_Trip_TripDraft> {
         return await self.client.unary(path: "/loci.trip.TripService/ReplaceStop", idempotencyLevel: .unknown, request: request, headers: headers)
     }
@@ -597,6 +607,7 @@ public final class Loci_Trip_TripServiceClient: Loci_Trip_TripServiceClientInter
             public static let addStop = Connect.MethodSpec(name: "AddStop", service: "loci.trip.TripService", type: .unary)
             public static let removeStop = Connect.MethodSpec(name: "RemoveStop", service: "loci.trip.TripService", type: .unary)
             public static let moveStop = Connect.MethodSpec(name: "MoveStop", service: "loci.trip.TripService", type: .unary)
+            public static let fixDay = Connect.MethodSpec(name: "FixDay", service: "loci.trip.TripService", type: .unary)
             public static let replaceStop = Connect.MethodSpec(name: "ReplaceStop", service: "loci.trip.TripService", type: .unary)
             public static let setTripDates = Connect.MethodSpec(name: "SetTripDates", service: "loci.trip.TripService", type: .unary)
             public static let setStay = Connect.MethodSpec(name: "SetStay", service: "loci.trip.TripService", type: .unary)
