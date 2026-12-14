@@ -738,6 +738,14 @@ export declare type ChatRequest = Message<"loci.chat.ChatRequest"> & {
    * @generated from field: loci.chat.ChatIntent intent = 12;
    */
   intent: ChatIntent;
+
+  /**
+   * The device's IANA zone, e.g. "Europe/Lisbon". A fix judges "today" in it
+   * only when the city has no zone of its own. Never stored.
+   *
+   * @generated from field: string timezone = 13;
+   */
+  timezone: string;
 };
 
 /**
@@ -2839,6 +2847,14 @@ export declare type ProposeTripChangeRequest = Message<"loci.chat.ProposeTripCha
    * @generated from field: int64 base_version = 3;
    */
   baseVersion: bigint;
+
+  /**
+   * The device's IANA zone, e.g. "Europe/Lisbon". A fix judges "today" in it
+   * only when the city has no zone of its own. Never stored.
+   *
+   * @generated from field: string timezone = 4;
+   */
+  timezone: string;
 };
 
 /**
@@ -2949,6 +2965,14 @@ export declare type ApplyTripActionRequest = Message<"loci.chat.ApplyTripActionR
    * @generated from field: int64 base_version = 3;
    */
   baseVersion: bigint;
+
+  /**
+   * The device's IANA zone, e.g. "Europe/Lisbon". A fix judges "today" in it
+   * only when the city has no zone of its own. Never stored.
+   *
+   * @generated from field: string timezone = 4;
+   */
+  timezone: string;
 };
 
 /**

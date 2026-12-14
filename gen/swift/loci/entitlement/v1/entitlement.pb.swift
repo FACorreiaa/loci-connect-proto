@@ -54,6 +54,9 @@ public struct Loci_Entitlement_V1_Entitlements: Sendable {
   /// multi-day PDF + Markdown
   public var exportFull: Bool = false
 
+  /// "Fix my day" is switched on for this deployment.
+  public var fixMyDay: Bool = false
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -92,6 +95,7 @@ extension Loci_Entitlement_V1_Entitlements: SwiftProtobuf.Message, SwiftProtobuf
     5: .standard(proto: "places_limit"),
     6: .standard(proto: "advanced_filters"),
     7: .standard(proto: "export_full"),
+    8: .standard(proto: "fix_my_day"),
   ]
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
@@ -107,6 +111,7 @@ extension Loci_Entitlement_V1_Entitlements: SwiftProtobuf.Message, SwiftProtobuf
       case 5: try { try decoder.decodeSingularInt32Field(value: &self.placesLimit) }()
       case 6: try { try decoder.decodeSingularBoolField(value: &self.advancedFilters) }()
       case 7: try { try decoder.decodeSingularBoolField(value: &self.exportFull) }()
+      case 8: try { try decoder.decodeSingularBoolField(value: &self.fixMyDay) }()
       default: break
       }
     }
@@ -134,6 +139,9 @@ extension Loci_Entitlement_V1_Entitlements: SwiftProtobuf.Message, SwiftProtobuf
     if self.exportFull != false {
       try visitor.visitSingularBoolField(value: self.exportFull, fieldNumber: 7)
     }
+    if self.fixMyDay != false {
+      try visitor.visitSingularBoolField(value: self.fixMyDay, fieldNumber: 8)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -145,6 +153,7 @@ extension Loci_Entitlement_V1_Entitlements: SwiftProtobuf.Message, SwiftProtobuf
     if lhs.placesLimit != rhs.placesLimit {return false}
     if lhs.advancedFilters != rhs.advancedFilters {return false}
     if lhs.exportFull != rhs.exportFull {return false}
+    if lhs.fixMyDay != rhs.fixMyDay {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

@@ -209,6 +209,9 @@ message ConfirmActionRequest {
   string proposal_id = 1 [(buf.validate.field).string.uuid = true];
   // Required for a trip action with options; ignored otherwise.
   optional int32 option_index = 2 [(buf.validate.field).int32.gte = 0];
+  // The device's IANA zone, e.g. "Europe/Lisbon". A fix judges "today" in it
+  // only when the city has no zone of its own. Never stored.
+  string timezone = 3 [(buf.validate.field).string.max_len = 64];
 }
 
 message ConfirmActionResponse {

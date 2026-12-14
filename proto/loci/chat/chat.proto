@@ -476,6 +476,9 @@ message ChatRequest {
   }];
   // What the message is for. Unset behaves as CHAT_INTENT_AUTO.
   ChatIntent intent = 12 [(buf.validate.field).enum.defined_only = true];
+  // The device's IANA zone, e.g. "Europe/Lisbon". A fix judges "today" in it
+  // only when the city has no zone of its own. Never stored.
+  string timezone = 13 [(buf.validate.field).string.max_len = 64];
 }
 
 // ChatIntent lets a client say a message is a search, not an edit, so a trip
@@ -1323,6 +1326,9 @@ message ProposeTripChangeRequest {
   TripAction action = 2 [(buf.validate.field).required = true];
   // The trip version the member was looking at.
   int64 base_version = 3 [(buf.validate.field).int64.gte = 0];
+  // The device's IANA zone, e.g. "Europe/Lisbon". A fix judges "today" in it
+  // only when the city has no zone of its own. Never stored.
+  string timezone = 4 [(buf.validate.field).string.max_len = 64];
 }
 
 message ListTripProposalsRequest {
@@ -1355,6 +1361,9 @@ message ApplyTripActionRequest {
   optional int32 option_index = 2 [(buf.validate.field).int32.gte = 0];
   // The trip version the card was shown against.
   int64 base_version = 3 [(buf.validate.field).int64.gte = 0];
+  // The device's IANA zone, e.g. "Europe/Lisbon". A fix judges "today" in it
+  // only when the city has no zone of its own. Never stored.
+  string timezone = 4 [(buf.validate.field).string.max_len = 64];
 }
 
 message ApplyTripActionResponse {

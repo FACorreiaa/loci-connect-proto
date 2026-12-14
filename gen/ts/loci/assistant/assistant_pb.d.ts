@@ -413,6 +413,14 @@ export declare type ConfirmActionRequest = Message<"loci.assistant.ConfirmAction
    * @generated from field: optional int32 option_index = 2;
    */
   optionIndex?: number;
+
+  /**
+   * The device's IANA zone, e.g. "Europe/Lisbon". A fix judges "today" in it
+   * only when the city has no zone of its own. Never stored.
+   *
+   * @generated from field: string timezone = 3;
+   */
+  timezone: string;
 };
 
 /**

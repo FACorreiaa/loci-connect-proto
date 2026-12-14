@@ -70,6 +70,13 @@ export declare type Entitlements = Message<"loci.entitlement.v1.Entitlements"> &
    * @generated from field: bool export_full = 7;
    */
   exportFull: boolean;
+
+  /**
+   * "Fix my day" is switched on for this deployment.
+   *
+   * @generated from field: bool fix_my_day = 8;
+   */
+  fixMyDay: boolean;
 };
 
 /**
