@@ -40,6 +40,18 @@ public protocol Loci_Localcontext_LocalContextServiceClientInterface: Sendable {
     /// because one source did.
     @available(iOS 13, *)
     func `getHereBrief`(request: Loci_Localcontext_GetHereBriefRequest, headers: Connect.Headers) async -> ResponseMessage<Loci_Localcontext_HereBrief>
+
+    /// GetPlaceBrief is the landing hero: the resolved city, current weather,
+    /// up to 10 days of forecast and a blurred city photo. It never waits on
+    /// news. Answers Unimplemented when the feature is off; clients then keep
+    /// their previous layout.
+    @available(iOS 13, *)
+    func `getPlaceBrief`(request: Loci_Localcontext_GetPlaceBriefRequest, headers: Connect.Headers) async -> ResponseMessage<Loci_Localcontext_PlaceBrief>
+
+    /// GetPlaceHighlights lists places worth seeing near the caller or in a
+    /// city, from the catalogue only (no generation).
+    @available(iOS 13, *)
+    func `getPlaceHighlights`(request: Loci_Localcontext_GetPlaceHighlightsRequest, headers: Connect.Headers) async -> ResponseMessage<Loci_Localcontext_GetPlaceHighlightsResponse>
 }
 
 /// Concrete implementation of `Loci_Localcontext_LocalContextServiceClientInterface`.
@@ -85,6 +97,16 @@ public final class Loci_Localcontext_LocalContextServiceClient: Loci_Localcontex
         return await self.client.unary(path: "/loci.localcontext.LocalContextService/GetHereBrief", idempotencyLevel: .unknown, request: request, headers: headers)
     }
 
+    @available(iOS 13, *)
+    public func `getPlaceBrief`(request: Loci_Localcontext_GetPlaceBriefRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<Loci_Localcontext_PlaceBrief> {
+        return await self.client.unary(path: "/loci.localcontext.LocalContextService/GetPlaceBrief", idempotencyLevel: .unknown, request: request, headers: headers)
+    }
+
+    @available(iOS 13, *)
+    public func `getPlaceHighlights`(request: Loci_Localcontext_GetPlaceHighlightsRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<Loci_Localcontext_GetPlaceHighlightsResponse> {
+        return await self.client.unary(path: "/loci.localcontext.LocalContextService/GetPlaceHighlights", idempotencyLevel: .unknown, request: request, headers: headers)
+    }
+
     public enum Metadata {
         public enum Methods {
             public static let getLocalContext = Connect.MethodSpec(name: "GetLocalContext", service: "loci.localcontext.LocalContextService", type: .unary)
@@ -94,6 +116,8 @@ public final class Loci_Localcontext_LocalContextServiceClient: Loci_Localcontex
             public static let getNewsTicker = Connect.MethodSpec(name: "GetNewsTicker", service: "loci.localcontext.LocalContextService", type: .unary)
             public static let setNewsTickerEnabled = Connect.MethodSpec(name: "SetNewsTickerEnabled", service: "loci.localcontext.LocalContextService", type: .unary)
             public static let getHereBrief = Connect.MethodSpec(name: "GetHereBrief", service: "loci.localcontext.LocalContextService", type: .unary)
+            public static let getPlaceBrief = Connect.MethodSpec(name: "GetPlaceBrief", service: "loci.localcontext.LocalContextService", type: .unary)
+            public static let getPlaceHighlights = Connect.MethodSpec(name: "GetPlaceHighlights", service: "loci.localcontext.LocalContextService", type: .unary)
         }
     }
 }

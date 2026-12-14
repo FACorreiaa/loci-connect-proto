@@ -798,6 +798,509 @@ export declare type HereBrief = Message<"loci.localcontext.HereBrief"> & {
 export declare const HereBriefSchema: GenMessage<HereBrief>;
 
 /**
+ * PlaceCoordinates is the caller's position. Clients round to 2 decimals
+ * (~1 km) before sending; the server rounds again and never logs it.
+ *
+ * @generated from message loci.localcontext.PlaceCoordinates
+ */
+export declare type PlaceCoordinates = Message<"loci.localcontext.PlaceCoordinates"> & {
+  /**
+   * @generated from field: double latitude = 1;
+   */
+  latitude: number;
+
+  /**
+   * @generated from field: double longitude = 2;
+   */
+  longitude: number;
+};
+
+/**
+ * Describes the message loci.localcontext.PlaceCoordinates.
+ * Use `create(PlaceCoordinatesSchema)` to create a new message.
+ */
+export declare const PlaceCoordinatesSchema: GenMessage<PlaceCoordinates>;
+
+/**
+ * @generated from message loci.localcontext.GetPlaceBriefRequest
+ */
+export declare type GetPlaceBriefRequest = Message<"loci.localcontext.GetPlaceBriefRequest"> & {
+  /**
+   * Where to describe. device: the caller is standing there. city_id: a trip
+   * city. city_name: the profile's home city (free text, never creates a city).
+   *
+   * @generated from oneof loci.localcontext.GetPlaceBriefRequest.where
+   */
+  where: {
+    /**
+     * @generated from field: loci.localcontext.PlaceCoordinates device = 1;
+     */
+    value: PlaceCoordinates;
+    case: "device";
+  } | {
+    /**
+     * @generated from field: string city_id = 2;
+     */
+    value: string;
+    case: "cityId";
+  } | {
+    /**
+     * @generated from field: string city_name = 3;
+     */
+    value: string;
+    case: "cityName";
+  } | { case: undefined; value?: undefined };
+
+  /**
+   * IANA zone of the device, e.g. "Europe/Lisbon". Used for this response's
+   * clock only; never stored and never sent to the weather provider.
+   *
+   * @generated from field: optional string device_time_zone = 4;
+   */
+  deviceTimeZone?: string;
+
+  /**
+   * ISO 3166-1 alpha-2. Disambiguates city_name ("Paris", "FR").
+   *
+   * @generated from field: optional string country_code = 5;
+   */
+  countryCode?: string;
+};
+
+/**
+ * Describes the message loci.localcontext.GetPlaceBriefRequest.
+ * Use `create(GetPlaceBriefRequestSchema)` to create a new message.
+ */
+export declare const GetPlaceBriefRequestSchema: GenMessage<GetPlaceBriefRequest>;
+
+/**
+ * ResolvedCity is the city the brief is about. Empty id when the place is
+ * rural or unknown: the hero then names the region and shows no photo.
+ *
+ * @generated from message loci.localcontext.ResolvedCity
+ */
+export declare type ResolvedCity = Message<"loci.localcontext.ResolvedCity"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string country_code = 3;
+   */
+  countryCode: string;
+
+  /**
+   * City centre, 2 decimals.
+   *
+   * @generated from field: double latitude = 4;
+   */
+  latitude: number;
+
+  /**
+   * @generated from field: double longitude = 5;
+   */
+  longitude: number;
+
+  /**
+   * IANA zone, empty when unknown.
+   *
+   * @generated from field: string time_zone = 6;
+   */
+  timeZone: string;
+};
+
+/**
+ * Describes the message loci.localcontext.ResolvedCity.
+ * Use `create(ResolvedCitySchema)` to create a new message.
+ */
+export declare const ResolvedCitySchema: GenMessage<ResolvedCity>;
+
+/**
+ * CurrentConditions is the weather now. Absent when the provider that
+ * answered has no "now" reading.
+ *
+ * @generated from message loci.localcontext.CurrentConditions
+ */
+export declare type CurrentConditions = Message<"loci.localcontext.CurrentConditions"> & {
+  /**
+   * @generated from field: google.protobuf.Timestamp as_of = 1;
+   */
+  asOf?: Timestamp;
+
+  /**
+   * @generated from field: double temp_c = 2;
+   */
+  tempC: number;
+
+  /**
+   * @generated from field: double feels_like_c = 3;
+   */
+  feelsLikeC: number;
+
+  /**
+   * Provider code, e.g. "PartlyCloudy", "Rain". Clients map it to a symbol.
+   *
+   * @generated from field: string condition_code = 4;
+   */
+  conditionCode: string;
+
+  /**
+   * Human words in the WeatherDay.condition vocabulary ("Clear", "Rain").
+   *
+   * @generated from field: string condition = 5;
+   */
+  condition: string;
+
+  /**
+   * @generated from field: bool is_daylight = 6;
+   */
+  isDaylight: boolean;
+};
+
+/**
+ * Describes the message loci.localcontext.CurrentConditions.
+ * Use `create(CurrentConditionsSchema)` to create a new message.
+ */
+export declare const CurrentConditionsSchema: GenMessage<CurrentConditions>;
+
+/**
+ * ForecastDay is one local calendar day at the place.
+ *
+ * @generated from message loci.localcontext.ForecastDay
+ */
+export declare type ForecastDay = Message<"loci.localcontext.ForecastDay"> & {
+  /**
+   * Start of the day, local midnight at the place, as an instant.
+   *
+   * @generated from field: google.protobuf.Timestamp date = 1;
+   */
+  date?: Timestamp;
+
+  /**
+   * @generated from field: double high_c = 2;
+   */
+  highC: number;
+
+  /**
+   * @generated from field: double low_c = 3;
+   */
+  lowC: number;
+
+  /**
+   * @generated from field: string condition_code = 4;
+   */
+  conditionCode: string;
+
+  /**
+   * @generated from field: string condition = 5;
+   */
+  condition: string;
+
+  /**
+   * Chance of precipitation, 0..1.
+   *
+   * @generated from field: double precip_prob = 6;
+   */
+  precipProb: number;
+
+  /**
+   * Unset in polar day/night or when the provider has no sun times.
+   *
+   * @generated from field: optional google.protobuf.Timestamp sunrise = 7;
+   */
+  sunrise?: Timestamp;
+
+  /**
+   * @generated from field: optional google.protobuf.Timestamp sunset = 8;
+   */
+  sunset?: Timestamp;
+};
+
+/**
+ * Describes the message loci.localcontext.ForecastDay.
+ * Use `create(ForecastDaySchema)` to create a new message.
+ */
+export declare const ForecastDaySchema: GenMessage<ForecastDay>;
+
+/**
+ * WeatherAttribution names the provider that answered. Its terms require the
+ * mark and the legal link wherever its data is shown.
+ *
+ * @generated from message loci.localcontext.WeatherAttribution
+ */
+export declare type WeatherAttribution = Message<"loci.localcontext.WeatherAttribution"> & {
+  /**
+   * "weatherkit", "openweather", "openmeteo".
+   *
+   * @generated from field: string provider = 1;
+   */
+  provider: string;
+
+  /**
+   * Display name, e.g. "Apple Weather".
+   *
+   * @generated from field: string service_name = 2;
+   */
+  serviceName: string;
+
+  /**
+   * Absolute logo URLs for light and dark backgrounds; empty when the
+   * provider has none (show service_name as text).
+   *
+   * @generated from field: string logo_light_url = 3;
+   */
+  logoLightUrl: string;
+
+  /**
+   * @generated from field: string logo_dark_url = 4;
+   */
+  logoDarkUrl: string;
+
+  /**
+   * @generated from field: string legal_url = 5;
+   */
+  legalUrl: string;
+};
+
+/**
+ * Describes the message loci.localcontext.WeatherAttribution.
+ * Use `create(WeatherAttributionSchema)` to create a new message.
+ */
+export declare const WeatherAttributionSchema: GenMessage<WeatherAttribution>;
+
+/**
+ * CityPhoto is a small, already-blurred picture of the city. The credit is
+ * required by the licence and must be shown with it.
+ *
+ * @generated from message loci.localcontext.CityPhoto
+ */
+export declare type CityPhoto = Message<"loci.localcontext.CityPhoto"> & {
+  /**
+   * @generated from field: string blurred_url = 1;
+   */
+  blurredUrl: string;
+
+  /**
+   * "#RRGGBB", painted before the image arrives.
+   *
+   * @generated from field: string dominant_color = 2;
+   */
+  dominantColor: string;
+
+  /**
+   * @generated from field: int32 width = 3;
+   */
+  width: number;
+
+  /**
+   * @generated from field: int32 height = 4;
+   */
+  height: number;
+
+  /**
+   * @generated from field: string author = 5;
+   */
+  author: string;
+
+  /**
+   * e.g. "CC BY-SA 4.0".
+   *
+   * @generated from field: string licence = 6;
+   */
+  licence: string;
+
+  /**
+   * The file's description page, for the credit to link to.
+   *
+   * @generated from field: string source_url = 7;
+   */
+  sourceUrl: string;
+
+  /**
+   * True when the shown image is a derivative (blurred) of the original.
+   *
+   * @generated from field: bool modified = 8;
+   */
+  modified: boolean;
+};
+
+/**
+ * Describes the message loci.localcontext.CityPhoto.
+ * Use `create(CityPhotoSchema)` to create a new message.
+ */
+export declare const CityPhotoSchema: GenMessage<CityPhoto>;
+
+/**
+ * @generated from message loci.localcontext.PlaceBrief
+ */
+export declare type PlaceBrief = Message<"loci.localcontext.PlaceBrief"> & {
+  /**
+   * @generated from field: loci.localcontext.HerePlace place = 1;
+   */
+  place?: HerePlace;
+
+  /**
+   * @generated from field: loci.localcontext.ResolvedCity city = 2;
+   */
+  city?: ResolvedCity;
+
+  /**
+   * @generated from field: optional loci.localcontext.CurrentConditions current = 3;
+   */
+  current?: CurrentConditions;
+
+  /**
+   * Up to 10 days from today, local to the place. Fewer when the provider
+   * that answered has fewer; never padded.
+   *
+   * @generated from field: repeated loci.localcontext.ForecastDay daily = 4;
+   */
+  daily: ForecastDay[];
+
+  /**
+   * @generated from field: loci.localcontext.WeatherAttribution attribution = 5;
+   */
+  attribution?: WeatherAttribution;
+
+  /**
+   * Unset until the city has a usable, credited photo.
+   *
+   * @generated from field: optional loci.localcontext.CityPhoto photo = 6;
+   */
+  photo?: CityPhoto;
+
+  /**
+   * True when the forecast is a placeholder (no provider configured).
+   *
+   * @generated from field: bool weather_is_estimated = 7;
+   */
+  weatherIsEstimated: boolean;
+};
+
+/**
+ * Describes the message loci.localcontext.PlaceBrief.
+ * Use `create(PlaceBriefSchema)` to create a new message.
+ */
+export declare const PlaceBriefSchema: GenMessage<PlaceBrief>;
+
+/**
+ * @generated from message loci.localcontext.GetPlaceHighlightsRequest
+ */
+export declare type GetPlaceHighlightsRequest = Message<"loci.localcontext.GetPlaceHighlightsRequest"> & {
+  /**
+   * @generated from oneof loci.localcontext.GetPlaceHighlightsRequest.where
+   */
+  where: {
+    /**
+     * @generated from field: loci.localcontext.PlaceCoordinates device = 1;
+     */
+    value: PlaceCoordinates;
+    case: "device";
+  } | {
+    /**
+     * @generated from field: string city_id = 2;
+     */
+    value: string;
+    case: "cityId";
+  } | { case: undefined; value?: undefined };
+
+  /**
+   * @generated from field: int32 limit = 3;
+   */
+  limit: number;
+};
+
+/**
+ * Describes the message loci.localcontext.GetPlaceHighlightsRequest.
+ * Use `create(GetPlaceHighlightsRequestSchema)` to create a new message.
+ */
+export declare const GetPlaceHighlightsRequestSchema: GenMessage<GetPlaceHighlightsRequest>;
+
+/**
+ * PlaceHighlight is a place worth seeing, from Loci's own catalogue. Every
+ * highlight has a credited photo. Clients compute distance and bearing from
+ * their own position; the server only sees a rounded one.
+ *
+ * @generated from message loci.localcontext.PlaceHighlight
+ */
+export declare type PlaceHighlight = Message<"loci.localcontext.PlaceHighlight"> & {
+  /**
+   * @generated from field: string poi_id = 1;
+   */
+  poiId: string;
+
+  /**
+   * @generated from field: string name = 2;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string category = 3;
+   */
+  category: string;
+
+  /**
+   * @generated from field: double latitude = 4;
+   */
+  latitude: number;
+
+  /**
+   * @generated from field: double longitude = 5;
+   */
+  longitude: number;
+
+  /**
+   * @generated from field: string image_url = 6;
+   */
+  imageUrl: string;
+
+  /**
+   * @generated from field: string image_author = 7;
+   */
+  imageAuthor: string;
+
+  /**
+   * @generated from field: string image_licence = 8;
+   */
+  imageLicence: string;
+
+  /**
+   * @generated from field: string image_source_url = 9;
+   */
+  imageSourceUrl: string;
+};
+
+/**
+ * Describes the message loci.localcontext.PlaceHighlight.
+ * Use `create(PlaceHighlightSchema)` to create a new message.
+ */
+export declare const PlaceHighlightSchema: GenMessage<PlaceHighlight>;
+
+/**
+ * @generated from message loci.localcontext.GetPlaceHighlightsResponse
+ */
+export declare type GetPlaceHighlightsResponse = Message<"loci.localcontext.GetPlaceHighlightsResponse"> & {
+  /**
+   * Best first. May be empty: clients hide the section.
+   *
+   * @generated from field: repeated loci.localcontext.PlaceHighlight highlights = 1;
+   */
+  highlights: PlaceHighlight[];
+};
+
+/**
+ * Describes the message loci.localcontext.GetPlaceHighlightsResponse.
+ * Use `create(GetPlaceHighlightsResponseSchema)` to create a new message.
+ */
+export declare const GetPlaceHighlightsResponseSchema: GenMessage<GetPlaceHighlightsResponse>;
+
+/**
  * AlertKind classifies a trip-time heads-up.
  *
  * Values are only ever appended. Reordering or removing one silently changes
@@ -929,6 +1432,30 @@ export declare const LocalContextService: GenService<{
     methodKind: "unary";
     input: typeof GetHereBriefRequestSchema;
     output: typeof HereBriefSchema;
+  },
+  /**
+   * GetPlaceBrief is the landing hero: the resolved city, current weather,
+   * up to 10 days of forecast and a blurred city photo. It never waits on
+   * news. Answers Unimplemented when the feature is off; clients then keep
+   * their previous layout.
+   *
+   * @generated from rpc loci.localcontext.LocalContextService.GetPlaceBrief
+   */
+  getPlaceBrief: {
+    methodKind: "unary";
+    input: typeof GetPlaceBriefRequestSchema;
+    output: typeof PlaceBriefSchema;
+  },
+  /**
+   * GetPlaceHighlights lists places worth seeing near the caller or in a
+   * city, from the catalogue only (no generation).
+   *
+   * @generated from rpc loci.localcontext.LocalContextService.GetPlaceHighlights
+   */
+  getPlaceHighlights: {
+    methodKind: "unary";
+    input: typeof GetPlaceHighlightsRequestSchema;
+    output: typeof GetPlaceHighlightsResponseSchema;
   },
 }>;
 
