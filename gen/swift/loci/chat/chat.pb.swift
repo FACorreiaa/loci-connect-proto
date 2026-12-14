@@ -1436,6 +1436,10 @@ public struct Loci_Chat_ChatRequest: Sendable {
   /// What the message is for. Unset behaves as CHAT_INTENT_AUTO.
   public var intent: Loci_Chat_ChatIntent = .unspecified
 
+  /// The device's IANA zone, e.g. "Europe/Lisbon". A fix judges "today" in it
+  /// only when the city has no zone of its own. Never stored.
+  public var timezone: String = String()
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -3478,6 +3482,10 @@ public struct Loci_Chat_ProposeTripChangeRequest: Sendable {
   /// The trip version the member was looking at.
   public var baseVersion: Int64 = 0
 
+  /// The device's IANA zone, e.g. "Europe/Lisbon". A fix judges "today" in it
+  /// only when the city has no zone of its own. Never stored.
+  public var timezone: String = String()
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -3568,6 +3576,10 @@ public struct Loci_Chat_ApplyTripActionRequest: Sendable {
 
   /// The trip version the card was shown against.
   public var baseVersion: Int64 = 0
+
+  /// The device's IANA zone, e.g. "Europe/Lisbon". A fix judges "today" in it
+  /// only when the city has no zone of its own. Never stored.
+  public var timezone: String = String()
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
@@ -5122,6 +5134,7 @@ extension Loci_Chat_ChatRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageIm
     10: .standard(proto: "suggest_order"),
     11: .same(proto: "capabilities"),
     12: .same(proto: "intent"),
+    13: .same(proto: "timezone"),
   ]
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
@@ -5142,6 +5155,7 @@ extension Loci_Chat_ChatRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageIm
       case 10: try { try decoder.decodeSingularBoolField(value: &self.suggestOrder) }()
       case 11: try { try decoder.decodeRepeatedEnumField(value: &self.capabilities) }()
       case 12: try { try decoder.decodeSingularEnumField(value: &self.intent) }()
+      case 13: try { try decoder.decodeSingularStringField(value: &self.timezone) }()
       default: break
       }
     }
@@ -5188,6 +5202,9 @@ extension Loci_Chat_ChatRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageIm
     if self.intent != .unspecified {
       try visitor.visitSingularEnumField(value: self.intent, fieldNumber: 12)
     }
+    if !self.timezone.isEmpty {
+      try visitor.visitSingularStringField(value: self.timezone, fieldNumber: 13)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -5204,6 +5221,7 @@ extension Loci_Chat_ChatRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageIm
     if lhs.suggestOrder != rhs.suggestOrder {return false}
     if lhs.capabilities != rhs.capabilities {return false}
     if lhs.intent != rhs.intent {return false}
+    if lhs.timezone != rhs.timezone {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -8829,6 +8847,7 @@ extension Loci_Chat_ProposeTripChangeRequest: SwiftProtobuf.Message, SwiftProtob
     1: .standard(proto: "trip_id"),
     2: .same(proto: "action"),
     3: .standard(proto: "base_version"),
+    4: .same(proto: "timezone"),
   ]
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
@@ -8840,6 +8859,7 @@ extension Loci_Chat_ProposeTripChangeRequest: SwiftProtobuf.Message, SwiftProtob
       case 1: try { try decoder.decodeSingularStringField(value: &self.tripID) }()
       case 2: try { try decoder.decodeSingularMessageField(value: &self._action) }()
       case 3: try { try decoder.decodeSingularInt64Field(value: &self.baseVersion) }()
+      case 4: try { try decoder.decodeSingularStringField(value: &self.timezone) }()
       default: break
       }
     }
@@ -8859,6 +8879,9 @@ extension Loci_Chat_ProposeTripChangeRequest: SwiftProtobuf.Message, SwiftProtob
     if self.baseVersion != 0 {
       try visitor.visitSingularInt64Field(value: self.baseVersion, fieldNumber: 3)
     }
+    if !self.timezone.isEmpty {
+      try visitor.visitSingularStringField(value: self.timezone, fieldNumber: 4)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -8866,6 +8889,7 @@ extension Loci_Chat_ProposeTripChangeRequest: SwiftProtobuf.Message, SwiftProtob
     if lhs.tripID != rhs.tripID {return false}
     if lhs._action != rhs._action {return false}
     if lhs.baseVersion != rhs.baseVersion {return false}
+    if lhs.timezone != rhs.timezone {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
@@ -9021,6 +9045,7 @@ extension Loci_Chat_ApplyTripActionRequest: SwiftProtobuf.Message, SwiftProtobuf
     1: .standard(proto: "proposal_id"),
     2: .standard(proto: "option_index"),
     3: .standard(proto: "base_version"),
+    4: .same(proto: "timezone"),
   ]
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
@@ -9032,6 +9057,7 @@ extension Loci_Chat_ApplyTripActionRequest: SwiftProtobuf.Message, SwiftProtobuf
       case 1: try { try decoder.decodeSingularStringField(value: &self.proposalID) }()
       case 2: try { try decoder.decodeSingularInt32Field(value: &self._optionIndex) }()
       case 3: try { try decoder.decodeSingularInt64Field(value: &self.baseVersion) }()
+      case 4: try { try decoder.decodeSingularStringField(value: &self.timezone) }()
       default: break
       }
     }
@@ -9051,6 +9077,9 @@ extension Loci_Chat_ApplyTripActionRequest: SwiftProtobuf.Message, SwiftProtobuf
     if self.baseVersion != 0 {
       try visitor.visitSingularInt64Field(value: self.baseVersion, fieldNumber: 3)
     }
+    if !self.timezone.isEmpty {
+      try visitor.visitSingularStringField(value: self.timezone, fieldNumber: 4)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -9058,6 +9087,7 @@ extension Loci_Chat_ApplyTripActionRequest: SwiftProtobuf.Message, SwiftProtobuf
     if lhs.proposalID != rhs.proposalID {return false}
     if lhs._optionIndex != rhs._optionIndex {return false}
     if lhs.baseVersion != rhs.baseVersion {return false}
+    if lhs.timezone != rhs.timezone {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

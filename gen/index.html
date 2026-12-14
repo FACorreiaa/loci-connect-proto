@@ -23209,6 +23209,14 @@ generation failed: it never fails the response it rides on. </p></td>
                   <td><p>The trip version the card was shown against. </p></td>
                 </tr>
               
+                <tr>
+                  <td>timezone</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p>The device&#39;s IANA zone, e.g. &#34;Europe/Lisbon&#34;. A fix judges &#34;today&#34; in it
+only when the city has no zone of its own. Never stored. </p></td>
+                </tr>
+              
             </tbody>
           </table>
 
@@ -23470,6 +23478,14 @@ build keeps getting an answer it can show. </p></td>
                   <td><a href="#loci.chat.ChatIntent">ChatIntent</a></td>
                   <td></td>
                   <td><p>What the message is for. Unset behaves as CHAT_INTENT_AUTO. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>timezone</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p>The device&#39;s IANA zone, e.g. &#34;Europe/Lisbon&#34;. A fix judges &#34;today&#34; in it
+only when the city has no zone of its own. Never stored. </p></td>
                 </tr>
               
             </tbody>
@@ -25110,6 +25126,14 @@ and source_label &#34;Standing task&#34;. Clients can append it without refetchi
                   <td><a href="#int64">int64</a></td>
                   <td></td>
                   <td><p>The trip version the member was looking at. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>timezone</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p>The device&#39;s IANA zone, e.g. &#34;Europe/Lisbon&#34;. A fix judges &#34;today&#34; in it
+only when the city has no zone of its own. Never stored. </p></td>
                 </tr>
               
             </tbody>
@@ -28069,6 +28093,14 @@ guessed one reads as a confident answer about the wrong city. </p></td>
                   <td><a href="#int32">int32</a></td>
                   <td>optional</td>
                   <td><p>Required for a trip action with options; ignored otherwise. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>timezone</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p>The device&#39;s IANA zone, e.g. &#34;Europe/Lisbon&#34;. A fix judges &#34;today&#34; in it
+only when the city has no zone of its own. Never stored. </p></td>
                 </tr>
               
             </tbody>
@@ -35521,6 +35553,13 @@ account is AlreadyExists.</p></td>
                   <td><a href="#bool">bool</a></td>
                   <td></td>
                   <td><p>multi-day PDF &#43; Markdown </p></td>
+                </tr>
+              
+                <tr>
+                  <td>fix_my_day</td>
+                  <td><a href="#bool">bool</a></td>
+                  <td></td>
+                  <td><p>&#34;Fix my day&#34; is switched on for this deployment. </p></td>
                 </tr>
               
             </tbody>

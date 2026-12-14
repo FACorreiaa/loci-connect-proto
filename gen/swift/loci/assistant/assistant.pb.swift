@@ -669,6 +669,10 @@ public struct Loci_Assistant_ConfirmActionRequest: Sendable {
   /// Clears the value of `optionIndex`. Subsequent reads from it will return its default value.
   public mutating func clearOptionIndex() {self._optionIndex = nil}
 
+  /// The device's IANA zone, e.g. "Europe/Lisbon". A fix judges "today" in it
+  /// only when the city has no zone of its own. Never stored.
+  public var timezone: String = String()
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -1427,6 +1431,7 @@ extension Loci_Assistant_ConfirmActionRequest: SwiftProtobuf.Message, SwiftProto
   public static let _protobuf_nameMap: SwiftProtobuf._NameMap = [
     1: .standard(proto: "proposal_id"),
     2: .standard(proto: "option_index"),
+    3: .same(proto: "timezone"),
   ]
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
@@ -1437,6 +1442,7 @@ extension Loci_Assistant_ConfirmActionRequest: SwiftProtobuf.Message, SwiftProto
       switch fieldNumber {
       case 1: try { try decoder.decodeSingularStringField(value: &self.proposalID) }()
       case 2: try { try decoder.decodeSingularInt32Field(value: &self._optionIndex) }()
+      case 3: try { try decoder.decodeSingularStringField(value: &self.timezone) }()
       default: break
       }
     }
@@ -1453,12 +1459,16 @@ extension Loci_Assistant_ConfirmActionRequest: SwiftProtobuf.Message, SwiftProto
     try { if let v = self._optionIndex {
       try visitor.visitSingularInt32Field(value: v, fieldNumber: 2)
     } }()
+    if !self.timezone.isEmpty {
+      try visitor.visitSingularStringField(value: self.timezone, fieldNumber: 3)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
   public static func ==(lhs: Loci_Assistant_ConfirmActionRequest, rhs: Loci_Assistant_ConfirmActionRequest) -> Bool {
     if lhs.proposalID != rhs.proposalID {return false}
     if lhs._optionIndex != rhs._optionIndex {return false}
+    if lhs.timezone != rhs.timezone {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

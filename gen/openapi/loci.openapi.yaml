@@ -14746,6 +14746,13 @@ components:
           minimum: 0
           format: int32
           description: Required for a trip action with options; ignored otherwise.
+        timezone:
+          type: string
+          title: timezone
+          maxLength: 64
+          description: |-
+            The device's IANA zone, e.g. "Europe/Lisbon". A fix judges "today" in it
+             only when the city has no zone of its own. Never stored.
       title: ConfirmActionRequest
       additionalProperties: false
     loci.assistant.ConfirmActionResponse:
@@ -17033,6 +17040,13 @@ components:
           minimum: 0
           format: int64
           description: The trip version the card was shown against.
+        timezone:
+          type: string
+          title: timezone
+          maxLength: 64
+          description: |-
+            The device's IANA zone, e.g. "Europe/Lisbon". A fix judges "today" in it
+             only when the city has no zone of its own. Never stored.
       title: ApplyTripActionRequest
       additionalProperties: false
     loci.chat.ApplyTripActionResponse:
@@ -17231,6 +17245,13 @@ components:
           title: intent
           description: What the message is for. Unset behaves as CHAT_INTENT_AUTO.
           $ref: '#/components/schemas/loci.chat.ChatIntent'
+        timezone:
+          type: string
+          title: timezone
+          maxLength: 64
+          description: |-
+            The device's IANA zone, e.g. "Europe/Lisbon". A fix judges "today" in it
+             only when the city has no zone of its own. Never stored.
       title: ChatRequest
       additionalProperties: false
     loci.chat.ChatResponse:
@@ -18469,6 +18490,13 @@ components:
           minimum: 0
           format: int64
           description: The trip version the member was looking at.
+        timezone:
+          type: string
+          title: timezone
+          maxLength: 64
+          description: |-
+            The device's IANA zone, e.g. "Europe/Lisbon". A fix judges "today" in it
+             only when the city has no zone of its own. Never stored.
       title: ProposeTripChangeRequest
       required:
         - action
@@ -21059,6 +21087,10 @@ components:
           type: boolean
           title: export_full
           description: multi-day PDF + Markdown
+        fixMyDay:
+          type: boolean
+          title: fix_my_day
+          description: '"Fix my day" is switched on for this deployment.'
       title: Entitlements
       additionalProperties: false
     loci.entitlement.v1.GetEntitlementsRequest:
