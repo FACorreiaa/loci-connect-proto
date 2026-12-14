@@ -735,6 +735,418 @@ public struct Loci_Localcontext_HereBrief: Sendable {
   fileprivate var _place: Loci_Localcontext_HerePlace? = nil
 }
 
+/// PlaceCoordinates is the caller's position. Clients round to 2 decimals
+/// (~1 km) before sending; the server rounds again and never logs it.
+public struct Loci_Localcontext_PlaceCoordinates: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var latitude: Double = 0
+
+  public var longitude: Double = 0
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+public struct Loci_Localcontext_GetPlaceBriefRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  /// Where to describe. device: the caller is standing there. city_id: a trip
+  /// city. city_name: the profile's home city (free text, never creates a city).
+  public var `where`: Loci_Localcontext_GetPlaceBriefRequest.OneOf_Where? = nil
+
+  public var device: Loci_Localcontext_PlaceCoordinates {
+    get {
+      if case .device(let v)? = `where` {return v}
+      return Loci_Localcontext_PlaceCoordinates()
+    }
+    set {`where` = .device(newValue)}
+  }
+
+  public var cityID: String {
+    get {
+      if case .cityID(let v)? = `where` {return v}
+      return String()
+    }
+    set {`where` = .cityID(newValue)}
+  }
+
+  public var cityName: String {
+    get {
+      if case .cityName(let v)? = `where` {return v}
+      return String()
+    }
+    set {`where` = .cityName(newValue)}
+  }
+
+  /// IANA zone of the device, e.g. "Europe/Lisbon". Used for this response's
+  /// clock only; never stored and never sent to the weather provider.
+  public var deviceTimeZone: String {
+    get {return _deviceTimeZone ?? String()}
+    set {_deviceTimeZone = newValue}
+  }
+  /// Returns true if `deviceTimeZone` has been explicitly set.
+  public var hasDeviceTimeZone: Bool {return self._deviceTimeZone != nil}
+  /// Clears the value of `deviceTimeZone`. Subsequent reads from it will return its default value.
+  public mutating func clearDeviceTimeZone() {self._deviceTimeZone = nil}
+
+  /// ISO 3166-1 alpha-2. Disambiguates city_name ("Paris", "FR").
+  public var countryCode: String {
+    get {return _countryCode ?? String()}
+    set {_countryCode = newValue}
+  }
+  /// Returns true if `countryCode` has been explicitly set.
+  public var hasCountryCode: Bool {return self._countryCode != nil}
+  /// Clears the value of `countryCode`. Subsequent reads from it will return its default value.
+  public mutating func clearCountryCode() {self._countryCode = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  /// Where to describe. device: the caller is standing there. city_id: a trip
+  /// city. city_name: the profile's home city (free text, never creates a city).
+  public enum OneOf_Where: Equatable, Sendable {
+    case device(Loci_Localcontext_PlaceCoordinates)
+    case cityID(String)
+    case cityName(String)
+
+  }
+
+  public init() {}
+
+  fileprivate var _deviceTimeZone: String? = nil
+  fileprivate var _countryCode: String? = nil
+}
+
+/// ResolvedCity is the city the brief is about. Empty id when the place is
+/// rural or unknown: the hero then names the region and shows no photo.
+public struct Loci_Localcontext_ResolvedCity: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var id: String = String()
+
+  public var name: String = String()
+
+  public var countryCode: String = String()
+
+  /// City centre, 2 decimals.
+  public var latitude: Double = 0
+
+  public var longitude: Double = 0
+
+  /// IANA zone, empty when unknown.
+  public var timeZone: String = String()
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+/// CurrentConditions is the weather now. Absent when the provider that
+/// answered has no "now" reading.
+public struct Loci_Localcontext_CurrentConditions: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var asOf: SwiftProtobuf.Google_Protobuf_Timestamp {
+    get {return _asOf ?? SwiftProtobuf.Google_Protobuf_Timestamp()}
+    set {_asOf = newValue}
+  }
+  /// Returns true if `asOf` has been explicitly set.
+  public var hasAsOf: Bool {return self._asOf != nil}
+  /// Clears the value of `asOf`. Subsequent reads from it will return its default value.
+  public mutating func clearAsOf() {self._asOf = nil}
+
+  public var tempC: Double = 0
+
+  public var feelsLikeC: Double = 0
+
+  /// Provider code, e.g. "PartlyCloudy", "Rain". Clients map it to a symbol.
+  public var conditionCode: String = String()
+
+  /// Human words in the WeatherDay.condition vocabulary ("Clear", "Rain").
+  public var condition: String = String()
+
+  public var isDaylight: Bool = false
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _asOf: SwiftProtobuf.Google_Protobuf_Timestamp? = nil
+}
+
+/// ForecastDay is one local calendar day at the place.
+public struct Loci_Localcontext_ForecastDay: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  /// Start of the day, local midnight at the place, as an instant.
+  public var date: SwiftProtobuf.Google_Protobuf_Timestamp {
+    get {return _date ?? SwiftProtobuf.Google_Protobuf_Timestamp()}
+    set {_date = newValue}
+  }
+  /// Returns true if `date` has been explicitly set.
+  public var hasDate: Bool {return self._date != nil}
+  /// Clears the value of `date`. Subsequent reads from it will return its default value.
+  public mutating func clearDate() {self._date = nil}
+
+  public var highC: Double = 0
+
+  public var lowC: Double = 0
+
+  public var conditionCode: String = String()
+
+  public var condition: String = String()
+
+  /// Chance of precipitation, 0..1.
+  public var precipProb: Double = 0
+
+  /// Unset in polar day/night or when the provider has no sun times.
+  public var sunrise: SwiftProtobuf.Google_Protobuf_Timestamp {
+    get {return _sunrise ?? SwiftProtobuf.Google_Protobuf_Timestamp()}
+    set {_sunrise = newValue}
+  }
+  /// Returns true if `sunrise` has been explicitly set.
+  public var hasSunrise: Bool {return self._sunrise != nil}
+  /// Clears the value of `sunrise`. Subsequent reads from it will return its default value.
+  public mutating func clearSunrise() {self._sunrise = nil}
+
+  public var sunset: SwiftProtobuf.Google_Protobuf_Timestamp {
+    get {return _sunset ?? SwiftProtobuf.Google_Protobuf_Timestamp()}
+    set {_sunset = newValue}
+  }
+  /// Returns true if `sunset` has been explicitly set.
+  public var hasSunset: Bool {return self._sunset != nil}
+  /// Clears the value of `sunset`. Subsequent reads from it will return its default value.
+  public mutating func clearSunset() {self._sunset = nil}
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _date: SwiftProtobuf.Google_Protobuf_Timestamp? = nil
+  fileprivate var _sunrise: SwiftProtobuf.Google_Protobuf_Timestamp? = nil
+  fileprivate var _sunset: SwiftProtobuf.Google_Protobuf_Timestamp? = nil
+}
+
+/// WeatherAttribution names the provider that answered. Its terms require the
+/// mark and the legal link wherever its data is shown.
+public struct Loci_Localcontext_WeatherAttribution: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  /// "weatherkit", "openweather", "openmeteo".
+  public var provider: String = String()
+
+  /// Display name, e.g. "Apple Weather".
+  public var serviceName: String = String()
+
+  /// Absolute logo URLs for light and dark backgrounds; empty when the
+  /// provider has none (show service_name as text).
+  public var logoLightURL: String = String()
+
+  public var logoDarkURL: String = String()
+
+  public var legalURL: String = String()
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+/// CityPhoto is a small, already-blurred picture of the city. The credit is
+/// required by the licence and must be shown with it.
+public struct Loci_Localcontext_CityPhoto: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var blurredURL: String = String()
+
+  /// "#RRGGBB", painted before the image arrives.
+  public var dominantColor: String = String()
+
+  public var width: Int32 = 0
+
+  public var height: Int32 = 0
+
+  public var author: String = String()
+
+  /// e.g. "CC BY-SA 4.0".
+  public var licence: String = String()
+
+  /// The file's description page, for the credit to link to.
+  public var sourceURL: String = String()
+
+  /// True when the shown image is a derivative (blurred) of the original.
+  public var modified: Bool = false
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+public struct Loci_Localcontext_PlaceBrief: @unchecked Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var place: Loci_Localcontext_HerePlace {
+    get {return _storage._place ?? Loci_Localcontext_HerePlace()}
+    set {_uniqueStorage()._place = newValue}
+  }
+  /// Returns true if `place` has been explicitly set.
+  public var hasPlace: Bool {return _storage._place != nil}
+  /// Clears the value of `place`. Subsequent reads from it will return its default value.
+  public mutating func clearPlace() {_uniqueStorage()._place = nil}
+
+  public var city: Loci_Localcontext_ResolvedCity {
+    get {return _storage._city ?? Loci_Localcontext_ResolvedCity()}
+    set {_uniqueStorage()._city = newValue}
+  }
+  /// Returns true if `city` has been explicitly set.
+  public var hasCity: Bool {return _storage._city != nil}
+  /// Clears the value of `city`. Subsequent reads from it will return its default value.
+  public mutating func clearCity() {_uniqueStorage()._city = nil}
+
+  public var current: Loci_Localcontext_CurrentConditions {
+    get {return _storage._current ?? Loci_Localcontext_CurrentConditions()}
+    set {_uniqueStorage()._current = newValue}
+  }
+  /// Returns true if `current` has been explicitly set.
+  public var hasCurrent: Bool {return _storage._current != nil}
+  /// Clears the value of `current`. Subsequent reads from it will return its default value.
+  public mutating func clearCurrent() {_uniqueStorage()._current = nil}
+
+  /// Up to 10 days from today, local to the place. Fewer when the provider
+  /// that answered has fewer; never padded.
+  public var daily: [Loci_Localcontext_ForecastDay] {
+    get {return _storage._daily}
+    set {_uniqueStorage()._daily = newValue}
+  }
+
+  public var attribution: Loci_Localcontext_WeatherAttribution {
+    get {return _storage._attribution ?? Loci_Localcontext_WeatherAttribution()}
+    set {_uniqueStorage()._attribution = newValue}
+  }
+  /// Returns true if `attribution` has been explicitly set.
+  public var hasAttribution: Bool {return _storage._attribution != nil}
+  /// Clears the value of `attribution`. Subsequent reads from it will return its default value.
+  public mutating func clearAttribution() {_uniqueStorage()._attribution = nil}
+
+  /// Unset until the city has a usable, credited photo.
+  public var photo: Loci_Localcontext_CityPhoto {
+    get {return _storage._photo ?? Loci_Localcontext_CityPhoto()}
+    set {_uniqueStorage()._photo = newValue}
+  }
+  /// Returns true if `photo` has been explicitly set.
+  public var hasPhoto: Bool {return _storage._photo != nil}
+  /// Clears the value of `photo`. Subsequent reads from it will return its default value.
+  public mutating func clearPhoto() {_uniqueStorage()._photo = nil}
+
+  /// True when the forecast is a placeholder (no provider configured).
+  public var weatherIsEstimated: Bool {
+    get {return _storage._weatherIsEstimated}
+    set {_uniqueStorage()._weatherIsEstimated = newValue}
+  }
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+
+  fileprivate var _storage = _StorageClass.defaultInstance
+}
+
+public struct Loci_Localcontext_GetPlaceHighlightsRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var `where`: Loci_Localcontext_GetPlaceHighlightsRequest.OneOf_Where? = nil
+
+  public var device: Loci_Localcontext_PlaceCoordinates {
+    get {
+      if case .device(let v)? = `where` {return v}
+      return Loci_Localcontext_PlaceCoordinates()
+    }
+    set {`where` = .device(newValue)}
+  }
+
+  public var cityID: String {
+    get {
+      if case .cityID(let v)? = `where` {return v}
+      return String()
+    }
+    set {`where` = .cityID(newValue)}
+  }
+
+  public var limit: Int32 = 0
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public enum OneOf_Where: Equatable, Sendable {
+    case device(Loci_Localcontext_PlaceCoordinates)
+    case cityID(String)
+
+  }
+
+  public init() {}
+}
+
+/// PlaceHighlight is a place worth seeing, from Loci's own catalogue. Every
+/// highlight has a credited photo. Clients compute distance and bearing from
+/// their own position; the server only sees a rounded one.
+public struct Loci_Localcontext_PlaceHighlight: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var poiID: String = String()
+
+  public var name: String = String()
+
+  public var category: String = String()
+
+  public var latitude: Double = 0
+
+  public var longitude: Double = 0
+
+  public var imageURL: String = String()
+
+  public var imageAuthor: String = String()
+
+  public var imageLicence: String = String()
+
+  public var imageSourceURL: String = String()
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+public struct Loci_Localcontext_GetPlaceHighlightsResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  /// Best first. May be empty: clients hide the section.
+  public var highlights: [Loci_Localcontext_PlaceHighlight] = []
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
 // MARK: - Code below here is support for the SwiftProtobuf runtime.
 
 fileprivate let _protobuf_package = "loci.localcontext"
@@ -1857,6 +2269,777 @@ extension Loci_Localcontext_HereBrief: SwiftProtobuf.Message, SwiftProtobuf._Mes
     if lhs.disruption != rhs.disruption {return false}
     if lhs.whatsOn != rhs.whatsOn {return false}
     if lhs.stale != rhs.stale {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+extension Loci_Localcontext_PlaceCoordinates: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".PlaceCoordinates"
+  public static let _protobuf_nameMap: SwiftProtobuf._NameMap = [
+    1: .same(proto: "latitude"),
+    2: .same(proto: "longitude"),
+  ]
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularDoubleField(value: &self.latitude) }()
+      case 2: try { try decoder.decodeSingularDoubleField(value: &self.longitude) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if self.latitude.bitPattern != 0 {
+      try visitor.visitSingularDoubleField(value: self.latitude, fieldNumber: 1)
+    }
+    if self.longitude.bitPattern != 0 {
+      try visitor.visitSingularDoubleField(value: self.longitude, fieldNumber: 2)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Loci_Localcontext_PlaceCoordinates, rhs: Loci_Localcontext_PlaceCoordinates) -> Bool {
+    if lhs.latitude != rhs.latitude {return false}
+    if lhs.longitude != rhs.longitude {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+extension Loci_Localcontext_GetPlaceBriefRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".GetPlaceBriefRequest"
+  public static let _protobuf_nameMap: SwiftProtobuf._NameMap = [
+    1: .same(proto: "device"),
+    2: .standard(proto: "city_id"),
+    3: .standard(proto: "city_name"),
+    4: .standard(proto: "device_time_zone"),
+    5: .standard(proto: "country_code"),
+  ]
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try {
+        var v: Loci_Localcontext_PlaceCoordinates?
+        var hadOneofValue = false
+        if let current = self.`where` {
+          hadOneofValue = true
+          if case .device(let m) = current {v = m}
+        }
+        try decoder.decodeSingularMessageField(value: &v)
+        if let v = v {
+          if hadOneofValue {try decoder.handleConflictingOneOf()}
+          self.`where` = .device(v)
+        }
+      }()
+      case 2: try {
+        var v: String?
+        try decoder.decodeSingularStringField(value: &v)
+        if let v = v {
+          if self.`where` != nil {try decoder.handleConflictingOneOf()}
+          self.`where` = .cityID(v)
+        }
+      }()
+      case 3: try {
+        var v: String?
+        try decoder.decodeSingularStringField(value: &v)
+        if let v = v {
+          if self.`where` != nil {try decoder.handleConflictingOneOf()}
+          self.`where` = .cityName(v)
+        }
+      }()
+      case 4: try { try decoder.decodeSingularStringField(value: &self._deviceTimeZone) }()
+      case 5: try { try decoder.decodeSingularStringField(value: &self._countryCode) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    switch self.`where` {
+    case .device?: try {
+      guard case .device(let v)? = self.`where` else { preconditionFailure() }
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 1)
+    }()
+    case .cityID?: try {
+      guard case .cityID(let v)? = self.`where` else { preconditionFailure() }
+      try visitor.visitSingularStringField(value: v, fieldNumber: 2)
+    }()
+    case .cityName?: try {
+      guard case .cityName(let v)? = self.`where` else { preconditionFailure() }
+      try visitor.visitSingularStringField(value: v, fieldNumber: 3)
+    }()
+    case nil: break
+    }
+    try { if let v = self._deviceTimeZone {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 4)
+    } }()
+    try { if let v = self._countryCode {
+      try visitor.visitSingularStringField(value: v, fieldNumber: 5)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Loci_Localcontext_GetPlaceBriefRequest, rhs: Loci_Localcontext_GetPlaceBriefRequest) -> Bool {
+    if lhs.`where` != rhs.`where` {return false}
+    if lhs._deviceTimeZone != rhs._deviceTimeZone {return false}
+    if lhs._countryCode != rhs._countryCode {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+extension Loci_Localcontext_ResolvedCity: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".ResolvedCity"
+  public static let _protobuf_nameMap: SwiftProtobuf._NameMap = [
+    1: .same(proto: "id"),
+    2: .same(proto: "name"),
+    3: .standard(proto: "country_code"),
+    4: .same(proto: "latitude"),
+    5: .same(proto: "longitude"),
+    6: .standard(proto: "time_zone"),
+  ]
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self.id) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self.name) }()
+      case 3: try { try decoder.decodeSingularStringField(value: &self.countryCode) }()
+      case 4: try { try decoder.decodeSingularDoubleField(value: &self.latitude) }()
+      case 5: try { try decoder.decodeSingularDoubleField(value: &self.longitude) }()
+      case 6: try { try decoder.decodeSingularStringField(value: &self.timeZone) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if !self.id.isEmpty {
+      try visitor.visitSingularStringField(value: self.id, fieldNumber: 1)
+    }
+    if !self.name.isEmpty {
+      try visitor.visitSingularStringField(value: self.name, fieldNumber: 2)
+    }
+    if !self.countryCode.isEmpty {
+      try visitor.visitSingularStringField(value: self.countryCode, fieldNumber: 3)
+    }
+    if self.latitude.bitPattern != 0 {
+      try visitor.visitSingularDoubleField(value: self.latitude, fieldNumber: 4)
+    }
+    if self.longitude.bitPattern != 0 {
+      try visitor.visitSingularDoubleField(value: self.longitude, fieldNumber: 5)
+    }
+    if !self.timeZone.isEmpty {
+      try visitor.visitSingularStringField(value: self.timeZone, fieldNumber: 6)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Loci_Localcontext_ResolvedCity, rhs: Loci_Localcontext_ResolvedCity) -> Bool {
+    if lhs.id != rhs.id {return false}
+    if lhs.name != rhs.name {return false}
+    if lhs.countryCode != rhs.countryCode {return false}
+    if lhs.latitude != rhs.latitude {return false}
+    if lhs.longitude != rhs.longitude {return false}
+    if lhs.timeZone != rhs.timeZone {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+extension Loci_Localcontext_CurrentConditions: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".CurrentConditions"
+  public static let _protobuf_nameMap: SwiftProtobuf._NameMap = [
+    1: .standard(proto: "as_of"),
+    2: .standard(proto: "temp_c"),
+    3: .standard(proto: "feels_like_c"),
+    4: .standard(proto: "condition_code"),
+    5: .same(proto: "condition"),
+    6: .standard(proto: "is_daylight"),
+  ]
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularMessageField(value: &self._asOf) }()
+      case 2: try { try decoder.decodeSingularDoubleField(value: &self.tempC) }()
+      case 3: try { try decoder.decodeSingularDoubleField(value: &self.feelsLikeC) }()
+      case 4: try { try decoder.decodeSingularStringField(value: &self.conditionCode) }()
+      case 5: try { try decoder.decodeSingularStringField(value: &self.condition) }()
+      case 6: try { try decoder.decodeSingularBoolField(value: &self.isDaylight) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._asOf {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 1)
+    } }()
+    if self.tempC.bitPattern != 0 {
+      try visitor.visitSingularDoubleField(value: self.tempC, fieldNumber: 2)
+    }
+    if self.feelsLikeC.bitPattern != 0 {
+      try visitor.visitSingularDoubleField(value: self.feelsLikeC, fieldNumber: 3)
+    }
+    if !self.conditionCode.isEmpty {
+      try visitor.visitSingularStringField(value: self.conditionCode, fieldNumber: 4)
+    }
+    if !self.condition.isEmpty {
+      try visitor.visitSingularStringField(value: self.condition, fieldNumber: 5)
+    }
+    if self.isDaylight != false {
+      try visitor.visitSingularBoolField(value: self.isDaylight, fieldNumber: 6)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Loci_Localcontext_CurrentConditions, rhs: Loci_Localcontext_CurrentConditions) -> Bool {
+    if lhs._asOf != rhs._asOf {return false}
+    if lhs.tempC != rhs.tempC {return false}
+    if lhs.feelsLikeC != rhs.feelsLikeC {return false}
+    if lhs.conditionCode != rhs.conditionCode {return false}
+    if lhs.condition != rhs.condition {return false}
+    if lhs.isDaylight != rhs.isDaylight {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+extension Loci_Localcontext_ForecastDay: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".ForecastDay"
+  public static let _protobuf_nameMap: SwiftProtobuf._NameMap = [
+    1: .same(proto: "date"),
+    2: .standard(proto: "high_c"),
+    3: .standard(proto: "low_c"),
+    4: .standard(proto: "condition_code"),
+    5: .same(proto: "condition"),
+    6: .standard(proto: "precip_prob"),
+    7: .same(proto: "sunrise"),
+    8: .same(proto: "sunset"),
+  ]
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularMessageField(value: &self._date) }()
+      case 2: try { try decoder.decodeSingularDoubleField(value: &self.highC) }()
+      case 3: try { try decoder.decodeSingularDoubleField(value: &self.lowC) }()
+      case 4: try { try decoder.decodeSingularStringField(value: &self.conditionCode) }()
+      case 5: try { try decoder.decodeSingularStringField(value: &self.condition) }()
+      case 6: try { try decoder.decodeSingularDoubleField(value: &self.precipProb) }()
+      case 7: try { try decoder.decodeSingularMessageField(value: &self._sunrise) }()
+      case 8: try { try decoder.decodeSingularMessageField(value: &self._sunset) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    try { if let v = self._date {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 1)
+    } }()
+    if self.highC.bitPattern != 0 {
+      try visitor.visitSingularDoubleField(value: self.highC, fieldNumber: 2)
+    }
+    if self.lowC.bitPattern != 0 {
+      try visitor.visitSingularDoubleField(value: self.lowC, fieldNumber: 3)
+    }
+    if !self.conditionCode.isEmpty {
+      try visitor.visitSingularStringField(value: self.conditionCode, fieldNumber: 4)
+    }
+    if !self.condition.isEmpty {
+      try visitor.visitSingularStringField(value: self.condition, fieldNumber: 5)
+    }
+    if self.precipProb.bitPattern != 0 {
+      try visitor.visitSingularDoubleField(value: self.precipProb, fieldNumber: 6)
+    }
+    try { if let v = self._sunrise {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 7)
+    } }()
+    try { if let v = self._sunset {
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 8)
+    } }()
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Loci_Localcontext_ForecastDay, rhs: Loci_Localcontext_ForecastDay) -> Bool {
+    if lhs._date != rhs._date {return false}
+    if lhs.highC != rhs.highC {return false}
+    if lhs.lowC != rhs.lowC {return false}
+    if lhs.conditionCode != rhs.conditionCode {return false}
+    if lhs.condition != rhs.condition {return false}
+    if lhs.precipProb != rhs.precipProb {return false}
+    if lhs._sunrise != rhs._sunrise {return false}
+    if lhs._sunset != rhs._sunset {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+extension Loci_Localcontext_WeatherAttribution: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".WeatherAttribution"
+  public static let _protobuf_nameMap: SwiftProtobuf._NameMap = [
+    1: .same(proto: "provider"),
+    2: .standard(proto: "service_name"),
+    3: .standard(proto: "logo_light_url"),
+    4: .standard(proto: "logo_dark_url"),
+    5: .standard(proto: "legal_url"),
+  ]
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self.provider) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self.serviceName) }()
+      case 3: try { try decoder.decodeSingularStringField(value: &self.logoLightURL) }()
+      case 4: try { try decoder.decodeSingularStringField(value: &self.logoDarkURL) }()
+      case 5: try { try decoder.decodeSingularStringField(value: &self.legalURL) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if !self.provider.isEmpty {
+      try visitor.visitSingularStringField(value: self.provider, fieldNumber: 1)
+    }
+    if !self.serviceName.isEmpty {
+      try visitor.visitSingularStringField(value: self.serviceName, fieldNumber: 2)
+    }
+    if !self.logoLightURL.isEmpty {
+      try visitor.visitSingularStringField(value: self.logoLightURL, fieldNumber: 3)
+    }
+    if !self.logoDarkURL.isEmpty {
+      try visitor.visitSingularStringField(value: self.logoDarkURL, fieldNumber: 4)
+    }
+    if !self.legalURL.isEmpty {
+      try visitor.visitSingularStringField(value: self.legalURL, fieldNumber: 5)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Loci_Localcontext_WeatherAttribution, rhs: Loci_Localcontext_WeatherAttribution) -> Bool {
+    if lhs.provider != rhs.provider {return false}
+    if lhs.serviceName != rhs.serviceName {return false}
+    if lhs.logoLightURL != rhs.logoLightURL {return false}
+    if lhs.logoDarkURL != rhs.logoDarkURL {return false}
+    if lhs.legalURL != rhs.legalURL {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+extension Loci_Localcontext_CityPhoto: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".CityPhoto"
+  public static let _protobuf_nameMap: SwiftProtobuf._NameMap = [
+    1: .standard(proto: "blurred_url"),
+    2: .standard(proto: "dominant_color"),
+    3: .same(proto: "width"),
+    4: .same(proto: "height"),
+    5: .same(proto: "author"),
+    6: .same(proto: "licence"),
+    7: .standard(proto: "source_url"),
+    8: .same(proto: "modified"),
+  ]
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self.blurredURL) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self.dominantColor) }()
+      case 3: try { try decoder.decodeSingularInt32Field(value: &self.width) }()
+      case 4: try { try decoder.decodeSingularInt32Field(value: &self.height) }()
+      case 5: try { try decoder.decodeSingularStringField(value: &self.author) }()
+      case 6: try { try decoder.decodeSingularStringField(value: &self.licence) }()
+      case 7: try { try decoder.decodeSingularStringField(value: &self.sourceURL) }()
+      case 8: try { try decoder.decodeSingularBoolField(value: &self.modified) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if !self.blurredURL.isEmpty {
+      try visitor.visitSingularStringField(value: self.blurredURL, fieldNumber: 1)
+    }
+    if !self.dominantColor.isEmpty {
+      try visitor.visitSingularStringField(value: self.dominantColor, fieldNumber: 2)
+    }
+    if self.width != 0 {
+      try visitor.visitSingularInt32Field(value: self.width, fieldNumber: 3)
+    }
+    if self.height != 0 {
+      try visitor.visitSingularInt32Field(value: self.height, fieldNumber: 4)
+    }
+    if !self.author.isEmpty {
+      try visitor.visitSingularStringField(value: self.author, fieldNumber: 5)
+    }
+    if !self.licence.isEmpty {
+      try visitor.visitSingularStringField(value: self.licence, fieldNumber: 6)
+    }
+    if !self.sourceURL.isEmpty {
+      try visitor.visitSingularStringField(value: self.sourceURL, fieldNumber: 7)
+    }
+    if self.modified != false {
+      try visitor.visitSingularBoolField(value: self.modified, fieldNumber: 8)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Loci_Localcontext_CityPhoto, rhs: Loci_Localcontext_CityPhoto) -> Bool {
+    if lhs.blurredURL != rhs.blurredURL {return false}
+    if lhs.dominantColor != rhs.dominantColor {return false}
+    if lhs.width != rhs.width {return false}
+    if lhs.height != rhs.height {return false}
+    if lhs.author != rhs.author {return false}
+    if lhs.licence != rhs.licence {return false}
+    if lhs.sourceURL != rhs.sourceURL {return false}
+    if lhs.modified != rhs.modified {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+extension Loci_Localcontext_PlaceBrief: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".PlaceBrief"
+  public static let _protobuf_nameMap: SwiftProtobuf._NameMap = [
+    1: .same(proto: "place"),
+    2: .same(proto: "city"),
+    3: .same(proto: "current"),
+    4: .same(proto: "daily"),
+    5: .same(proto: "attribution"),
+    6: .same(proto: "photo"),
+    7: .standard(proto: "weather_is_estimated"),
+  ]
+
+  fileprivate class _StorageClass {
+    var _place: Loci_Localcontext_HerePlace? = nil
+    var _city: Loci_Localcontext_ResolvedCity? = nil
+    var _current: Loci_Localcontext_CurrentConditions? = nil
+    var _daily: [Loci_Localcontext_ForecastDay] = []
+    var _attribution: Loci_Localcontext_WeatherAttribution? = nil
+    var _photo: Loci_Localcontext_CityPhoto? = nil
+    var _weatherIsEstimated: Bool = false
+
+    #if swift(>=5.10)
+      // This property is used as the initial default value for new instances of the type.
+      // The type itself is protecting the reference to its storage via CoW semantics.
+      // This will force a copy to be made of this reference when the first mutation occurs;
+      // hence, it is safe to mark this as `nonisolated(unsafe)`.
+      static nonisolated(unsafe) let defaultInstance = _StorageClass()
+    #else
+      static let defaultInstance = _StorageClass()
+    #endif
+
+    private init() {}
+
+    init(copying source: _StorageClass) {
+      _place = source._place
+      _city = source._city
+      _current = source._current
+      _daily = source._daily
+      _attribution = source._attribution
+      _photo = source._photo
+      _weatherIsEstimated = source._weatherIsEstimated
+    }
+  }
+
+  fileprivate mutating func _uniqueStorage() -> _StorageClass {
+    if !isKnownUniquelyReferenced(&_storage) {
+      _storage = _StorageClass(copying: _storage)
+    }
+    return _storage
+  }
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    _ = _uniqueStorage()
+    try withExtendedLifetime(_storage) { (_storage: _StorageClass) in
+      while let fieldNumber = try decoder.nextFieldNumber() {
+        // The use of inline closures is to circumvent an issue where the compiler
+        // allocates stack space for every case branch when no optimizations are
+        // enabled. https://github.com/apple/swift-protobuf/issues/1034
+        switch fieldNumber {
+        case 1: try { try decoder.decodeSingularMessageField(value: &_storage._place) }()
+        case 2: try { try decoder.decodeSingularMessageField(value: &_storage._city) }()
+        case 3: try { try decoder.decodeSingularMessageField(value: &_storage._current) }()
+        case 4: try { try decoder.decodeRepeatedMessageField(value: &_storage._daily) }()
+        case 5: try { try decoder.decodeSingularMessageField(value: &_storage._attribution) }()
+        case 6: try { try decoder.decodeSingularMessageField(value: &_storage._photo) }()
+        case 7: try { try decoder.decodeSingularBoolField(value: &_storage._weatherIsEstimated) }()
+        default: break
+        }
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    try withExtendedLifetime(_storage) { (_storage: _StorageClass) in
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every if/case branch local when no optimizations
+      // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+      // https://github.com/apple/swift-protobuf/issues/1182
+      try { if let v = _storage._place {
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 1)
+      } }()
+      try { if let v = _storage._city {
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 2)
+      } }()
+      try { if let v = _storage._current {
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 3)
+      } }()
+      if !_storage._daily.isEmpty {
+        try visitor.visitRepeatedMessageField(value: _storage._daily, fieldNumber: 4)
+      }
+      try { if let v = _storage._attribution {
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 5)
+      } }()
+      try { if let v = _storage._photo {
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 6)
+      } }()
+      if _storage._weatherIsEstimated != false {
+        try visitor.visitSingularBoolField(value: _storage._weatherIsEstimated, fieldNumber: 7)
+      }
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Loci_Localcontext_PlaceBrief, rhs: Loci_Localcontext_PlaceBrief) -> Bool {
+    if lhs._storage !== rhs._storage {
+      let storagesAreEqual: Bool = withExtendedLifetime((lhs._storage, rhs._storage)) { (_args: (_StorageClass, _StorageClass)) in
+        let _storage = _args.0
+        let rhs_storage = _args.1
+        if _storage._place != rhs_storage._place {return false}
+        if _storage._city != rhs_storage._city {return false}
+        if _storage._current != rhs_storage._current {return false}
+        if _storage._daily != rhs_storage._daily {return false}
+        if _storage._attribution != rhs_storage._attribution {return false}
+        if _storage._photo != rhs_storage._photo {return false}
+        if _storage._weatherIsEstimated != rhs_storage._weatherIsEstimated {return false}
+        return true
+      }
+      if !storagesAreEqual {return false}
+    }
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+extension Loci_Localcontext_GetPlaceHighlightsRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".GetPlaceHighlightsRequest"
+  public static let _protobuf_nameMap: SwiftProtobuf._NameMap = [
+    1: .same(proto: "device"),
+    2: .standard(proto: "city_id"),
+    3: .same(proto: "limit"),
+  ]
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try {
+        var v: Loci_Localcontext_PlaceCoordinates?
+        var hadOneofValue = false
+        if let current = self.`where` {
+          hadOneofValue = true
+          if case .device(let m) = current {v = m}
+        }
+        try decoder.decodeSingularMessageField(value: &v)
+        if let v = v {
+          if hadOneofValue {try decoder.handleConflictingOneOf()}
+          self.`where` = .device(v)
+        }
+      }()
+      case 2: try {
+        var v: String?
+        try decoder.decodeSingularStringField(value: &v)
+        if let v = v {
+          if self.`where` != nil {try decoder.handleConflictingOneOf()}
+          self.`where` = .cityID(v)
+        }
+      }()
+      case 3: try { try decoder.decodeSingularInt32Field(value: &self.limit) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    // The use of inline closures is to circumvent an issue where the compiler
+    // allocates stack space for every if/case branch local when no optimizations
+    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+    // https://github.com/apple/swift-protobuf/issues/1182
+    switch self.`where` {
+    case .device?: try {
+      guard case .device(let v)? = self.`where` else { preconditionFailure() }
+      try visitor.visitSingularMessageField(value: v, fieldNumber: 1)
+    }()
+    case .cityID?: try {
+      guard case .cityID(let v)? = self.`where` else { preconditionFailure() }
+      try visitor.visitSingularStringField(value: v, fieldNumber: 2)
+    }()
+    case nil: break
+    }
+    if self.limit != 0 {
+      try visitor.visitSingularInt32Field(value: self.limit, fieldNumber: 3)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Loci_Localcontext_GetPlaceHighlightsRequest, rhs: Loci_Localcontext_GetPlaceHighlightsRequest) -> Bool {
+    if lhs.`where` != rhs.`where` {return false}
+    if lhs.limit != rhs.limit {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+extension Loci_Localcontext_PlaceHighlight: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".PlaceHighlight"
+  public static let _protobuf_nameMap: SwiftProtobuf._NameMap = [
+    1: .standard(proto: "poi_id"),
+    2: .same(proto: "name"),
+    3: .same(proto: "category"),
+    4: .same(proto: "latitude"),
+    5: .same(proto: "longitude"),
+    6: .standard(proto: "image_url"),
+    7: .standard(proto: "image_author"),
+    8: .standard(proto: "image_licence"),
+    9: .standard(proto: "image_source_url"),
+  ]
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self.poiID) }()
+      case 2: try { try decoder.decodeSingularStringField(value: &self.name) }()
+      case 3: try { try decoder.decodeSingularStringField(value: &self.category) }()
+      case 4: try { try decoder.decodeSingularDoubleField(value: &self.latitude) }()
+      case 5: try { try decoder.decodeSingularDoubleField(value: &self.longitude) }()
+      case 6: try { try decoder.decodeSingularStringField(value: &self.imageURL) }()
+      case 7: try { try decoder.decodeSingularStringField(value: &self.imageAuthor) }()
+      case 8: try { try decoder.decodeSingularStringField(value: &self.imageLicence) }()
+      case 9: try { try decoder.decodeSingularStringField(value: &self.imageSourceURL) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if !self.poiID.isEmpty {
+      try visitor.visitSingularStringField(value: self.poiID, fieldNumber: 1)
+    }
+    if !self.name.isEmpty {
+      try visitor.visitSingularStringField(value: self.name, fieldNumber: 2)
+    }
+    if !self.category.isEmpty {
+      try visitor.visitSingularStringField(value: self.category, fieldNumber: 3)
+    }
+    if self.latitude.bitPattern != 0 {
+      try visitor.visitSingularDoubleField(value: self.latitude, fieldNumber: 4)
+    }
+    if self.longitude.bitPattern != 0 {
+      try visitor.visitSingularDoubleField(value: self.longitude, fieldNumber: 5)
+    }
+    if !self.imageURL.isEmpty {
+      try visitor.visitSingularStringField(value: self.imageURL, fieldNumber: 6)
+    }
+    if !self.imageAuthor.isEmpty {
+      try visitor.visitSingularStringField(value: self.imageAuthor, fieldNumber: 7)
+    }
+    if !self.imageLicence.isEmpty {
+      try visitor.visitSingularStringField(value: self.imageLicence, fieldNumber: 8)
+    }
+    if !self.imageSourceURL.isEmpty {
+      try visitor.visitSingularStringField(value: self.imageSourceURL, fieldNumber: 9)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Loci_Localcontext_PlaceHighlight, rhs: Loci_Localcontext_PlaceHighlight) -> Bool {
+    if lhs.poiID != rhs.poiID {return false}
+    if lhs.name != rhs.name {return false}
+    if lhs.category != rhs.category {return false}
+    if lhs.latitude != rhs.latitude {return false}
+    if lhs.longitude != rhs.longitude {return false}
+    if lhs.imageURL != rhs.imageURL {return false}
+    if lhs.imageAuthor != rhs.imageAuthor {return false}
+    if lhs.imageLicence != rhs.imageLicence {return false}
+    if lhs.imageSourceURL != rhs.imageSourceURL {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+extension Loci_Localcontext_GetPlaceHighlightsResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".GetPlaceHighlightsResponse"
+  public static let _protobuf_nameMap: SwiftProtobuf._NameMap = [
+    1: .same(proto: "highlights"),
+  ]
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeRepeatedMessageField(value: &self.highlights) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if !self.highlights.isEmpty {
+      try visitor.visitRepeatedMessageField(value: self.highlights, fieldNumber: 1)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Loci_Localcontext_GetPlaceHighlightsResponse, rhs: Loci_Localcontext_GetPlaceHighlightsResponse) -> Bool {
+    if lhs.highlights != rhs.highlights {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

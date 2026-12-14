@@ -6230,6 +6230,84 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/loci.localcontext.GetNewsTickerResponse'
+  /loci.localcontext.LocalContextService/GetPlaceBrief:
+    post:
+      tags:
+        - loci.localcontext.LocalContextService
+      summary: GetPlaceBrief
+      description: |-
+        GetPlaceBrief is the landing hero: the resolved city, current weather,
+         up to 10 days of forecast and a blurred city photo. It never waits on
+         news. Answers Unimplemented when the feature is off; clients then keep
+         their previous layout.
+      operationId: loci.localcontext.LocalContextService.GetPlaceBrief
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          required: true
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+        - name: Connect-Timeout-Ms
+          in: header
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/loci.localcontext.GetPlaceBriefRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/loci.localcontext.PlaceBrief'
+  /loci.localcontext.LocalContextService/GetPlaceHighlights:
+    post:
+      tags:
+        - loci.localcontext.LocalContextService
+      summary: GetPlaceHighlights
+      description: |-
+        GetPlaceHighlights lists places worth seeing near the caller or in a
+         city, from the catalogue only (no generation).
+      operationId: loci.localcontext.LocalContextService.GetPlaceHighlights
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          required: true
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+        - name: Connect-Timeout-Ms
+          in: header
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/loci.localcontext.GetPlaceHighlightsRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/loci.localcontext.GetPlaceHighlightsResponse'
   /loci.localcontext.LocalContextService/SetNewsTickerEnabled:
     post:
       tags:
@@ -23245,24 +23323,33 @@ components:
          clients fall back to a map search on name + address.
     loci.gastronomy.GetCityGastronomyRequest:
       type: object
-      oneOf:
+      allOf:
         - properties:
-            cityId:
-              type: string
+            cachedOnly:
+              type: boolean
+              title: cached_only
+              description: |-
+                When true, answer only from cache: a city with no cached gastronomy
+                 returns NotFound instead of generating. The landing screen sets it so
+                 loading the dashboard never spends model budget.
+        - oneOf:
+            - properties:
+                cityId:
+                  type: string
+                  title: city_id
+                  format: uuid
               title: city_id
-              format: uuid
-          title: city_id
-          required:
-            - cityId
-        - properties:
-            cityName:
-              type: string
+              required:
+                - cityId
+            - properties:
+                cityName:
+                  type: string
+                  title: city_name
+                  maxLength: 200
+                  minLength: 1
               title: city_name
-              maxLength: 200
-              minLength: 1
-          title: city_name
-          required:
-            - cityName
+              required:
+                - cityName
       title: GetCityGastronomyRequest
       additionalProperties: false
     loci.gastronomy.GetCityGastronomyResponse:
@@ -25813,6 +25900,85 @@ components:
 
          Values are only ever appended. Reordering or removing one silently changes
          the meaning of data already on the wire.
+    loci.localcontext.CityPhoto:
+      type: object
+      properties:
+        blurredUrl:
+          type: string
+          title: blurred_url
+          maxLength: 2048
+          minLength: 1
+          format: uri
+        dominantColor:
+          type: string
+          title: dominant_color
+          pattern: ^#[0-9A-Fa-f]{6}$
+          description: '"#RRGGBB", painted before the image arrives.'
+        width:
+          type: integer
+          title: width
+          format: int32
+        height:
+          type: integer
+          title: height
+          format: int32
+        author:
+          type: string
+          title: author
+          maxLength: 512
+          minLength: 1
+        licence:
+          type: string
+          title: licence
+          maxLength: 256
+          minLength: 1
+          description: e.g. "CC BY-SA 4.0".
+        sourceUrl:
+          type: string
+          title: source_url
+          maxLength: 2048
+          description: The file's description page, for the credit to link to.
+        modified:
+          type: boolean
+          title: modified
+          description: True when the shown image is a derivative (blurred) of the original.
+      title: CityPhoto
+      additionalProperties: false
+      description: |-
+        CityPhoto is a small, already-blurred picture of the city. The credit is
+         required by the licence and must be shown with it.
+    loci.localcontext.CurrentConditions:
+      type: object
+      properties:
+        asOf:
+          title: as_of
+          $ref: '#/components/schemas/google.protobuf.Timestamp'
+        tempC:
+          type: number
+          title: temp_c
+          format: double
+        feelsLikeC:
+          type: number
+          title: feels_like_c
+          format: double
+        conditionCode:
+          type: string
+          title: condition_code
+          maxLength: 64
+          description: Provider code, e.g. "PartlyCloudy", "Rain". Clients map it to a symbol.
+        condition:
+          type: string
+          title: condition
+          maxLength: 100
+          description: Human words in the WeatherDay.condition vocabulary ("Clear", "Rain").
+        isDaylight:
+          type: boolean
+          title: is_daylight
+      title: CurrentConditions
+      additionalProperties: false
+      description: |-
+        CurrentConditions is the weather now. Absent when the provider that
+         answered has no "now" reading.
     loci.localcontext.DriveCostEstimate:
       type: object
       properties:
@@ -25868,6 +26034,52 @@ components:
           $ref: '#/components/schemas/loci.localcontext.DriveCostEstimate'
       title: EstimateDriveCostResponse
       additionalProperties: false
+    loci.localcontext.ForecastDay:
+      type: object
+      properties:
+        date:
+          title: date
+          description: Start of the day, local midnight at the place, as an instant.
+          $ref: '#/components/schemas/google.protobuf.Timestamp'
+        highC:
+          type: number
+          title: high_c
+          format: double
+        lowC:
+          type: number
+          title: low_c
+          format: double
+        conditionCode:
+          type: string
+          title: condition_code
+          maxLength: 64
+        condition:
+          type: string
+          title: condition
+          maxLength: 100
+        precipProb:
+          type: number
+          title: precip_prob
+          maximum: 1
+          minimum: 0
+          format: double
+          description: Chance of precipitation, 0..1.
+        sunrise:
+          oneOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+            - type: "null"
+          title: sunrise
+          description: Unset in polar day/night or when the provider has no sun times.
+        sunset:
+          oneOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+            - type: "null"
+          title: sunset
+      title: ForecastDay
+      required:
+        - date
+      additionalProperties: false
+      description: ForecastDay is one local calendar day at the place.
     loci.localcontext.FxRate:
       type: object
       properties:
@@ -26124,6 +26336,95 @@ components:
           description: 'The countries whose news was selected: home, next trip, recently visited.'
       title: GetNewsTickerResponse
       additionalProperties: false
+    loci.localcontext.GetPlaceBriefRequest:
+      type: object
+      allOf:
+        - properties:
+            deviceTimeZone:
+              type:
+                - string
+                - "null"
+              title: device_time_zone
+              maxLength: 64
+              description: |-
+                IANA zone of the device, e.g. "Europe/Lisbon". Used for this response's
+                 clock only; never stored and never sent to the weather provider.
+            countryCode:
+              type:
+                - string
+                - "null"
+              title: country_code
+              maxLength: 2
+              minLength: 2
+              pattern: ^[A-Za-z]{2}$
+              description: ISO 3166-1 alpha-2. Disambiguates city_name ("Paris", "FR").
+        - oneOf:
+            - properties:
+                cityId:
+                  type: string
+                  title: city_id
+                  format: uuid
+              title: city_id
+              required:
+                - cityId
+            - properties:
+                cityName:
+                  type: string
+                  title: city_name
+                  maxLength: 200
+                  minLength: 1
+              title: city_name
+              required:
+                - cityName
+            - properties:
+                device:
+                  title: device
+                  $ref: '#/components/schemas/loci.localcontext.PlaceCoordinates'
+              title: device
+              required:
+                - device
+      title: GetPlaceBriefRequest
+      additionalProperties: false
+    loci.localcontext.GetPlaceHighlightsRequest:
+      type: object
+      allOf:
+        - properties:
+            limit:
+              type: integer
+              title: limit
+              maximum: 12
+              minimum: 0
+              format: int32
+        - oneOf:
+            - properties:
+                cityId:
+                  type: string
+                  title: city_id
+                  format: uuid
+              title: city_id
+              required:
+                - cityId
+            - properties:
+                device:
+                  title: device
+                  $ref: '#/components/schemas/loci.localcontext.PlaceCoordinates'
+              title: device
+              required:
+                - device
+      title: GetPlaceHighlightsRequest
+      additionalProperties: false
+    loci.localcontext.GetPlaceHighlightsResponse:
+      type: object
+      properties:
+        highlights:
+          type: array
+          items:
+            $ref: '#/components/schemas/loci.localcontext.PlaceHighlight'
+          title: highlights
+          maxItems: 12
+          description: 'Best first. May be empty: clients hide the section.'
+      title: GetPlaceHighlightsResponse
+      additionalProperties: false
     loci.localcontext.GoScore:
       type: object
       properties:
@@ -26349,6 +26650,141 @@ components:
          NewsTickerItem is one breaking-news headline for the traveller's desk:
          title, source, time and a link out. Never a body — the ticker links to the
          publisher rather than republishing.
+    loci.localcontext.PlaceBrief:
+      type: object
+      properties:
+        place:
+          title: place
+          $ref: '#/components/schemas/loci.localcontext.HerePlace'
+        city:
+          title: city
+          $ref: '#/components/schemas/loci.localcontext.ResolvedCity'
+        current:
+          oneOf:
+            - $ref: '#/components/schemas/loci.localcontext.CurrentConditions'
+            - type: "null"
+          title: current
+        daily:
+          type: array
+          items:
+            $ref: '#/components/schemas/loci.localcontext.ForecastDay'
+          title: daily
+          maxItems: 16
+          description: |-
+            Up to 10 days from today, local to the place. Fewer when the provider
+             that answered has fewer; never padded.
+        attribution:
+          title: attribution
+          $ref: '#/components/schemas/loci.localcontext.WeatherAttribution'
+        photo:
+          oneOf:
+            - $ref: '#/components/schemas/loci.localcontext.CityPhoto'
+            - type: "null"
+          title: photo
+          description: Unset until the city has a usable, credited photo.
+        weatherIsEstimated:
+          type: boolean
+          title: weather_is_estimated
+          description: True when the forecast is a placeholder (no provider configured).
+      title: PlaceBrief
+      additionalProperties: false
+    loci.localcontext.PlaceCoordinates:
+      type: object
+      properties:
+        latitude:
+          type: number
+          title: latitude
+          maximum: 90
+          minimum: -90
+          format: double
+        longitude:
+          type: number
+          title: longitude
+          maximum: 180
+          minimum: -180
+          format: double
+      title: PlaceCoordinates
+      additionalProperties: false
+      description: |-
+        PlaceCoordinates is the caller's position. Clients round to 2 decimals
+         (~1 km) before sending; the server rounds again and never logs it.
+    loci.localcontext.PlaceHighlight:
+      type: object
+      properties:
+        poiId:
+          type: string
+          title: poi_id
+        name:
+          type: string
+          title: name
+          maxLength: 300
+        category:
+          type: string
+          title: category
+          maxLength: 100
+        latitude:
+          type: number
+          title: latitude
+          format: double
+        longitude:
+          type: number
+          title: longitude
+          format: double
+        imageUrl:
+          type: string
+          title: image_url
+          maxLength: 2048
+        imageAuthor:
+          type: string
+          title: image_author
+          maxLength: 512
+        imageLicence:
+          type: string
+          title: image_licence
+          maxLength: 256
+        imageSourceUrl:
+          type: string
+          title: image_source_url
+          maxLength: 2048
+      title: PlaceHighlight
+      additionalProperties: false
+      description: |-
+        PlaceHighlight is a place worth seeing, from Loci's own catalogue. Every
+         highlight has a credited photo. Clients compute distance and bearing from
+         their own position; the server only sees a rounded one.
+    loci.localcontext.ResolvedCity:
+      type: object
+      properties:
+        id:
+          type: string
+          title: id
+        name:
+          type: string
+          title: name
+          maxLength: 200
+        countryCode:
+          type: string
+          title: country_code
+          maxLength: 2
+        latitude:
+          type: number
+          title: latitude
+          format: double
+          description: City centre, 2 decimals.
+        longitude:
+          type: number
+          title: longitude
+          format: double
+        timeZone:
+          type: string
+          title: time_zone
+          maxLength: 64
+          description: IANA zone, empty when unknown.
+      title: ResolvedCity
+      additionalProperties: false
+      description: |-
+        ResolvedCity is the city the brief is about. Empty id when the place is
+         rural or unknown: the hero then names the region and shows no photo.
     loci.localcontext.ScoreFactor:
       type: object
       properties:
@@ -26396,6 +26832,39 @@ components:
           title: enabled
       title: SetNewsTickerEnabledResponse
       additionalProperties: false
+    loci.localcontext.WeatherAttribution:
+      type: object
+      properties:
+        provider:
+          type: string
+          title: provider
+          maxLength: 32
+          description: '"weatherkit", "openweather", "openmeteo".'
+        serviceName:
+          type: string
+          title: service_name
+          maxLength: 64
+          description: Display name, e.g. "Apple Weather".
+        logoLightUrl:
+          type: string
+          title: logo_light_url
+          maxLength: 2048
+          description: |-
+            Absolute logo URLs for light and dark backgrounds; empty when the
+             provider has none (show service_name as text).
+        logoDarkUrl:
+          type: string
+          title: logo_dark_url
+          maxLength: 2048
+        legalUrl:
+          type: string
+          title: legal_url
+          maxLength: 2048
+      title: WeatherAttribution
+      additionalProperties: false
+      description: |-
+        WeatherAttribution names the provider that answered. Its terms require the
+         mark and the legal link wherever its data is shown.
     loci.localcontext.WeatherDay:
       type: object
       properties:

@@ -205,6 +205,11 @@ public struct Loci_Gastronomy_GetCityGastronomyRequest: Sendable {
     set {city = .cityID(newValue)}
   }
 
+  /// When true, answer only from cache: a city with no cached gastronomy
+  /// returns NotFound instead of generating. The landing screen sets it so
+  /// loading the dashboard never spends model budget.
+  public var cachedOnly: Bool = false
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public enum OneOf_City: Equatable, Sendable {
@@ -468,6 +473,7 @@ extension Loci_Gastronomy_GetCityGastronomyRequest: SwiftProtobuf.Message, Swift
   public static let _protobuf_nameMap: SwiftProtobuf._NameMap = [
     1: .standard(proto: "city_name"),
     2: .standard(proto: "city_id"),
+    3: .standard(proto: "cached_only"),
   ]
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
@@ -492,6 +498,7 @@ extension Loci_Gastronomy_GetCityGastronomyRequest: SwiftProtobuf.Message, Swift
           self.city = .cityID(v)
         }
       }()
+      case 3: try { try decoder.decodeSingularBoolField(value: &self.cachedOnly) }()
       default: break
       }
     }
@@ -513,11 +520,15 @@ extension Loci_Gastronomy_GetCityGastronomyRequest: SwiftProtobuf.Message, Swift
     }()
     case nil: break
     }
+    if self.cachedOnly != false {
+      try visitor.visitSingularBoolField(value: self.cachedOnly, fieldNumber: 3)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
   public static func ==(lhs: Loci_Gastronomy_GetCityGastronomyRequest, rhs: Loci_Gastronomy_GetCityGastronomyRequest) -> Bool {
     if lhs.city != rhs.city {return false}
+    if lhs.cachedOnly != rhs.cachedOnly {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

@@ -190,6 +190,15 @@ export declare type GetCityGastronomyRequest = Message<"loci.gastronomy.GetCityG
     value: string;
     case: "cityId";
   } | { case: undefined; value?: undefined };
+
+  /**
+   * When true, answer only from cache: a city with no cached gastronomy
+   * returns NotFound instead of generating. The landing screen sets it so
+   * loading the dashboard never spends model budget.
+   *
+   * @generated from field: bool cached_only = 3;
+   */
+  cachedOnly: boolean;
 };
 
 /**

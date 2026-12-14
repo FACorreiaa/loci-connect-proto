@@ -2889,6 +2889,14 @@
             <ul>
               
                 <li>
+                  <a href="#loci.localcontext.CityPhoto"><span class="badge">M</span>CityPhoto</a>
+                </li>
+              
+                <li>
+                  <a href="#loci.localcontext.CurrentConditions"><span class="badge">M</span>CurrentConditions</a>
+                </li>
+              
+                <li>
                   <a href="#loci.localcontext.DriveCostEstimate"><span class="badge">M</span>DriveCostEstimate</a>
                 </li>
               
@@ -2898,6 +2906,10 @@
               
                 <li>
                   <a href="#loci.localcontext.EstimateDriveCostResponse"><span class="badge">M</span>EstimateDriveCostResponse</a>
+                </li>
+              
+                <li>
+                  <a href="#loci.localcontext.ForecastDay"><span class="badge">M</span>ForecastDay</a>
                 </li>
               
                 <li>
@@ -2937,6 +2949,18 @@
                 </li>
               
                 <li>
+                  <a href="#loci.localcontext.GetPlaceBriefRequest"><span class="badge">M</span>GetPlaceBriefRequest</a>
+                </li>
+              
+                <li>
+                  <a href="#loci.localcontext.GetPlaceHighlightsRequest"><span class="badge">M</span>GetPlaceHighlightsRequest</a>
+                </li>
+              
+                <li>
+                  <a href="#loci.localcontext.GetPlaceHighlightsResponse"><span class="badge">M</span>GetPlaceHighlightsResponse</a>
+                </li>
+              
+                <li>
                   <a href="#loci.localcontext.GoScore"><span class="badge">M</span>GoScore</a>
                 </li>
               
@@ -2961,6 +2985,22 @@
                 </li>
               
                 <li>
+                  <a href="#loci.localcontext.PlaceBrief"><span class="badge">M</span>PlaceBrief</a>
+                </li>
+              
+                <li>
+                  <a href="#loci.localcontext.PlaceCoordinates"><span class="badge">M</span>PlaceCoordinates</a>
+                </li>
+              
+                <li>
+                  <a href="#loci.localcontext.PlaceHighlight"><span class="badge">M</span>PlaceHighlight</a>
+                </li>
+              
+                <li>
+                  <a href="#loci.localcontext.ResolvedCity"><span class="badge">M</span>ResolvedCity</a>
+                </li>
+              
+                <li>
                   <a href="#loci.localcontext.ScoreFactor"><span class="badge">M</span>ScoreFactor</a>
                 </li>
               
@@ -2970,6 +3010,10 @@
               
                 <li>
                   <a href="#loci.localcontext.SetNewsTickerEnabledResponse"><span class="badge">M</span>SetNewsTickerEnabledResponse</a>
+                </li>
+              
+                <li>
+                  <a href="#loci.localcontext.WeatherAttribution"><span class="badge">M</span>WeatherAttribution</a>
                 </li>
               
                 <li>
@@ -22617,6 +22661,15 @@ alcoholic. Clients show unknown tags as-is. </p></td>
                   <td><p> </p></td>
                 </tr>
               
+                <tr>
+                  <td>cached_only</td>
+                  <td><a href="#bool">bool</a></td>
+                  <td></td>
+                  <td><p>When true, answer only from cache: a city with no cached gastronomy
+returns NotFound instead of generating. The landing screen sets it so
+loading the dashboard never spends model budget. </p></td>
+                </tr>
+              
             </tbody>
           </table>
 
@@ -32579,6 +32632,138 @@ price or mode field here, so a client cannot name its own amount. </p></td>
       <p></p>
 
       
+        <h3 id="loci.localcontext.CityPhoto">CityPhoto</h3>
+        <p>CityPhoto is a small, already-blurred picture of the city. The credit is</p><p>required by the licence and must be shown with it.</p>
+
+        
+          <table class="field-table">
+            <thead>
+              <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td>blurred_url</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>dominant_color</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p>&#34;#RRGGBB&#34;, painted before the image arrives. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>width</td>
+                  <td><a href="#int32">int32</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>height</td>
+                  <td><a href="#int32">int32</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>author</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>licence</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p>e.g. &#34;CC BY-SA 4.0&#34;. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>source_url</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p>The file&#39;s description page, for the credit to link to. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>modified</td>
+                  <td><a href="#bool">bool</a></td>
+                  <td></td>
+                  <td><p>True when the shown image is a derivative (blurred) of the original. </p></td>
+                </tr>
+              
+            </tbody>
+          </table>
+
+          
+
+        
+      
+        <h3 id="loci.localcontext.CurrentConditions">CurrentConditions</h3>
+        <p>CurrentConditions is the weather now. Absent when the provider that</p><p>answered has no "now" reading.</p>
+
+        
+          <table class="field-table">
+            <thead>
+              <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td>as_of</td>
+                  <td><a href="#google.protobuf.Timestamp">google.protobuf.Timestamp</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>temp_c</td>
+                  <td><a href="#double">double</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>feels_like_c</td>
+                  <td><a href="#double">double</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>condition_code</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p>Provider code, e.g. &#34;PartlyCloudy&#34;, &#34;Rain&#34;. Clients map it to a symbol. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>condition</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p>Human words in the WeatherDay.condition vocabulary (&#34;Clear&#34;, &#34;Rain&#34;). </p></td>
+                </tr>
+              
+                <tr>
+                  <td>is_daylight</td>
+                  <td><a href="#bool">bool</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+            </tbody>
+          </table>
+
+          
+
+        
+      
         <h3 id="loci.localcontext.DriveCostEstimate">DriveCostEstimate</h3>
         <p>DriveCostEstimate prices the fuel for a driving leg.</p>
 
@@ -32678,6 +32863,79 @@ assumptions let a user correct it against their own car. </p></td>
                   <td>estimate</td>
                   <td><a href="#loci.localcontext.DriveCostEstimate">DriveCostEstimate</a></td>
                   <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+            </tbody>
+          </table>
+
+          
+
+        
+      
+        <h3 id="loci.localcontext.ForecastDay">ForecastDay</h3>
+        <p>ForecastDay is one local calendar day at the place.</p>
+
+        
+          <table class="field-table">
+            <thead>
+              <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td>date</td>
+                  <td><a href="#google.protobuf.Timestamp">google.protobuf.Timestamp</a></td>
+                  <td></td>
+                  <td><p>Start of the day, local midnight at the place, as an instant. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>high_c</td>
+                  <td><a href="#double">double</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>low_c</td>
+                  <td><a href="#double">double</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>condition_code</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>condition</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>precip_prob</td>
+                  <td><a href="#double">double</a></td>
+                  <td></td>
+                  <td><p>Chance of precipitation, 0..1. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>sunrise</td>
+                  <td><a href="#google.protobuf.Timestamp">google.protobuf.Timestamp</a></td>
+                  <td>optional</td>
+                  <td><p>Unset in polar day/night or when the provider has no sun times. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>sunset</td>
+                  <td><a href="#google.protobuf.Timestamp">google.protobuf.Timestamp</a></td>
+                  <td>optional</td>
                   <td><p> </p></td>
                 </tr>
               
@@ -33064,6 +33322,121 @@ fetch upstream. </p></td>
 
         
       
+        <h3 id="loci.localcontext.GetPlaceBriefRequest">GetPlaceBriefRequest</h3>
+        <p></p>
+
+        
+          <table class="field-table">
+            <thead>
+              <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td>device</td>
+                  <td><a href="#loci.localcontext.PlaceCoordinates">PlaceCoordinates</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>city_id</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>city_name</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>device_time_zone</td>
+                  <td><a href="#string">string</a></td>
+                  <td>optional</td>
+                  <td><p>IANA zone of the device, e.g. &#34;Europe/Lisbon&#34;. Used for this response&#39;s
+clock only; never stored and never sent to the weather provider. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>country_code</td>
+                  <td><a href="#string">string</a></td>
+                  <td>optional</td>
+                  <td><p>ISO 3166-1 alpha-2. Disambiguates city_name (&#34;Paris&#34;, &#34;FR&#34;). </p></td>
+                </tr>
+              
+            </tbody>
+          </table>
+
+          
+
+        
+      
+        <h3 id="loci.localcontext.GetPlaceHighlightsRequest">GetPlaceHighlightsRequest</h3>
+        <p></p>
+
+        
+          <table class="field-table">
+            <thead>
+              <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td>device</td>
+                  <td><a href="#loci.localcontext.PlaceCoordinates">PlaceCoordinates</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>city_id</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>limit</td>
+                  <td><a href="#int32">int32</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+            </tbody>
+          </table>
+
+          
+
+        
+      
+        <h3 id="loci.localcontext.GetPlaceHighlightsResponse">GetPlaceHighlightsResponse</h3>
+        <p></p>
+
+        
+          <table class="field-table">
+            <thead>
+              <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td>highlights</td>
+                  <td><a href="#loci.localcontext.PlaceHighlight">PlaceHighlight</a></td>
+                  <td>repeated</td>
+                  <td><p>Best first. May be empty: clients hide the section. </p></td>
+                </tr>
+              
+            </tbody>
+          </table>
+
+          
+
+        
+      
         <h3 id="loci.localcontext.GoScore">GoScore</h3>
         <p>GoScore answers "should I go here, in this window?".</p>
 
@@ -33417,6 +33790,243 @@ empty for a feed not tied to one. </p></td>
 
         
       
+        <h3 id="loci.localcontext.PlaceBrief">PlaceBrief</h3>
+        <p></p>
+
+        
+          <table class="field-table">
+            <thead>
+              <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td>place</td>
+                  <td><a href="#loci.localcontext.HerePlace">HerePlace</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>city</td>
+                  <td><a href="#loci.localcontext.ResolvedCity">ResolvedCity</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>current</td>
+                  <td><a href="#loci.localcontext.CurrentConditions">CurrentConditions</a></td>
+                  <td>optional</td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>daily</td>
+                  <td><a href="#loci.localcontext.ForecastDay">ForecastDay</a></td>
+                  <td>repeated</td>
+                  <td><p>Up to 10 days from today, local to the place. Fewer when the provider
+that answered has fewer; never padded. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>attribution</td>
+                  <td><a href="#loci.localcontext.WeatherAttribution">WeatherAttribution</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>photo</td>
+                  <td><a href="#loci.localcontext.CityPhoto">CityPhoto</a></td>
+                  <td>optional</td>
+                  <td><p>Unset until the city has a usable, credited photo. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>weather_is_estimated</td>
+                  <td><a href="#bool">bool</a></td>
+                  <td></td>
+                  <td><p>True when the forecast is a placeholder (no provider configured). </p></td>
+                </tr>
+              
+            </tbody>
+          </table>
+
+          
+
+        
+      
+        <h3 id="loci.localcontext.PlaceCoordinates">PlaceCoordinates</h3>
+        <p>PlaceCoordinates is the caller's position. Clients round to 2 decimals</p><p>(~1 km) before sending; the server rounds again and never logs it.</p>
+
+        
+          <table class="field-table">
+            <thead>
+              <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td>latitude</td>
+                  <td><a href="#double">double</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>longitude</td>
+                  <td><a href="#double">double</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+            </tbody>
+          </table>
+
+          
+
+        
+      
+        <h3 id="loci.localcontext.PlaceHighlight">PlaceHighlight</h3>
+        <p>PlaceHighlight is a place worth seeing, from Loci's own catalogue. Every</p><p>highlight has a credited photo. Clients compute distance and bearing from</p><p>their own position; the server only sees a rounded one.</p>
+
+        
+          <table class="field-table">
+            <thead>
+              <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td>poi_id</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>name</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>category</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>latitude</td>
+                  <td><a href="#double">double</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>longitude</td>
+                  <td><a href="#double">double</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>image_url</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>image_author</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>image_licence</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>image_source_url</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+            </tbody>
+          </table>
+
+          
+
+        
+      
+        <h3 id="loci.localcontext.ResolvedCity">ResolvedCity</h3>
+        <p>ResolvedCity is the city the brief is about. Empty id when the place is</p><p>rural or unknown: the hero then names the region and shows no photo.</p>
+
+        
+          <table class="field-table">
+            <thead>
+              <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td>id</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>name</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>country_code</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>latitude</td>
+                  <td><a href="#double">double</a></td>
+                  <td></td>
+                  <td><p>City centre, 2 decimals. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>longitude</td>
+                  <td><a href="#double">double</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>time_zone</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p>IANA zone, empty when unknown. </p></td>
+                </tr>
+              
+            </tbody>
+          </table>
+
+          
+
+        
+      
         <h3 id="loci.localcontext.ScoreFactor">ScoreFactor</h3>
         <p>ScoreFactor is one dimension of the go/no-go judgement, with its reasoning.</p><p>The score is always shown WITH these: a bare number is not an explanation,</p><p>and a user who disagrees with it should be able to see why it landed there.</p>
 
@@ -33500,6 +34110,59 @@ proportional bar without hardcoding the weights. </p></td>
                 <tr>
                   <td>enabled</td>
                   <td><a href="#bool">bool</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+            </tbody>
+          </table>
+
+          
+
+        
+      
+        <h3 id="loci.localcontext.WeatherAttribution">WeatherAttribution</h3>
+        <p>WeatherAttribution names the provider that answered. Its terms require the</p><p>mark and the legal link wherever its data is shown.</p>
+
+        
+          <table class="field-table">
+            <thead>
+              <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td>provider</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p>&#34;weatherkit&#34;, &#34;openweather&#34;, &#34;openmeteo&#34;. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>service_name</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p>Display name, e.g. &#34;Apple Weather&#34;. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>logo_light_url</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p>Absolute logo URLs for light and dark backgrounds; empty when the
+provider has none (show service_name as text). </p></td>
+                </tr>
+              
+                <tr>
+                  <td>logo_dark_url</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>legal_url</td>
+                  <td><a href="#string">string</a></td>
                   <td></td>
                   <td><p> </p></td>
                 </tr>
@@ -33687,6 +34350,24 @@ headlines for their home country, next destination and recent visits.</p></td>
                 <td><p>GetHereBrief describes the place the caller is standing in: its name,
 weather, alerts and three short headline lists. The RPC does not fail
 because one source did.</p></td>
+              </tr>
+            
+              <tr>
+                <td>GetPlaceBrief</td>
+                <td><a href="#loci.localcontext.GetPlaceBriefRequest">GetPlaceBriefRequest</a></td>
+                <td><a href="#loci.localcontext.PlaceBrief">PlaceBrief</a></td>
+                <td><p>GetPlaceBrief is the landing hero: the resolved city, current weather,
+up to 10 days of forecast and a blurred city photo. It never waits on
+news. Answers Unimplemented when the feature is off; clients then keep
+their previous layout.</p></td>
+              </tr>
+            
+              <tr>
+                <td>GetPlaceHighlights</td>
+                <td><a href="#loci.localcontext.GetPlaceHighlightsRequest">GetPlaceHighlightsRequest</a></td>
+                <td><a href="#loci.localcontext.GetPlaceHighlightsResponse">GetPlaceHighlightsResponse</a></td>
+                <td><p>GetPlaceHighlights lists places worth seeing near the caller or in a
+city, from the catalogue only (no generation).</p></td>
               </tr>
             
           </tbody>

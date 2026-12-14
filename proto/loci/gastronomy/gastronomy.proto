@@ -107,6 +107,10 @@ message GetCityGastronomyRequest {
     }];
     string city_id = 2 [(buf.validate.field).string.uuid = true];
   }
+  // When true, answer only from cache: a city with no cached gastronomy
+  // returns NotFound instead of generating. The landing screen sets it so
+  // loading the dashboard never spends model budget.
+  bool cached_only = 3;
 }
 
 message GetCityGastronomyResponse {
