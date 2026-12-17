@@ -24,4 +24,8 @@ message Entitlements {
   bool export_full = 7; // multi-day PDF + Markdown
   // "Fix my day" is switched on for this deployment.
   bool fix_my_day = 8;
+  // Trip progress is switched on for this deployment: progress and the
+  // Finished stamp on trips, Pick up where you left off, places seen before,
+  // and the achievements a trip earned (GetTripProgress, MarkSeenStops).
+  bool trip_progress = 9;
 }

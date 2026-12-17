@@ -3629,6 +3629,14 @@
                 </li>
               
                 <li>
+                  <a href="#loci.gamification.GetTripProgressRequest"><span class="badge">M</span>GetTripProgressRequest</a>
+                </li>
+              
+                <li>
+                  <a href="#loci.gamification.GetTripProgressResponse"><span class="badge">M</span>GetTripProgressResponse</a>
+                </li>
+              
+                <li>
                   <a href="#loci.gamification.LeaderboardEntry"><span class="badge">M</span>LeaderboardEntry</a>
                 </li>
               
@@ -3657,6 +3665,14 @@
                 </li>
               
                 <li>
+                  <a href="#loci.gamification.MarkSeenStopsRequest"><span class="badge">M</span>MarkSeenStopsRequest</a>
+                </li>
+              
+                <li>
+                  <a href="#loci.gamification.MarkSeenStopsResponse"><span class="badge">M</span>MarkSeenStopsResponse</a>
+                </li>
+              
+                <li>
                   <a href="#loci.gamification.MarkStopRequest"><span class="badge">M</span>MarkStopRequest</a>
                 </li>
               
@@ -3674,6 +3690,10 @@
               
                 <li>
                   <a href="#loci.gamification.Progress"><span class="badge">M</span>Progress</a>
+                </li>
+              
+                <li>
+                  <a href="#loci.gamification.SeenStop"><span class="badge">M</span>SeenStop</a>
                 </li>
               
                 <li>
@@ -19958,6 +19978,24 @@ owner. Set with SetTripPlanningRules; on the owner&#39;s and members&#39; reads.
 Read only: SaveTrip ignores it. </p></td>
                 </tr>
               
+                <tr>
+                  <td>finished_at</td>
+                  <td><a href="#google.protobuf.Timestamp">google.protobuf.Timestamp</a></td>
+                  <td>optional</td>
+                  <td><p>When the trip was first finished: every day with stops finished. It stays
+when the trip is edited afterwards, even when a new day or stop is left
+to see. Absent until then. Read only; SaveTrip ignores it. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>walk_visits</td>
+                  <td><a href="#int32">int32</a></td>
+                  <td></td>
+                  <td><p>Separate visits in which stops of this trip were walked: walking days
+fewer than 5 days apart are one visit. Stops marked from travel history
+do not count. 0 when nothing was walked. Read only; SaveTrip ignores it. </p></td>
+                </tr>
+              
             </tbody>
           </table>
 
@@ -20472,6 +20510,15 @@ notes above, which holds the AI&#39;s rationale and is never overwritten by it. 
 works around it. Set with SetStopLocked; SaveTrip ignores it. It does not
 stop the traveller from moving the stop themselves. Nothing to do with the
 stop&#39;s pin, which is latitude/longitude above. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>from_history</td>
+                  <td><a href="#bool">bool</a></td>
+                  <td></td>
+                  <td><p>The stop was marked done from the owner&#39;s travel history
+(GamificationService.MarkSeenStops), not walked on this trip. Read only;
+SaveTrip ignores it. </p></td>
                 </tr>
               
             </tbody>
@@ -36243,6 +36290,15 @@ account is AlreadyExists.</p></td>
                   <td><p>&#34;Fix my day&#34; is switched on for this deployment. </p></td>
                 </tr>
               
+                <tr>
+                  <td>trip_progress</td>
+                  <td><a href="#bool">bool</a></td>
+                  <td></td>
+                  <td><p>Trip progress is switched on for this deployment: progress and the
+Finished stamp on trips, Pick up where you left off, places seen before,
+and the achievements a trip earned (GetTripProgress, MarkSeenStops). </p></td>
+                </tr>
+              
             </tbody>
           </table>
 
@@ -40712,6 +40768,62 @@ include it; the rows are empty then. </p></td>
 
         
       
+        <h3 id="loci.gamification.GetTripProgressRequest">GetTripProgressRequest</h3>
+        <p></p>
+
+        
+          <table class="field-table">
+            <thead>
+              <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td>trip_id</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+            </tbody>
+          </table>
+
+          
+
+        
+      
+        <h3 id="loci.gamification.GetTripProgressResponse">GetTripProgressResponse</h3>
+        <p></p>
+
+        
+          <table class="field-table">
+            <thead>
+              <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td>seen_before</td>
+                  <td><a href="#loci.gamification.SeenStop">SeenStop</a></td>
+                  <td>repeated</td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>earned</td>
+                  <td><a href="#loci.achievement.AchievementSummary">loci.achievement.AchievementSummary</a></td>
+                  <td>repeated</td>
+                  <td><p>Achievements (and track tiers) earned by marking stops of this trip,
+newest first. </p></td>
+                </tr>
+              
+            </tbody>
+          </table>
+
+          
+
+        
+      
         <h3 id="loci.gamification.LeaderboardEntry">LeaderboardEntry</h3>
         <p></p>
 
@@ -40942,6 +41054,96 @@ Always 0 on someone else&#39;s. </p></td>
 
         
       
+        <h3 id="loci.gamification.MarkSeenStopsRequest">MarkSeenStopsRequest</h3>
+        <p></p>
+
+        
+          <table class="field-table">
+            <thead>
+              <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td>trip_id</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>stop_ids</td>
+                  <td><a href="#string">string</a></td>
+                  <td>repeated</td>
+                  <td><p>The stops the owner was shown as seen before. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>timezone</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p>IANA zone of the device, as in DailyCheckInRequest. </p></td>
+                </tr>
+              
+            </tbody>
+          </table>
+
+          
+
+        
+      
+        <h3 id="loci.gamification.MarkSeenStopsResponse">MarkSeenStopsResponse</h3>
+        <p></p>
+
+        
+          <table class="field-table">
+            <thead>
+              <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td>marked_stop_ids</td>
+                  <td><a href="#string">string</a></td>
+                  <td>repeated</td>
+                  <td><p>The stops this call marked done. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>days_finished</td>
+                  <td><a href="#int32">int32</a></td>
+                  <td></td>
+                  <td><p>Days this call finished. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>trip_finished</td>
+                  <td><a href="#bool">bool</a></td>
+                  <td></td>
+                  <td><p>True when this call finished the whole trip. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>every_stop</td>
+                  <td><a href="#bool">bool</a></td>
+                  <td></td>
+                  <td><p>True when this call made every stop of the finished trip done. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>unlocked</td>
+                  <td><a href="#loci.achievement.Achievement">loci.achievement.Achievement</a></td>
+                  <td>repeated</td>
+                  <td><p>Achievements (and track tiers) this call earned. </p></td>
+                </tr>
+              
+            </tbody>
+          </table>
+
+          
+
+        
+      
         <h3 id="loci.gamification.MarkStopRequest">MarkStopRequest</h3>
         <p></p>
 
@@ -40997,6 +41199,15 @@ records it as a visit made on the spot. Earns no points of its own.
 Keep it with a mark made offline and send it as it was: a fix taken close
 to the place within the last 7 days also dates the visit, which is
 otherwise dated when the server receives the mark. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>marked_at</td>
+                  <td><a href="#google.protobuf.Timestamp">google.protobuf.Timestamp</a></td>
+                  <td>optional</td>
+                  <td><p>When the stop was marked on the device, for a mark kept offline and sent
+later. Dates the walk when it is in the past and no older than a kept
+mark may be; otherwise the server&#39;s time is used. </p></td>
                 </tr>
               
             </tbody>
@@ -41065,6 +41276,13 @@ otherwise dated when the server receives the mark. </p></td>
                   <td><p>True when the caller&#39;s travel history holds the visit for this stop, so
 the client must not send RecordVisit for it as well. Servers that predate
 this leave it false. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>every_stop</td>
+                  <td><a href="#bool">bool</a></td>
+                  <td></td>
+                  <td><p>True when this call made every stop of the finished trip done. </p></td>
                 </tr>
               
             </tbody>
@@ -41271,6 +41489,37 @@ was awarded with; retired kinds have 0 here. </p></td>
                   <td><a href="#loci.gamification.TodayChecklist">TodayChecklist</a></td>
                   <td></td>
                   <td><p> </p></td>
+                </tr>
+              
+            </tbody>
+          </table>
+
+          
+
+        
+      
+        <h3 id="loci.gamification.SeenStop">SeenStop</h3>
+        <p>SeenStop is an open or skipped stop whose place the owner already visited</p><p>outside this trip.</p>
+
+        
+          <table class="field-table">
+            <thead>
+              <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td>stop_id</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>visited_at</td>
+                  <td><a href="#google.protobuf.Timestamp">google.protobuf.Timestamp</a></td>
+                  <td></td>
+                  <td><p>The latest such visit. </p></td>
                 </tr>
               
             </tbody>
@@ -41743,6 +41992,30 @@ follower; a user who blocked the caller is NotFound.</p></td>
                 <td><a href="#loci.gamification.MarkAchievementsSeenRequest">MarkAchievementsSeenRequest</a></td>
                 <td><a href="#loci.gamification.MarkAchievementsSeenResponse">MarkAchievementsSeenResponse</a></td>
                 <td><p>MarkAchievementsSeen clears is_new on the caller&#39;s achievements.</p></td>
+              </tr>
+            
+              <tr>
+                <td>GetTripProgress</td>
+                <td><a href="#loci.gamification.GetTripProgressRequest">GetTripProgressRequest</a></td>
+                <td><a href="#loci.gamification.GetTripProgressResponse">GetTripProgressResponse</a></td>
+                <td><p>GetTripProgress is what the owner of a trip sees about it beyond its
+stops: the open or skipped stops whose place the owner already visited
+outside this trip, and the achievements this trip earned. Owner only.
+Unimplemented while trip progress is switched off
+(Entitlements.trip_progress).</p></td>
+              </tr>
+            
+              <tr>
+                <td>MarkSeenStops</td>
+                <td><a href="#loci.gamification.MarkSeenStopsRequest">MarkSeenStopsRequest</a></td>
+                <td><a href="#loci.gamification.MarkSeenStopsResponse">MarkSeenStopsResponse</a></td>
+                <td><p>MarkSeenStops marks done the given stops whose place the owner already
+visited outside this trip, as GetTripProgress lists them; any other id is
+left as it is. These marks earn no points of their own and record no new
+visit. They count towards finishing a day or the trip, but a day or trip
+pays its points only once at least one of its stops was walked. Undo with
+MarkStop(OPEN). Owner only. Unimplemented while trip progress is switched
+off.</p></td>
               </tr>
             
           </tbody>
@@ -49147,6 +49420,27 @@ provider says so; 0 unless PRICED. </p></td>
                   <td><a href="#string">string</a></td>
                   <td></td>
                   <td><p> </p></td>
+                </tr>
+              
+                <tr>
+                  <td>finished_on</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p>Local date (YYYY-MM-DD) the trip was first finished; empty while it is not. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>visits</td>
+                  <td><a href="#int32">int32</a></td>
+                  <td></td>
+                  <td><p>Separate visits in which stops were walked, as TripDraft.walk_visits. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>every_stop</td>
+                  <td><a href="#bool">bool</a></td>
+                  <td></td>
+                  <td><p>True when every stop of the finished trip is done. </p></td>
                 </tr>
               
             </tbody>

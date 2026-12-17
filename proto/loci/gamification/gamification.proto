@@ -57,6 +57,20 @@ service GamificationService {
   rpc ListAchievements(ListAchievementsRequest) returns (ListAchievementsResponse);
   // MarkAchievementsSeen clears is_new on the caller's achievements.
   rpc MarkAchievementsSeen(MarkAchievementsSeenRequest) returns (MarkAchievementsSeenResponse);
+  // GetTripProgress is what the owner of a trip sees about it beyond its
+  // stops: the open or skipped stops whose place the owner already visited
+  // outside this trip, and the achievements this trip earned. Owner only.
+  // Unimplemented while trip progress is switched off
+  // (Entitlements.trip_progress).
+  rpc GetTripProgress(GetTripProgressRequest) returns (GetTripProgressResponse);
+  // MarkSeenStops marks done the given stops whose place the owner already
+  // visited outside this trip, as GetTripProgress lists them; any other id is
+  // left as it is. These marks earn no points of their own and record no new
+  // visit. They count towards finishing a day or the trip, but a day or trip
+  // pays its points only once at least one of its stops was walked. Undo with
+  // MarkStop(OPEN). Owner only. Unimplemented while trip progress is switched
+  // off.
+  rpc MarkSeenStops(MarkSeenStopsRequest) returns (MarkSeenStopsResponse);
 }
 
 enum PointsKind {
@@ -419,6 +433,10 @@ message MarkStopRequest {
   // to the place within the last 7 days also dates the visit, which is
   // otherwise dated when the server receives the mark.
   optional loci.travelhistory.DeviceFix device_location = 6;
+  // When the stop was marked on the device, for a mark kept offline and sent
+  // later. Dates the walk when it is in the past and no older than a kept
+  // mark may be; otherwise the server's time is used.
+  optional google.protobuf.Timestamp marked_at = 7;
 }
 
 message MarkStopResponse {
@@ -436,6 +454,8 @@ message MarkStopResponse {
   // the client must not send RecordVisit for it as well. Servers that predate
   // this leave it false.
   bool visit_recorded = 7;
+  // True when this call made every stop of the finished trip done.
+  bool every_stop = 8;
 }
 
 message ListAchievementsRequest {
@@ -473,3 +493,61 @@ message MarkAchievementsSeenRequest {
 }
 
 message MarkAchievementsSeenResponse {}
+
+message GetTripProgressRequest {
+  string trip_id = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 100
+  }];
+}
+
+// SeenStop is an open or skipped stop whose place the owner already visited
+// outside this trip.
+message SeenStop {
+  string stop_id = 1 [(buf.validate.field).string.max_len = 100];
+  // The latest such visit.
+  google.protobuf.Timestamp visited_at = 2;
+}
+
+message GetTripProgressResponse {
+  repeated SeenStop seen_before = 1 [(buf.validate.field).repeated.max_items = 500];
+  // Achievements (and track tiers) earned by marking stops of this trip,
+  // newest first.
+  repeated loci.achievement.AchievementSummary earned = 2 [(buf.validate.field).repeated.max_items = 50];
+}
+
+message MarkSeenStopsRequest {
+  string trip_id = 1 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 100
+  }];
+  // The stops the owner was shown as seen before.
+  repeated string stop_ids = 2 [(buf.validate.field).repeated = {
+    min_items: 1
+    max_items: 500
+    items: {
+      string: {
+        min_len: 1
+        max_len: 100
+      }
+    }
+  }];
+  // IANA zone of the device, as in DailyCheckInRequest.
+  string timezone = 3 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 64
+  }];
+}
+
+message MarkSeenStopsResponse {
+  // The stops this call marked done.
+  repeated string marked_stop_ids = 1;
+  // Days this call finished.
+  int32 days_finished = 2 [(buf.validate.field).int32.gte = 0];
+  // True when this call finished the whole trip.
+  bool trip_finished = 3;
+  // True when this call made every stop of the finished trip done.
+  bool every_stop = 4;
+  // Achievements (and track tiers) this call earned.
+  repeated loci.achievement.Achievement unlocked = 5;
+}

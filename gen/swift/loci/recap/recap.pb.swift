@@ -861,6 +861,15 @@ public struct Loci_Recap_DaysCard: Sendable {
 
   public var headline: String = String()
 
+  /// Local date (YYYY-MM-DD) the trip was first finished; empty while it is not.
+  public var finishedOn: String = String()
+
+  /// Separate visits in which stops were walked, as TripDraft.walk_visits.
+  public var visits: Int32 = 0
+
+  /// True when every stop of the finished trip is done.
+  public var everyStop: Bool = false
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -2584,6 +2593,9 @@ extension Loci_Recap_DaysCard: SwiftProtobuf.Message, SwiftProtobuf._MessageImpl
     3: .same(proto: "days"),
     4: .standard(proto: "busiest_day_number"),
     5: .same(proto: "headline"),
+    6: .standard(proto: "finished_on"),
+    7: .same(proto: "visits"),
+    8: .standard(proto: "every_stop"),
   ]
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
@@ -2597,6 +2609,9 @@ extension Loci_Recap_DaysCard: SwiftProtobuf.Message, SwiftProtobuf._MessageImpl
       case 3: try { try decoder.decodeRepeatedMessageField(value: &self.days) }()
       case 4: try { try decoder.decodeSingularInt32Field(value: &self.busiestDayNumber) }()
       case 5: try { try decoder.decodeSingularStringField(value: &self.headline) }()
+      case 6: try { try decoder.decodeSingularStringField(value: &self.finishedOn) }()
+      case 7: try { try decoder.decodeSingularInt32Field(value: &self.visits) }()
+      case 8: try { try decoder.decodeSingularBoolField(value: &self.everyStop) }()
       default: break
       }
     }
@@ -2618,6 +2633,15 @@ extension Loci_Recap_DaysCard: SwiftProtobuf.Message, SwiftProtobuf._MessageImpl
     if !self.headline.isEmpty {
       try visitor.visitSingularStringField(value: self.headline, fieldNumber: 5)
     }
+    if !self.finishedOn.isEmpty {
+      try visitor.visitSingularStringField(value: self.finishedOn, fieldNumber: 6)
+    }
+    if self.visits != 0 {
+      try visitor.visitSingularInt32Field(value: self.visits, fieldNumber: 7)
+    }
+    if self.everyStop != false {
+      try visitor.visitSingularBoolField(value: self.everyStop, fieldNumber: 8)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -2627,6 +2651,9 @@ extension Loci_Recap_DaysCard: SwiftProtobuf.Message, SwiftProtobuf._MessageImpl
     if lhs.days != rhs.days {return false}
     if lhs.busiestDayNumber != rhs.busiestDayNumber {return false}
     if lhs.headline != rhs.headline {return false}
+    if lhs.finishedOn != rhs.finishedOn {return false}
+    if lhs.visits != rhs.visits {return false}
+    if lhs.everyStop != rhs.everyStop {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

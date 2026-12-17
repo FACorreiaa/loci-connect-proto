@@ -154,6 +154,10 @@ message TripStop {
   // stop the traveller from moving the stop themselves. Nothing to do with the
   // stop's pin, which is latitude/longitude above.
   bool locked = 19;
+  // The stop was marked done from the owner's travel history
+  // (GamificationService.MarkSeenStops), not walked on this trip. Read only;
+  // SaveTrip ignores it.
+  bool from_history = 20;
 }
 
 // StopCheck is the result of looking a stop's place up on a real map. It
@@ -617,6 +621,14 @@ message TripDraft {
   // When the trip was kept, with SetTripKept. Null means the trip is a draft.
   // Read only: SaveTrip ignores it.
   optional google.protobuf.Timestamp saved_at = 25;
+  // When the trip was first finished: every day with stops finished. It stays
+  // when the trip is edited afterwards, even when a new day or stop is left
+  // to see. Absent until then. Read only; SaveTrip ignores it.
+  optional google.protobuf.Timestamp finished_at = 26;
+  // Separate visits in which stops of this trip were walked: walking days
+  // fewer than 5 days apart are one visit. Stops marked from travel history
+  // do not count. 0 when nothing was walked. Read only; SaveTrip ignores it.
+  int32 walk_visits = 27 [(buf.validate.field).int32.gte = 0];
 }
 
 // TripSnapshot is an immutable point-in-time copy of a trip, written on each

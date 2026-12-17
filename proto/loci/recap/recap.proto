@@ -226,6 +226,12 @@ message DaysCard {
   // Day number with the most stops done; 0 when none.
   int32 busiest_day_number = 4;
   string headline = 5;
+  // Local date (YYYY-MM-DD) the trip was first finished; empty while it is not.
+  string finished_on = 6 [(buf.validate.field).string.max_len = 10];
+  // Separate visits in which stops were walked, as TripDraft.walk_visits.
+  int32 visits = 7 [(buf.validate.field).int32.gte = 0];
+  // True when every stop of the finished trip is done.
+  bool every_stop = 8;
 }
 
 message DayStub {

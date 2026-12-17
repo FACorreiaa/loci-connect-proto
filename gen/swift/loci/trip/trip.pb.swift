@@ -1013,6 +1013,14 @@ public struct Loci_Trip_TripStop: @unchecked Sendable {
     set {_uniqueStorage()._locked = newValue}
   }
 
+  /// The stop was marked done from the owner's travel history
+  /// (GamificationService.MarkSeenStops), not walked on this trip. Read only;
+  /// SaveTrip ignores it.
+  public var fromHistory: Bool {
+    get {return _storage._fromHistory}
+    set {_uniqueStorage()._fromHistory = newValue}
+  }
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -1894,6 +1902,26 @@ public struct Loci_Trip_TripDraft: @unchecked Sendable {
   public var hasSavedAt: Bool {return _storage._savedAt != nil}
   /// Clears the value of `savedAt`. Subsequent reads from it will return its default value.
   public mutating func clearSavedAt() {_uniqueStorage()._savedAt = nil}
+
+  /// When the trip was first finished: every day with stops finished. It stays
+  /// when the trip is edited afterwards, even when a new day or stop is left
+  /// to see. Absent until then. Read only; SaveTrip ignores it.
+  public var finishedAt: SwiftProtobuf.Google_Protobuf_Timestamp {
+    get {return _storage._finishedAt ?? SwiftProtobuf.Google_Protobuf_Timestamp()}
+    set {_uniqueStorage()._finishedAt = newValue}
+  }
+  /// Returns true if `finishedAt` has been explicitly set.
+  public var hasFinishedAt: Bool {return _storage._finishedAt != nil}
+  /// Clears the value of `finishedAt`. Subsequent reads from it will return its default value.
+  public mutating func clearFinishedAt() {_uniqueStorage()._finishedAt = nil}
+
+  /// Separate visits in which stops of this trip were walked: walking days
+  /// fewer than 5 days apart are one visit. Stops marked from travel history
+  /// do not count. 0 when nothing was walked. Read only; SaveTrip ignores it.
+  public var walkVisits: Int32 {
+    get {return _storage._walkVisits}
+    set {_uniqueStorage()._walkVisits = newValue}
+  }
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
@@ -3668,6 +3696,7 @@ extension Loci_Trip_TripStop: SwiftProtobuf.Message, SwiftProtobuf._MessageImple
     17: .same(proto: "check"),
     18: .standard(proto: "user_note"),
     19: .same(proto: "locked"),
+    20: .standard(proto: "from_history"),
   ]
 
   fileprivate class _StorageClass {
@@ -3690,6 +3719,7 @@ extension Loci_Trip_TripStop: SwiftProtobuf.Message, SwiftProtobuf._MessageImple
     var _check: Loci_Trip_StopCheck? = nil
     var _userNote: String = String()
     var _locked: Bool = false
+    var _fromHistory: Bool = false
 
     #if swift(>=5.10)
       // This property is used as the initial default value for new instances of the type.
@@ -3723,6 +3753,7 @@ extension Loci_Trip_TripStop: SwiftProtobuf.Message, SwiftProtobuf._MessageImple
       _check = source._check
       _userNote = source._userNote
       _locked = source._locked
+      _fromHistory = source._fromHistory
     }
   }
 
@@ -3760,6 +3791,7 @@ extension Loci_Trip_TripStop: SwiftProtobuf.Message, SwiftProtobuf._MessageImple
         case 17: try { try decoder.decodeSingularMessageField(value: &_storage._check) }()
         case 18: try { try decoder.decodeSingularStringField(value: &_storage._userNote) }()
         case 19: try { try decoder.decodeSingularBoolField(value: &_storage._locked) }()
+        case 20: try { try decoder.decodeSingularBoolField(value: &_storage._fromHistory) }()
         default: break
         }
       }
@@ -3829,6 +3861,9 @@ extension Loci_Trip_TripStop: SwiftProtobuf.Message, SwiftProtobuf._MessageImple
       if _storage._locked != false {
         try visitor.visitSingularBoolField(value: _storage._locked, fieldNumber: 19)
       }
+      if _storage._fromHistory != false {
+        try visitor.visitSingularBoolField(value: _storage._fromHistory, fieldNumber: 20)
+      }
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -3857,6 +3892,7 @@ extension Loci_Trip_TripStop: SwiftProtobuf.Message, SwiftProtobuf._MessageImple
         if _storage._check != rhs_storage._check {return false}
         if _storage._userNote != rhs_storage._userNote {return false}
         if _storage._locked != rhs_storage._locked {return false}
+        if _storage._fromHistory != rhs_storage._fromHistory {return false}
         return true
       }
       if !storagesAreEqual {return false}
@@ -4978,6 +5014,8 @@ extension Loci_Trip_TripDraft: SwiftProtobuf.Message, SwiftProtobuf._MessageImpl
     23: .same(proto: "members"),
     24: .standard(proto: "co_planners_may_apply"),
     25: .standard(proto: "saved_at"),
+    26: .standard(proto: "finished_at"),
+    27: .standard(proto: "walk_visits"),
   ]
 
   fileprivate class _StorageClass {
@@ -5006,6 +5044,8 @@ extension Loci_Trip_TripDraft: SwiftProtobuf.Message, SwiftProtobuf._MessageImpl
     var _members: [Loci_Trip_TripMember] = []
     var _coPlannersMayApply: Bool = false
     var _savedAt: SwiftProtobuf.Google_Protobuf_Timestamp? = nil
+    var _finishedAt: SwiftProtobuf.Google_Protobuf_Timestamp? = nil
+    var _walkVisits: Int32 = 0
 
     #if swift(>=5.10)
       // This property is used as the initial default value for new instances of the type.
@@ -5045,6 +5085,8 @@ extension Loci_Trip_TripDraft: SwiftProtobuf.Message, SwiftProtobuf._MessageImpl
       _members = source._members
       _coPlannersMayApply = source._coPlannersMayApply
       _savedAt = source._savedAt
+      _finishedAt = source._finishedAt
+      _walkVisits = source._walkVisits
     }
   }
 
@@ -5088,6 +5130,8 @@ extension Loci_Trip_TripDraft: SwiftProtobuf.Message, SwiftProtobuf._MessageImpl
         case 23: try { try decoder.decodeRepeatedMessageField(value: &_storage._members) }()
         case 24: try { try decoder.decodeSingularBoolField(value: &_storage._coPlannersMayApply) }()
         case 25: try { try decoder.decodeSingularMessageField(value: &_storage._savedAt) }()
+        case 26: try { try decoder.decodeSingularMessageField(value: &_storage._finishedAt) }()
+        case 27: try { try decoder.decodeSingularInt32Field(value: &_storage._walkVisits) }()
         default: break
         }
       }
@@ -5175,6 +5219,12 @@ extension Loci_Trip_TripDraft: SwiftProtobuf.Message, SwiftProtobuf._MessageImpl
       try { if let v = _storage._savedAt {
         try visitor.visitSingularMessageField(value: v, fieldNumber: 25)
       } }()
+      try { if let v = _storage._finishedAt {
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 26)
+      } }()
+      if _storage._walkVisits != 0 {
+        try visitor.visitSingularInt32Field(value: _storage._walkVisits, fieldNumber: 27)
+      }
     }
     try unknownFields.traverse(visitor: &visitor)
   }
@@ -5209,6 +5259,8 @@ extension Loci_Trip_TripDraft: SwiftProtobuf.Message, SwiftProtobuf._MessageImpl
         if _storage._members != rhs_storage._members {return false}
         if _storage._coPlannersMayApply != rhs_storage._coPlannersMayApply {return false}
         if _storage._savedAt != rhs_storage._savedAt {return false}
+        if _storage._finishedAt != rhs_storage._finishedAt {return false}
+        if _storage._walkVisits != rhs_storage._walkVisits {return false}
         return true
       }
       if !storagesAreEqual {return false}

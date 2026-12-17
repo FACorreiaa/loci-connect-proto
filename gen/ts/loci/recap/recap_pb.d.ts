@@ -561,6 +561,27 @@ export declare type DaysCard = Message<"loci.recap.DaysCard"> & {
    * @generated from field: string headline = 5;
    */
   headline: string;
+
+  /**
+   * Local date (YYYY-MM-DD) the trip was first finished; empty while it is not.
+   *
+   * @generated from field: string finished_on = 6;
+   */
+  finishedOn: string;
+
+  /**
+   * Separate visits in which stops were walked, as TripDraft.walk_visits.
+   *
+   * @generated from field: int32 visits = 7;
+   */
+  visits: number;
+
+  /**
+   * True when every stop of the finished trip is done.
+   *
+   * @generated from field: bool every_stop = 8;
+   */
+  everyStop: boolean;
 };
 
 /**

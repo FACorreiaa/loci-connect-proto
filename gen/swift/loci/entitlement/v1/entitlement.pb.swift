@@ -57,6 +57,11 @@ public struct Loci_Entitlement_V1_Entitlements: Sendable {
   /// "Fix my day" is switched on for this deployment.
   public var fixMyDay: Bool = false
 
+  /// Trip progress is switched on for this deployment: progress and the
+  /// Finished stamp on trips, Pick up where you left off, places seen before,
+  /// and the achievements a trip earned (GetTripProgress, MarkSeenStops).
+  public var tripProgress: Bool = false
+
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
@@ -96,6 +101,7 @@ extension Loci_Entitlement_V1_Entitlements: SwiftProtobuf.Message, SwiftProtobuf
     6: .standard(proto: "advanced_filters"),
     7: .standard(proto: "export_full"),
     8: .standard(proto: "fix_my_day"),
+    9: .standard(proto: "trip_progress"),
   ]
 
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
@@ -112,6 +118,7 @@ extension Loci_Entitlement_V1_Entitlements: SwiftProtobuf.Message, SwiftProtobuf
       case 6: try { try decoder.decodeSingularBoolField(value: &self.advancedFilters) }()
       case 7: try { try decoder.decodeSingularBoolField(value: &self.exportFull) }()
       case 8: try { try decoder.decodeSingularBoolField(value: &self.fixMyDay) }()
+      case 9: try { try decoder.decodeSingularBoolField(value: &self.tripProgress) }()
       default: break
       }
     }
@@ -142,6 +149,9 @@ extension Loci_Entitlement_V1_Entitlements: SwiftProtobuf.Message, SwiftProtobuf
     if self.fixMyDay != false {
       try visitor.visitSingularBoolField(value: self.fixMyDay, fieldNumber: 8)
     }
+    if self.tripProgress != false {
+      try visitor.visitSingularBoolField(value: self.tripProgress, fieldNumber: 9)
+    }
     try unknownFields.traverse(visitor: &visitor)
   }
 
@@ -154,6 +164,7 @@ extension Loci_Entitlement_V1_Entitlements: SwiftProtobuf.Message, SwiftProtobuf
     if lhs.advancedFilters != rhs.advancedFilters {return false}
     if lhs.exportFull != rhs.exportFull {return false}
     if lhs.fixMyDay != rhs.fixMyDay {return false}
+    if lhs.tripProgress != rhs.tripProgress {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
