@@ -6,7 +6,7 @@ import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobu
 import type { Message } from "@bufbuild/protobuf";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import type { PublicUser } from "../social/social_pb";
-import type { Achievement } from "../achievement/achievement_pb";
+import type { Achievement, AchievementSummary } from "../achievement/achievement_pb";
 import type { TripStopStatus } from "../trip/trip_pb";
 import type { DeviceFix } from "../travelhistory/travelhistory_pb";
 
@@ -943,6 +943,15 @@ export declare type MarkStopRequest = Message<"loci.gamification.MarkStopRequest
    * @generated from field: optional loci.travelhistory.DeviceFix device_location = 6;
    */
   deviceLocation?: DeviceFix;
+
+  /**
+   * When the stop was marked on the device, for a mark kept offline and sent
+   * later. Dates the walk when it is in the past and no older than a kept
+   * mark may be; otherwise the server's time is used.
+   *
+   * @generated from field: optional google.protobuf.Timestamp marked_at = 7;
+   */
+  markedAt?: Timestamp;
 };
 
 /**
@@ -1001,6 +1010,13 @@ export declare type MarkStopResponse = Message<"loci.gamification.MarkStopRespon
    * @generated from field: bool visit_recorded = 7;
    */
   visitRecorded: boolean;
+
+  /**
+   * True when this call made every stop of the finished trip done.
+   *
+   * @generated from field: bool every_stop = 8;
+   */
+  everyStop: boolean;
 };
 
 /**
@@ -1097,6 +1113,148 @@ export declare type MarkAchievementsSeenResponse = Message<"loci.gamification.Ma
  * Use `create(MarkAchievementsSeenResponseSchema)` to create a new message.
  */
 export declare const MarkAchievementsSeenResponseSchema: GenMessage<MarkAchievementsSeenResponse>;
+
+/**
+ * @generated from message loci.gamification.GetTripProgressRequest
+ */
+export declare type GetTripProgressRequest = Message<"loci.gamification.GetTripProgressRequest"> & {
+  /**
+   * @generated from field: string trip_id = 1;
+   */
+  tripId: string;
+};
+
+/**
+ * Describes the message loci.gamification.GetTripProgressRequest.
+ * Use `create(GetTripProgressRequestSchema)` to create a new message.
+ */
+export declare const GetTripProgressRequestSchema: GenMessage<GetTripProgressRequest>;
+
+/**
+ * SeenStop is an open or skipped stop whose place the owner already visited
+ * outside this trip.
+ *
+ * @generated from message loci.gamification.SeenStop
+ */
+export declare type SeenStop = Message<"loci.gamification.SeenStop"> & {
+  /**
+   * @generated from field: string stop_id = 1;
+   */
+  stopId: string;
+
+  /**
+   * The latest such visit.
+   *
+   * @generated from field: google.protobuf.Timestamp visited_at = 2;
+   */
+  visitedAt?: Timestamp;
+};
+
+/**
+ * Describes the message loci.gamification.SeenStop.
+ * Use `create(SeenStopSchema)` to create a new message.
+ */
+export declare const SeenStopSchema: GenMessage<SeenStop>;
+
+/**
+ * @generated from message loci.gamification.GetTripProgressResponse
+ */
+export declare type GetTripProgressResponse = Message<"loci.gamification.GetTripProgressResponse"> & {
+  /**
+   * @generated from field: repeated loci.gamification.SeenStop seen_before = 1;
+   */
+  seenBefore: SeenStop[];
+
+  /**
+   * Achievements (and track tiers) earned by marking stops of this trip,
+   * newest first.
+   *
+   * @generated from field: repeated loci.achievement.AchievementSummary earned = 2;
+   */
+  earned: AchievementSummary[];
+};
+
+/**
+ * Describes the message loci.gamification.GetTripProgressResponse.
+ * Use `create(GetTripProgressResponseSchema)` to create a new message.
+ */
+export declare const GetTripProgressResponseSchema: GenMessage<GetTripProgressResponse>;
+
+/**
+ * @generated from message loci.gamification.MarkSeenStopsRequest
+ */
+export declare type MarkSeenStopsRequest = Message<"loci.gamification.MarkSeenStopsRequest"> & {
+  /**
+   * @generated from field: string trip_id = 1;
+   */
+  tripId: string;
+
+  /**
+   * The stops the owner was shown as seen before.
+   *
+   * @generated from field: repeated string stop_ids = 2;
+   */
+  stopIds: string[];
+
+  /**
+   * IANA zone of the device, as in DailyCheckInRequest.
+   *
+   * @generated from field: string timezone = 3;
+   */
+  timezone: string;
+};
+
+/**
+ * Describes the message loci.gamification.MarkSeenStopsRequest.
+ * Use `create(MarkSeenStopsRequestSchema)` to create a new message.
+ */
+export declare const MarkSeenStopsRequestSchema: GenMessage<MarkSeenStopsRequest>;
+
+/**
+ * @generated from message loci.gamification.MarkSeenStopsResponse
+ */
+export declare type MarkSeenStopsResponse = Message<"loci.gamification.MarkSeenStopsResponse"> & {
+  /**
+   * The stops this call marked done.
+   *
+   * @generated from field: repeated string marked_stop_ids = 1;
+   */
+  markedStopIds: string[];
+
+  /**
+   * Days this call finished.
+   *
+   * @generated from field: int32 days_finished = 2;
+   */
+  daysFinished: number;
+
+  /**
+   * True when this call finished the whole trip.
+   *
+   * @generated from field: bool trip_finished = 3;
+   */
+  tripFinished: boolean;
+
+  /**
+   * True when this call made every stop of the finished trip done.
+   *
+   * @generated from field: bool every_stop = 4;
+   */
+  everyStop: boolean;
+
+  /**
+   * Achievements (and track tiers) this call earned.
+   *
+   * @generated from field: repeated loci.achievement.Achievement unlocked = 5;
+   */
+  unlocked: Achievement[];
+};
+
+/**
+ * Describes the message loci.gamification.MarkSeenStopsResponse.
+ * Use `create(MarkSeenStopsResponseSchema)` to create a new message.
+ */
+export declare const MarkSeenStopsResponseSchema: GenMessage<MarkSeenStopsResponse>;
 
 /**
  * @generated from enum loci.gamification.PointsKind
@@ -1507,6 +1665,36 @@ export declare const GamificationService: GenService<{
     methodKind: "unary";
     input: typeof MarkAchievementsSeenRequestSchema;
     output: typeof MarkAchievementsSeenResponseSchema;
+  },
+  /**
+   * GetTripProgress is what the owner of a trip sees about it beyond its
+   * stops: the open or skipped stops whose place the owner already visited
+   * outside this trip, and the achievements this trip earned. Owner only.
+   * Unimplemented while trip progress is switched off
+   * (Entitlements.trip_progress).
+   *
+   * @generated from rpc loci.gamification.GamificationService.GetTripProgress
+   */
+  getTripProgress: {
+    methodKind: "unary";
+    input: typeof GetTripProgressRequestSchema;
+    output: typeof GetTripProgressResponseSchema;
+  },
+  /**
+   * MarkSeenStops marks done the given stops whose place the owner already
+   * visited outside this trip, as GetTripProgress lists them; any other id is
+   * left as it is. These marks earn no points of their own and record no new
+   * visit. They count towards finishing a day or the trip, but a day or trip
+   * pays its points only once at least one of its stops was walked. Undo with
+   * MarkStop(OPEN). Owner only. Unimplemented while trip progress is switched
+   * off.
+   *
+   * @generated from rpc loci.gamification.GamificationService.MarkSeenStops
+   */
+  markSeenStops: {
+    methodKind: "unary";
+    input: typeof MarkSeenStopsRequestSchema;
+    output: typeof MarkSeenStopsResponseSchema;
   },
 }>;
 

@@ -219,6 +219,15 @@ export declare type TripStop = Message<"loci.trip.TripStop"> & {
    * @generated from field: bool locked = 19;
    */
   locked: boolean;
+
+  /**
+   * The stop was marked done from the owner's travel history
+   * (GamificationService.MarkSeenStops), not walked on this trip. Read only;
+   * SaveTrip ignores it.
+   *
+   * @generated from field: bool from_history = 20;
+   */
+  fromHistory: boolean;
 };
 
 /**
@@ -1232,6 +1241,24 @@ export declare type TripDraft = Message<"loci.trip.TripDraft"> & {
    * @generated from field: optional google.protobuf.Timestamp saved_at = 25;
    */
   savedAt?: Timestamp;
+
+  /**
+   * When the trip was first finished: every day with stops finished. It stays
+   * when the trip is edited afterwards, even when a new day or stop is left
+   * to see. Absent until then. Read only; SaveTrip ignores it.
+   *
+   * @generated from field: optional google.protobuf.Timestamp finished_at = 26;
+   */
+  finishedAt?: Timestamp;
+
+  /**
+   * Separate visits in which stops of this trip were walked: walking days
+   * fewer than 5 days apart are one visit. Stops marked from travel history
+   * do not count. 0 when nothing was walked. Read only; SaveTrip ignores it.
+   *
+   * @generated from field: int32 walk_visits = 27;
+   */
+  walkVisits: number;
 };
 
 /**

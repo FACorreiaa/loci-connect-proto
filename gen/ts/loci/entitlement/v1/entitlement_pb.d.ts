@@ -77,6 +77,15 @@ export declare type Entitlements = Message<"loci.entitlement.v1.Entitlements"> &
    * @generated from field: bool fix_my_day = 8;
    */
   fixMyDay: boolean;
+
+  /**
+   * Trip progress is switched on for this deployment: progress and the
+   * Finished stamp on trips, Pick up where you left off, places seen before,
+   * and the achievements a trip earned (GetTripProgress, MarkSeenStops).
+   *
+   * @generated from field: bool trip_progress = 9;
+   */
+  tripProgress: boolean;
 };
 
 /**

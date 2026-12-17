@@ -75,6 +75,24 @@ public protocol Loci_Gamification_GamificationServiceClientInterface: Sendable {
     /// MarkAchievementsSeen clears is_new on the caller's achievements.
     @available(iOS 13, *)
     func `markAchievementsSeen`(request: Loci_Gamification_MarkAchievementsSeenRequest, headers: Connect.Headers) async -> ResponseMessage<Loci_Gamification_MarkAchievementsSeenResponse>
+
+    /// GetTripProgress is what the owner of a trip sees about it beyond its
+    /// stops: the open or skipped stops whose place the owner already visited
+    /// outside this trip, and the achievements this trip earned. Owner only.
+    /// Unimplemented while trip progress is switched off
+    /// (Entitlements.trip_progress).
+    @available(iOS 13, *)
+    func `getTripProgress`(request: Loci_Gamification_GetTripProgressRequest, headers: Connect.Headers) async -> ResponseMessage<Loci_Gamification_GetTripProgressResponse>
+
+    /// MarkSeenStops marks done the given stops whose place the owner already
+    /// visited outside this trip, as GetTripProgress lists them; any other id is
+    /// left as it is. These marks earn no points of their own and record no new
+    /// visit. They count towards finishing a day or the trip, but a day or trip
+    /// pays its points only once at least one of its stops was walked. Undo with
+    /// MarkStop(OPEN). Owner only. Unimplemented while trip progress is switched
+    /// off.
+    @available(iOS 13, *)
+    func `markSeenStops`(request: Loci_Gamification_MarkSeenStopsRequest, headers: Connect.Headers) async -> ResponseMessage<Loci_Gamification_MarkSeenStopsResponse>
 }
 
 /// Concrete implementation of `Loci_Gamification_GamificationServiceClientInterface`.
@@ -135,6 +153,16 @@ public final class Loci_Gamification_GamificationServiceClient: Loci_Gamificatio
         return await self.client.unary(path: "/loci.gamification.GamificationService/MarkAchievementsSeen", idempotencyLevel: .unknown, request: request, headers: headers)
     }
 
+    @available(iOS 13, *)
+    public func `getTripProgress`(request: Loci_Gamification_GetTripProgressRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<Loci_Gamification_GetTripProgressResponse> {
+        return await self.client.unary(path: "/loci.gamification.GamificationService/GetTripProgress", idempotencyLevel: .unknown, request: request, headers: headers)
+    }
+
+    @available(iOS 13, *)
+    public func `markSeenStops`(request: Loci_Gamification_MarkSeenStopsRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<Loci_Gamification_MarkSeenStopsResponse> {
+        return await self.client.unary(path: "/loci.gamification.GamificationService/MarkSeenStops", idempotencyLevel: .unknown, request: request, headers: headers)
+    }
+
     public enum Metadata {
         public enum Methods {
             public static let getMyProgress = Connect.MethodSpec(name: "GetMyProgress", service: "loci.gamification.GamificationService", type: .unary)
@@ -147,6 +175,8 @@ public final class Loci_Gamification_GamificationServiceClient: Loci_Gamificatio
             public static let markStop = Connect.MethodSpec(name: "MarkStop", service: "loci.gamification.GamificationService", type: .unary)
             public static let listAchievements = Connect.MethodSpec(name: "ListAchievements", service: "loci.gamification.GamificationService", type: .unary)
             public static let markAchievementsSeen = Connect.MethodSpec(name: "MarkAchievementsSeen", service: "loci.gamification.GamificationService", type: .unary)
+            public static let getTripProgress = Connect.MethodSpec(name: "GetTripProgress", service: "loci.gamification.GamificationService", type: .unary)
+            public static let markSeenStops = Connect.MethodSpec(name: "MarkSeenStops", service: "loci.gamification.GamificationService", type: .unary)
         }
     }
 }

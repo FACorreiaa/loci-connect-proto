@@ -4256,6 +4256,47 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/loci.gamification.GetMyProgressResponse'
+  /loci.gamification.GamificationService/GetTripProgress:
+    post:
+      tags:
+        - loci.gamification.GamificationService
+      summary: GetTripProgress
+      description: |-
+        GetTripProgress is what the owner of a trip sees about it beyond its
+         stops: the open or skipped stops whose place the owner already visited
+         outside this trip, and the achievements this trip earned. Owner only.
+         Unimplemented while trip progress is switched off
+         (Entitlements.trip_progress).
+      operationId: loci.gamification.GamificationService.GetTripProgress
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          required: true
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+        - name: Connect-Timeout-Ms
+          in: header
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/loci.gamification.GetTripProgressRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/loci.gamification.GetTripProgressResponse'
   /loci.gamification.GamificationService/ListAchievements:
     post:
       tags:
@@ -4368,6 +4409,49 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/loci.gamification.MarkAchievementsSeenResponse'
+  /loci.gamification.GamificationService/MarkSeenStops:
+    post:
+      tags:
+        - loci.gamification.GamificationService
+      summary: MarkSeenStops
+      description: |-
+        MarkSeenStops marks done the given stops whose place the owner already
+         visited outside this trip, as GetTripProgress lists them; any other id is
+         left as it is. These marks earn no points of their own and record no new
+         visit. They count towards finishing a day or the trip, but a day or trip
+         pays its points only once at least one of its stops was walked. Undo with
+         MarkStop(OPEN). Owner only. Unimplemented while trip progress is switched
+         off.
+      operationId: loci.gamification.GamificationService.MarkSeenStops
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          required: true
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+        - name: Connect-Timeout-Ms
+          in: header
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/loci.gamification.MarkSeenStopsRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/loci.gamification.MarkSeenStopsResponse'
   /loci.gamification.GamificationService/MarkStop:
     post:
       tags:
@@ -21169,6 +21253,13 @@ components:
           type: boolean
           title: fix_my_day
           description: '"Fix my day" is switched on for this deployment.'
+        tripProgress:
+          type: boolean
+          title: trip_progress
+          description: |-
+            Trip progress is switched on for this deployment: progress and the
+             Finished stamp on trips, Pick up where you left off, places seen before,
+             and the achievements a trip earned (GetTripProgress, MarkSeenStops).
       title: Entitlements
       additionalProperties: false
     loci.entitlement.v1.GetEntitlementsRequest:
@@ -22743,6 +22834,36 @@ components:
           $ref: '#/components/schemas/loci.gamification.Progress'
       title: GetMyProgressResponse
       additionalProperties: false
+    loci.gamification.GetTripProgressRequest:
+      type: object
+      properties:
+        tripId:
+          type: string
+          title: trip_id
+          maxLength: 100
+          minLength: 1
+      title: GetTripProgressRequest
+      additionalProperties: false
+    loci.gamification.GetTripProgressResponse:
+      type: object
+      properties:
+        seenBefore:
+          type: array
+          items:
+            $ref: '#/components/schemas/loci.gamification.SeenStop'
+          title: seen_before
+          maxItems: 500
+        earned:
+          type: array
+          items:
+            $ref: '#/components/schemas/loci.achievement.AchievementSummary'
+          title: earned
+          maxItems: 50
+          description: |-
+            Achievements (and track tiers) earned by marking stops of this trip,
+             newest first.
+      title: GetTripProgressResponse
+      additionalProperties: false
     loci.gamification.LeaderboardEntry:
       type: object
       properties:
@@ -22885,6 +23006,63 @@ components:
       type: object
       title: MarkAchievementsSeenResponse
       additionalProperties: false
+    loci.gamification.MarkSeenStopsRequest:
+      type: object
+      properties:
+        tripId:
+          type: string
+          title: trip_id
+          maxLength: 100
+          minLength: 1
+        stopIds:
+          type: array
+          items:
+            type: string
+            maxLength: 100
+            minLength: 1
+          title: stop_ids
+          maxItems: 500
+          minItems: 1
+          description: The stops the owner was shown as seen before.
+        timezone:
+          type: string
+          title: timezone
+          maxLength: 64
+          minLength: 1
+          description: IANA zone of the device, as in DailyCheckInRequest.
+      title: MarkSeenStopsRequest
+      additionalProperties: false
+    loci.gamification.MarkSeenStopsResponse:
+      type: object
+      properties:
+        markedStopIds:
+          type: array
+          items:
+            type: string
+          title: marked_stop_ids
+          description: The stops this call marked done.
+        daysFinished:
+          type: integer
+          title: days_finished
+          minimum: 0
+          format: int32
+          description: Days this call finished.
+        tripFinished:
+          type: boolean
+          title: trip_finished
+          description: True when this call finished the whole trip.
+        everyStop:
+          type: boolean
+          title: every_stop
+          description: True when this call made every stop of the finished trip done.
+        unlocked:
+          type: array
+          items:
+            $ref: '#/components/schemas/loci.achievement.Achievement'
+          title: unlocked
+          description: Achievements (and track tiers) this call earned.
+      title: MarkSeenStopsResponse
+      additionalProperties: false
     loci.gamification.MarkStopRequest:
       type: object
       properties:
@@ -22927,6 +23105,15 @@ components:
              Keep it with a mark made offline and send it as it was: a fix taken close
              to the place within the last 7 days also dates the visit, which is
              otherwise dated when the server receives the mark.
+        markedAt:
+          oneOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+            - type: "null"
+          title: marked_at
+          description: |-
+            When the stop was marked on the device, for a mark kept offline and sent
+             later. Dates the walk when it is in the past and no older than a kept
+             mark may be; otherwise the server's time is used.
       title: MarkStopRequest
       additionalProperties: false
     loci.gamification.MarkStopResponse:
@@ -22969,6 +23156,10 @@ components:
             True when the caller's travel history holds the visit for this stop, so
              the client must not send RecordVisit for it as well. Servers that predate
              this leave it false.
+        everyStop:
+          type: boolean
+          title: every_stop
+          description: True when this call made every stop of the finished trip done.
       title: MarkStopResponse
       additionalProperties: false
     loci.gamification.PersonalWeek:
@@ -23126,6 +23317,22 @@ components:
          score; level, points_to_next_level, the streaks, badges and today are no
          longer advanced and are kept only for clients that still render them. Use
          GetFieldProfile instead.
+    loci.gamification.SeenStop:
+      type: object
+      properties:
+        stopId:
+          type: string
+          title: stop_id
+          maxLength: 100
+        visitedAt:
+          title: visited_at
+          description: The latest such visit.
+          $ref: '#/components/schemas/google.protobuf.Timestamp'
+      title: SeenStop
+      additionalProperties: false
+      description: |-
+        SeenStop is an open or skipped stop whose place the owner already visited
+         outside this trip.
     loci.gamification.TodayChecklist:
       type: object
       properties:
@@ -30546,6 +30753,21 @@ components:
         headline:
           type: string
           title: headline
+        finishedOn:
+          type: string
+          title: finished_on
+          maxLength: 10
+          description: Local date (YYYY-MM-DD) the trip was first finished; empty while it is not.
+        visits:
+          type: integer
+          title: visits
+          minimum: 0
+          format: int32
+          description: Separate visits in which stops were walked, as TripDraft.walk_visits.
+        everyStop:
+          type: boolean
+          title: every_stop
+          description: True when every stop of the finished trip is done.
       title: DaysCard
       additionalProperties: false
       description: DaysCard shows the days walked (ticket stubs).
@@ -39869,6 +40091,24 @@ components:
           description: |-
             When the trip was kept, with SetTripKept. Null means the trip is a draft.
              Read only: SaveTrip ignores it.
+        finishedAt:
+          oneOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+            - type: "null"
+          title: finished_at
+          description: |-
+            When the trip was first finished: every day with stops finished. It stays
+             when the trip is edited afterwards, even when a new day or stop is left
+             to see. Absent until then. Read only; SaveTrip ignores it.
+        walkVisits:
+          type: integer
+          title: walk_visits
+          minimum: 0
+          format: int32
+          description: |-
+            Separate visits in which stops of this trip were walked: walking days
+             fewer than 5 days apart are one visit. Stops marked from travel history
+             do not count. 0 when nothing was walked. Read only; SaveTrip ignores it.
       title: TripDraft
       additionalProperties: false
       description: |-
@@ -40404,6 +40644,13 @@ components:
              works around it. Set with SetStopLocked; SaveTrip ignores it. It does not
              stop the traveller from moving the stop themselves. Nothing to do with the
              stop's pin, which is latitude/longitude above.
+        fromHistory:
+          type: boolean
+          title: from_history
+          description: |-
+            The stop was marked done from the owner's travel history
+             (GamificationService.MarkSeenStops), not walked on this trip. Read only;
+             SaveTrip ignores it.
       title: TripStop
       additionalProperties: false
       description: TripStop is a single place on a day's timeline.
