@@ -154,6 +154,28 @@ export declare type TripInvitePreview = Message<"loci.trip.TripInvitePreview"> &
    * @generated from field: bool already_member = 11;
    */
   alreadyMember: boolean;
+
+  /**
+   * When every day with stops was finished. Set only for a kept trip, and only
+   * while the invite is joinable or for someone already on the trip.
+   *
+   * @generated from field: optional google.protobuf.Timestamp finished_at = 12;
+   */
+  finishedAt?: Timestamp;
+
+  /**
+   * Finished, and every stop was seen.
+   *
+   * @generated from field: bool every_stop = 13;
+   */
+  everyStop: boolean;
+
+  /**
+   * How many visits the trip was walked over. Set with finished_at.
+   *
+   * @generated from field: int32 walk_visits = 14;
+   */
+  walkVisits: number;
 };
 
 /**

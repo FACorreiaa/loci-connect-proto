@@ -4991,6 +4991,44 @@ paths:
               schema:
                 $ref: '#/components/schemas/loci.common.Response'
       deprecated: true
+  /loci.itinerary.ItineraryService/ConvertItineraryToTrip:
+    post:
+      tags:
+        - loci.itinerary.ItineraryService
+      summary: ConvertItineraryToTrip
+      description: |-
+        Turns one of the caller's older saves into a kept trip, so its stops can be
+         ticked. Safe to repeat: a save that already has a trip answers with it.
+      operationId: loci.itinerary.ItineraryService.ConvertItineraryToTrip
+      parameters:
+        - name: Connect-Protocol-Version
+          in: header
+          required: true
+          schema:
+            $ref: '#/components/schemas/connect-protocol-version'
+        - name: Connect-Timeout-Ms
+          in: header
+          schema:
+            $ref: '#/components/schemas/connect-timeout-header'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/loci.itinerary.ConvertItineraryToTripRequest'
+        required: true
+      responses:
+        default:
+          description: Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/connect.error'
+        "200":
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/loci.itinerary.ConvertItineraryToTripResponse'
   /loci.itinerary.ItineraryService/CreateList:
     post:
       tags:
@@ -24056,6 +24094,30 @@ components:
         - CONTENT_TYPE_HOTEL
         - CONTENT_TYPE_ITINERARY
       description: ContentType defines the type of content in a list item
+    loci.itinerary.ConvertItineraryToTripRequest:
+      type: object
+      properties:
+        itineraryId:
+          type: string
+          title: itinerary_id
+          format: uuid
+      title: ConvertItineraryToTripRequest
+      additionalProperties: false
+      description: ConvertItineraryToTripRequest names the older save to convert
+    loci.itinerary.ConvertItineraryToTripResponse:
+      type: object
+      properties:
+        tripId:
+          type: string
+          title: trip_id
+          maxLength: 100
+          description: Empty for SOURCE_GONE and TRIP_DELETED.
+        outcome:
+          title: outcome
+          $ref: '#/components/schemas/loci.itinerary.ItineraryConversion'
+      title: ConvertItineraryToTripResponse
+      additionalProperties: false
+      description: ConvertItineraryToTripResponse carries the trip to open, when there is one
     loci.itinerary.CreateListRequest:
       type: object
       properties:
@@ -24210,6 +24272,16 @@ components:
       title: GetUserListsResponse
       additionalProperties: false
       description: GetUserListsResponse for user lists retrieval
+    loci.itinerary.ItineraryConversion:
+      type: string
+      title: ItineraryConversion
+      enum:
+        - ITINERARY_CONVERSION_UNSPECIFIED
+        - ITINERARY_CONVERSION_CONVERTED
+        - ITINERARY_CONVERSION_EXISTING
+        - ITINERARY_CONVERSION_SOURCE_GONE
+        - ITINERARY_CONVERSION_TRIP_DELETED
+      description: ItineraryConversion is what became of an older save.
     loci.itinerary.List:
       type: object
       properties:
@@ -40269,6 +40341,24 @@ components:
           type: boolean
           title: already_member
           description: The caller already belongs to the trip (owner or member). False signed out.
+        finishedAt:
+          oneOf:
+            - $ref: '#/components/schemas/google.protobuf.Timestamp'
+            - type: "null"
+          title: finished_at
+          description: |-
+            When every day with stops was finished. Set only for a kept trip, and only
+             while the invite is joinable or for someone already on the trip.
+        everyStop:
+          type: boolean
+          title: every_stop
+          description: Finished, and every stop was seen.
+        walkVisits:
+          type: integer
+          title: walk_visits
+          minimum: 0
+          format: int32
+          description: How many visits the trip was walked over. Set with finished_at.
       title: TripInvitePreview
       additionalProperties: false
       description: |-

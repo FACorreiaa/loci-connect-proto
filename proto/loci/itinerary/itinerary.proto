@@ -439,6 +439,9 @@ service ItineraryService {
   rpc DeleteBookmark(DeleteBookmarkRequest) returns (loci.common.Response) {
     option deprecated = true;
   }
+  // Turns one of the caller's older saves into a kept trip, so its stops can be
+  // ticked. Safe to repeat: a save that already has a trip answers with it.
+  rpc ConvertItineraryToTrip(ConvertItineraryToTripRequest) returns (ConvertItineraryToTripResponse);
 }
 
 // GetItineraryRequest for retrieving a single itinerary
@@ -460,4 +463,29 @@ message DeleteBookmarkRequest {
     min_len: 1
     max_len: 100
   }];
+}
+
+// ItineraryConversion is what became of an older save.
+enum ItineraryConversion {
+  ITINERARY_CONVERSION_UNSPECIFIED = 0;
+  // A trip was built from the chat the save came from.
+  ITINERARY_CONVERSION_CONVERTED = 1;
+  // The save already had a trip.
+  ITINERARY_CONVERSION_EXISTING = 2;
+  // The chat is gone or holds no stops, so the save stays read only.
+  ITINERARY_CONVERSION_SOURCE_GONE = 3;
+  // The caller deleted this save's trip. It is not built again.
+  ITINERARY_CONVERSION_TRIP_DELETED = 4;
+}
+
+// ConvertItineraryToTripRequest names the older save to convert
+message ConvertItineraryToTripRequest {
+  string itinerary_id = 1 [(buf.validate.field).string.uuid = true];
+}
+
+// ConvertItineraryToTripResponse carries the trip to open, when there is one
+message ConvertItineraryToTripResponse {
+  // Empty for SOURCE_GONE and TRIP_DELETED.
+  string trip_id = 1 [(buf.validate.field).string.max_len = 100];
+  ItineraryConversion outcome = 2 [(buf.validate.field).enum = {defined_only: true}];
 }

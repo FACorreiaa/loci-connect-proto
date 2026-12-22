@@ -182,65 +182,110 @@ public struct Loci_Trip_TripInvite: Sendable {
 /// TripInvitePreview is what an invite link shows before joining. It is
 /// readable signed out, so it carries nothing the owner did not mean to send:
 /// no stops, no notes.
-public struct Loci_Trip_TripInvitePreview: Sendable {
+public struct Loci_Trip_TripInvitePreview: @unchecked Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
   // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
   // methods supported on all messages.
 
-  public var tripID: String = String()
+  public var tripID: String {
+    get {return _storage._tripID}
+    set {_uniqueStorage()._tripID = newValue}
+  }
 
-  public var title: String = String()
+  public var title: String {
+    get {return _storage._title}
+    set {_uniqueStorage()._title = newValue}
+  }
 
-  public var cityName: String = String()
+  public var cityName: String {
+    get {return _storage._cityName}
+    set {_uniqueStorage()._cityName = newValue}
+  }
 
   public var startDate: String {
-    get {return _startDate ?? String()}
-    set {_startDate = newValue}
+    get {return _storage._startDate ?? String()}
+    set {_uniqueStorage()._startDate = newValue}
   }
   /// Returns true if `startDate` has been explicitly set.
-  public var hasStartDate: Bool {return self._startDate != nil}
+  public var hasStartDate: Bool {return _storage._startDate != nil}
   /// Clears the value of `startDate`. Subsequent reads from it will return its default value.
-  public mutating func clearStartDate() {self._startDate = nil}
+  public mutating func clearStartDate() {_uniqueStorage()._startDate = nil}
 
   public var endDate: String {
-    get {return _endDate ?? String()}
-    set {_endDate = newValue}
+    get {return _storage._endDate ?? String()}
+    set {_uniqueStorage()._endDate = newValue}
   }
   /// Returns true if `endDate` has been explicitly set.
-  public var hasEndDate: Bool {return self._endDate != nil}
+  public var hasEndDate: Bool {return _storage._endDate != nil}
   /// Clears the value of `endDate`. Subsequent reads from it will return its default value.
-  public mutating func clearEndDate() {self._endDate = nil}
+  public mutating func clearEndDate() {_uniqueStorage()._endDate = nil}
 
-  public var dayCount: Int32 = 0
+  public var dayCount: Int32 {
+    get {return _storage._dayCount}
+    set {_uniqueStorage()._dayCount = newValue}
+  }
 
   public var owner: Loci_Social_PublicUser {
-    get {return _owner ?? Loci_Social_PublicUser()}
-    set {_owner = newValue}
+    get {return _storage._owner ?? Loci_Social_PublicUser()}
+    set {_uniqueStorage()._owner = newValue}
   }
   /// Returns true if `owner` has been explicitly set.
-  public var hasOwner: Bool {return self._owner != nil}
+  public var hasOwner: Bool {return _storage._owner != nil}
   /// Clears the value of `owner`. Subsequent reads from it will return its default value.
-  public mutating func clearOwner() {self._owner = nil}
+  public mutating func clearOwner() {_uniqueStorage()._owner = nil}
 
   /// The owner first, then members by joining order.
-  public var members: [Loci_Trip_TripMember] = []
+  public var members: [Loci_Trip_TripMember] {
+    get {return _storage._members}
+    set {_uniqueStorage()._members = newValue}
+  }
 
   /// What joining makes the caller.
-  public var role: Loci_Trip_TripRole = .unspecified
+  public var role: Loci_Trip_TripRole {
+    get {return _storage._role}
+    set {_uniqueStorage()._role = newValue}
+  }
 
   /// False once the invite expired, was revoked or ran out of uses.
-  public var joinable: Bool = false
+  public var joinable: Bool {
+    get {return _storage._joinable}
+    set {_uniqueStorage()._joinable = newValue}
+  }
 
   /// The caller already belongs to the trip (owner or member). False signed out.
-  public var alreadyMember: Bool = false
+  public var alreadyMember: Bool {
+    get {return _storage._alreadyMember}
+    set {_uniqueStorage()._alreadyMember = newValue}
+  }
+
+  /// When every day with stops was finished. Set only for a kept trip, and only
+  /// while the invite is joinable or for someone already on the trip.
+  public var finishedAt: SwiftProtobuf.Google_Protobuf_Timestamp {
+    get {return _storage._finishedAt ?? SwiftProtobuf.Google_Protobuf_Timestamp()}
+    set {_uniqueStorage()._finishedAt = newValue}
+  }
+  /// Returns true if `finishedAt` has been explicitly set.
+  public var hasFinishedAt: Bool {return _storage._finishedAt != nil}
+  /// Clears the value of `finishedAt`. Subsequent reads from it will return its default value.
+  public mutating func clearFinishedAt() {_uniqueStorage()._finishedAt = nil}
+
+  /// Finished, and every stop was seen.
+  public var everyStop: Bool {
+    get {return _storage._everyStop}
+    set {_uniqueStorage()._everyStop = newValue}
+  }
+
+  /// How many visits the trip was walked over. Set with finished_at.
+  public var walkVisits: Int32 {
+    get {return _storage._walkVisits}
+    set {_uniqueStorage()._walkVisits = newValue}
+  }
 
   public var unknownFields = SwiftProtobuf.UnknownStorage()
 
   public init() {}
 
-  fileprivate var _startDate: String? = nil
-  fileprivate var _endDate: String? = nil
-  fileprivate var _owner: Loci_Social_PublicUser? = nil
+  fileprivate var _storage = _StorageClass.defaultInstance
 }
 
 public struct Loci_Trip_CreateTripInviteRequest: Sendable {
@@ -830,83 +875,167 @@ extension Loci_Trip_TripInvitePreview: SwiftProtobuf.Message, SwiftProtobuf._Mes
     9: .same(proto: "role"),
     10: .same(proto: "joinable"),
     11: .standard(proto: "already_member"),
+    12: .standard(proto: "finished_at"),
+    13: .standard(proto: "every_stop"),
+    14: .standard(proto: "walk_visits"),
   ]
 
+  fileprivate class _StorageClass {
+    var _tripID: String = String()
+    var _title: String = String()
+    var _cityName: String = String()
+    var _startDate: String? = nil
+    var _endDate: String? = nil
+    var _dayCount: Int32 = 0
+    var _owner: Loci_Social_PublicUser? = nil
+    var _members: [Loci_Trip_TripMember] = []
+    var _role: Loci_Trip_TripRole = .unspecified
+    var _joinable: Bool = false
+    var _alreadyMember: Bool = false
+    var _finishedAt: SwiftProtobuf.Google_Protobuf_Timestamp? = nil
+    var _everyStop: Bool = false
+    var _walkVisits: Int32 = 0
+
+    #if swift(>=5.10)
+      // This property is used as the initial default value for new instances of the type.
+      // The type itself is protecting the reference to its storage via CoW semantics.
+      // This will force a copy to be made of this reference when the first mutation occurs;
+      // hence, it is safe to mark this as `nonisolated(unsafe)`.
+      static nonisolated(unsafe) let defaultInstance = _StorageClass()
+    #else
+      static let defaultInstance = _StorageClass()
+    #endif
+
+    private init() {}
+
+    init(copying source: _StorageClass) {
+      _tripID = source._tripID
+      _title = source._title
+      _cityName = source._cityName
+      _startDate = source._startDate
+      _endDate = source._endDate
+      _dayCount = source._dayCount
+      _owner = source._owner
+      _members = source._members
+      _role = source._role
+      _joinable = source._joinable
+      _alreadyMember = source._alreadyMember
+      _finishedAt = source._finishedAt
+      _everyStop = source._everyStop
+      _walkVisits = source._walkVisits
+    }
+  }
+
+  fileprivate mutating func _uniqueStorage() -> _StorageClass {
+    if !isKnownUniquelyReferenced(&_storage) {
+      _storage = _StorageClass(copying: _storage)
+    }
+    return _storage
+  }
+
   public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
-    while let fieldNumber = try decoder.nextFieldNumber() {
-      // The use of inline closures is to circumvent an issue where the compiler
-      // allocates stack space for every case branch when no optimizations are
-      // enabled. https://github.com/apple/swift-protobuf/issues/1034
-      switch fieldNumber {
-      case 1: try { try decoder.decodeSingularStringField(value: &self.tripID) }()
-      case 2: try { try decoder.decodeSingularStringField(value: &self.title) }()
-      case 3: try { try decoder.decodeSingularStringField(value: &self.cityName) }()
-      case 4: try { try decoder.decodeSingularStringField(value: &self._startDate) }()
-      case 5: try { try decoder.decodeSingularStringField(value: &self._endDate) }()
-      case 6: try { try decoder.decodeSingularInt32Field(value: &self.dayCount) }()
-      case 7: try { try decoder.decodeSingularMessageField(value: &self._owner) }()
-      case 8: try { try decoder.decodeRepeatedMessageField(value: &self.members) }()
-      case 9: try { try decoder.decodeSingularEnumField(value: &self.role) }()
-      case 10: try { try decoder.decodeSingularBoolField(value: &self.joinable) }()
-      case 11: try { try decoder.decodeSingularBoolField(value: &self.alreadyMember) }()
-      default: break
+    _ = _uniqueStorage()
+    try withExtendedLifetime(_storage) { (_storage: _StorageClass) in
+      while let fieldNumber = try decoder.nextFieldNumber() {
+        // The use of inline closures is to circumvent an issue where the compiler
+        // allocates stack space for every case branch when no optimizations are
+        // enabled. https://github.com/apple/swift-protobuf/issues/1034
+        switch fieldNumber {
+        case 1: try { try decoder.decodeSingularStringField(value: &_storage._tripID) }()
+        case 2: try { try decoder.decodeSingularStringField(value: &_storage._title) }()
+        case 3: try { try decoder.decodeSingularStringField(value: &_storage._cityName) }()
+        case 4: try { try decoder.decodeSingularStringField(value: &_storage._startDate) }()
+        case 5: try { try decoder.decodeSingularStringField(value: &_storage._endDate) }()
+        case 6: try { try decoder.decodeSingularInt32Field(value: &_storage._dayCount) }()
+        case 7: try { try decoder.decodeSingularMessageField(value: &_storage._owner) }()
+        case 8: try { try decoder.decodeRepeatedMessageField(value: &_storage._members) }()
+        case 9: try { try decoder.decodeSingularEnumField(value: &_storage._role) }()
+        case 10: try { try decoder.decodeSingularBoolField(value: &_storage._joinable) }()
+        case 11: try { try decoder.decodeSingularBoolField(value: &_storage._alreadyMember) }()
+        case 12: try { try decoder.decodeSingularMessageField(value: &_storage._finishedAt) }()
+        case 13: try { try decoder.decodeSingularBoolField(value: &_storage._everyStop) }()
+        case 14: try { try decoder.decodeSingularInt32Field(value: &_storage._walkVisits) }()
+        default: break
+        }
       }
     }
   }
 
   public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
-    // The use of inline closures is to circumvent an issue where the compiler
-    // allocates stack space for every if/case branch local when no optimizations
-    // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
-    // https://github.com/apple/swift-protobuf/issues/1182
-    if !self.tripID.isEmpty {
-      try visitor.visitSingularStringField(value: self.tripID, fieldNumber: 1)
-    }
-    if !self.title.isEmpty {
-      try visitor.visitSingularStringField(value: self.title, fieldNumber: 2)
-    }
-    if !self.cityName.isEmpty {
-      try visitor.visitSingularStringField(value: self.cityName, fieldNumber: 3)
-    }
-    try { if let v = self._startDate {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 4)
-    } }()
-    try { if let v = self._endDate {
-      try visitor.visitSingularStringField(value: v, fieldNumber: 5)
-    } }()
-    if self.dayCount != 0 {
-      try visitor.visitSingularInt32Field(value: self.dayCount, fieldNumber: 6)
-    }
-    try { if let v = self._owner {
-      try visitor.visitSingularMessageField(value: v, fieldNumber: 7)
-    } }()
-    if !self.members.isEmpty {
-      try visitor.visitRepeatedMessageField(value: self.members, fieldNumber: 8)
-    }
-    if self.role != .unspecified {
-      try visitor.visitSingularEnumField(value: self.role, fieldNumber: 9)
-    }
-    if self.joinable != false {
-      try visitor.visitSingularBoolField(value: self.joinable, fieldNumber: 10)
-    }
-    if self.alreadyMember != false {
-      try visitor.visitSingularBoolField(value: self.alreadyMember, fieldNumber: 11)
+    try withExtendedLifetime(_storage) { (_storage: _StorageClass) in
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every if/case branch local when no optimizations
+      // are enabled. https://github.com/apple/swift-protobuf/issues/1034 and
+      // https://github.com/apple/swift-protobuf/issues/1182
+      if !_storage._tripID.isEmpty {
+        try visitor.visitSingularStringField(value: _storage._tripID, fieldNumber: 1)
+      }
+      if !_storage._title.isEmpty {
+        try visitor.visitSingularStringField(value: _storage._title, fieldNumber: 2)
+      }
+      if !_storage._cityName.isEmpty {
+        try visitor.visitSingularStringField(value: _storage._cityName, fieldNumber: 3)
+      }
+      try { if let v = _storage._startDate {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 4)
+      } }()
+      try { if let v = _storage._endDate {
+        try visitor.visitSingularStringField(value: v, fieldNumber: 5)
+      } }()
+      if _storage._dayCount != 0 {
+        try visitor.visitSingularInt32Field(value: _storage._dayCount, fieldNumber: 6)
+      }
+      try { if let v = _storage._owner {
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 7)
+      } }()
+      if !_storage._members.isEmpty {
+        try visitor.visitRepeatedMessageField(value: _storage._members, fieldNumber: 8)
+      }
+      if _storage._role != .unspecified {
+        try visitor.visitSingularEnumField(value: _storage._role, fieldNumber: 9)
+      }
+      if _storage._joinable != false {
+        try visitor.visitSingularBoolField(value: _storage._joinable, fieldNumber: 10)
+      }
+      if _storage._alreadyMember != false {
+        try visitor.visitSingularBoolField(value: _storage._alreadyMember, fieldNumber: 11)
+      }
+      try { if let v = _storage._finishedAt {
+        try visitor.visitSingularMessageField(value: v, fieldNumber: 12)
+      } }()
+      if _storage._everyStop != false {
+        try visitor.visitSingularBoolField(value: _storage._everyStop, fieldNumber: 13)
+      }
+      if _storage._walkVisits != 0 {
+        try visitor.visitSingularInt32Field(value: _storage._walkVisits, fieldNumber: 14)
+      }
     }
     try unknownFields.traverse(visitor: &visitor)
   }
 
   public static func ==(lhs: Loci_Trip_TripInvitePreview, rhs: Loci_Trip_TripInvitePreview) -> Bool {
-    if lhs.tripID != rhs.tripID {return false}
-    if lhs.title != rhs.title {return false}
-    if lhs.cityName != rhs.cityName {return false}
-    if lhs._startDate != rhs._startDate {return false}
-    if lhs._endDate != rhs._endDate {return false}
-    if lhs.dayCount != rhs.dayCount {return false}
-    if lhs._owner != rhs._owner {return false}
-    if lhs.members != rhs.members {return false}
-    if lhs.role != rhs.role {return false}
-    if lhs.joinable != rhs.joinable {return false}
-    if lhs.alreadyMember != rhs.alreadyMember {return false}
+    if lhs._storage !== rhs._storage {
+      let storagesAreEqual: Bool = withExtendedLifetime((lhs._storage, rhs._storage)) { (_args: (_StorageClass, _StorageClass)) in
+        let _storage = _args.0
+        let rhs_storage = _args.1
+        if _storage._tripID != rhs_storage._tripID {return false}
+        if _storage._title != rhs_storage._title {return false}
+        if _storage._cityName != rhs_storage._cityName {return false}
+        if _storage._startDate != rhs_storage._startDate {return false}
+        if _storage._endDate != rhs_storage._endDate {return false}
+        if _storage._dayCount != rhs_storage._dayCount {return false}
+        if _storage._owner != rhs_storage._owner {return false}
+        if _storage._members != rhs_storage._members {return false}
+        if _storage._role != rhs_storage._role {return false}
+        if _storage._joinable != rhs_storage._joinable {return false}
+        if _storage._alreadyMember != rhs_storage._alreadyMember {return false}
+        if _storage._finishedAt != rhs_storage._finishedAt {return false}
+        if _storage._everyStop != rhs_storage._everyStop {return false}
+        if _storage._walkVisits != rhs_storage._walkVisits {return false}
+        return true
+      }
+      if !storagesAreEqual {return false}
+    }
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }

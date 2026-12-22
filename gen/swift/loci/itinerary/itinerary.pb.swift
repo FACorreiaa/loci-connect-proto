@@ -67,6 +67,61 @@ public enum Loci_Itinerary_ContentType: SwiftProtobuf.Enum, Swift.CaseIterable {
 
 }
 
+/// ItineraryConversion is what became of an older save.
+public enum Loci_Itinerary_ItineraryConversion: SwiftProtobuf.Enum, Swift.CaseIterable {
+  public typealias RawValue = Int
+  case unspecified // = 0
+
+  /// A trip was built from the chat the save came from.
+  case converted // = 1
+
+  /// The save already had a trip.
+  case existing // = 2
+
+  /// The chat is gone or holds no stops, so the save stays read only.
+  case sourceGone // = 3
+
+  /// The caller deleted this save's trip. It is not built again.
+  case tripDeleted // = 4
+  case UNRECOGNIZED(Int)
+
+  public init() {
+    self = .unspecified
+  }
+
+  public init?(rawValue: Int) {
+    switch rawValue {
+    case 0: self = .unspecified
+    case 1: self = .converted
+    case 2: self = .existing
+    case 3: self = .sourceGone
+    case 4: self = .tripDeleted
+    default: self = .UNRECOGNIZED(rawValue)
+    }
+  }
+
+  public var rawValue: Int {
+    switch self {
+    case .unspecified: return 0
+    case .converted: return 1
+    case .existing: return 2
+    case .sourceGone: return 3
+    case .tripDeleted: return 4
+    case .UNRECOGNIZED(let i): return i
+    }
+  }
+
+  // The compiler won't synthesize support with the UNRECOGNIZED case.
+  public static let allCases: [Loci_Itinerary_ItineraryConversion] = [
+    .unspecified,
+    .converted,
+    .existing,
+    .sourceGone,
+    .tripDeleted,
+  ]
+
+}
+
 /// List represents a list or itinerary
 public struct Loci_Itinerary_List: Sendable {
   // SwiftProtobuf.Message conformance is added in an extension below. See the
@@ -1015,6 +1070,35 @@ public struct Loci_Itinerary_DeleteBookmarkRequest: Sendable {
   public init() {}
 }
 
+/// ConvertItineraryToTripRequest names the older save to convert
+public struct Loci_Itinerary_ConvertItineraryToTripRequest: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  public var itineraryID: String = String()
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
+/// ConvertItineraryToTripResponse carries the trip to open, when there is one
+public struct Loci_Itinerary_ConvertItineraryToTripResponse: Sendable {
+  // SwiftProtobuf.Message conformance is added in an extension below. See the
+  // `Message` and `Message+*Additions` files in the SwiftProtobuf library for
+  // methods supported on all messages.
+
+  /// Empty for SOURCE_GONE and TRIP_DELETED.
+  public var tripID: String = String()
+
+  public var outcome: Loci_Itinerary_ItineraryConversion = .unspecified
+
+  public var unknownFields = SwiftProtobuf.UnknownStorage()
+
+  public init() {}
+}
+
 // MARK: - Code below here is support for the SwiftProtobuf runtime.
 
 fileprivate let _protobuf_package = "loci.itinerary"
@@ -1026,6 +1110,16 @@ extension Loci_Itinerary_ContentType: SwiftProtobuf._ProtoNameProviding {
     2: .same(proto: "CONTENT_TYPE_RESTAURANT"),
     3: .same(proto: "CONTENT_TYPE_HOTEL"),
     4: .same(proto: "CONTENT_TYPE_ITINERARY"),
+  ]
+}
+
+extension Loci_Itinerary_ItineraryConversion: SwiftProtobuf._ProtoNameProviding {
+  public static let _protobuf_nameMap: SwiftProtobuf._NameMap = [
+    0: .same(proto: "ITINERARY_CONVERSION_UNSPECIFIED"),
+    1: .same(proto: "ITINERARY_CONVERSION_CONVERTED"),
+    2: .same(proto: "ITINERARY_CONVERSION_EXISTING"),
+    3: .same(proto: "ITINERARY_CONVERSION_SOURCE_GONE"),
+    4: .same(proto: "ITINERARY_CONVERSION_TRIP_DELETED"),
   ]
 }
 
@@ -2318,6 +2412,76 @@ extension Loci_Itinerary_DeleteBookmarkRequest: SwiftProtobuf.Message, SwiftProt
 
   public static func ==(lhs: Loci_Itinerary_DeleteBookmarkRequest, rhs: Loci_Itinerary_DeleteBookmarkRequest) -> Bool {
     if lhs.itineraryID != rhs.itineraryID {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+extension Loci_Itinerary_ConvertItineraryToTripRequest: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".ConvertItineraryToTripRequest"
+  public static let _protobuf_nameMap: SwiftProtobuf._NameMap = [
+    1: .standard(proto: "itinerary_id"),
+  ]
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self.itineraryID) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if !self.itineraryID.isEmpty {
+      try visitor.visitSingularStringField(value: self.itineraryID, fieldNumber: 1)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Loci_Itinerary_ConvertItineraryToTripRequest, rhs: Loci_Itinerary_ConvertItineraryToTripRequest) -> Bool {
+    if lhs.itineraryID != rhs.itineraryID {return false}
+    if lhs.unknownFields != rhs.unknownFields {return false}
+    return true
+  }
+}
+
+extension Loci_Itinerary_ConvertItineraryToTripResponse: SwiftProtobuf.Message, SwiftProtobuf._MessageImplementationBase, SwiftProtobuf._ProtoNameProviding {
+  public static let protoMessageName: String = _protobuf_package + ".ConvertItineraryToTripResponse"
+  public static let _protobuf_nameMap: SwiftProtobuf._NameMap = [
+    1: .standard(proto: "trip_id"),
+    2: .same(proto: "outcome"),
+  ]
+
+  public mutating func decodeMessage<D: SwiftProtobuf.Decoder>(decoder: inout D) throws {
+    while let fieldNumber = try decoder.nextFieldNumber() {
+      // The use of inline closures is to circumvent an issue where the compiler
+      // allocates stack space for every case branch when no optimizations are
+      // enabled. https://github.com/apple/swift-protobuf/issues/1034
+      switch fieldNumber {
+      case 1: try { try decoder.decodeSingularStringField(value: &self.tripID) }()
+      case 2: try { try decoder.decodeSingularEnumField(value: &self.outcome) }()
+      default: break
+      }
+    }
+  }
+
+  public func traverse<V: SwiftProtobuf.Visitor>(visitor: inout V) throws {
+    if !self.tripID.isEmpty {
+      try visitor.visitSingularStringField(value: self.tripID, fieldNumber: 1)
+    }
+    if self.outcome != .unspecified {
+      try visitor.visitSingularEnumField(value: self.outcome, fieldNumber: 2)
+    }
+    try unknownFields.traverse(visitor: &visitor)
+  }
+
+  public static func ==(lhs: Loci_Itinerary_ConvertItineraryToTripResponse, rhs: Loci_Itinerary_ConvertItineraryToTripResponse) -> Bool {
+    if lhs.tripID != rhs.tripID {return false}
+    if lhs.outcome != rhs.outcome {return false}
     if lhs.unknownFields != rhs.unknownFields {return false}
     return true
   }
