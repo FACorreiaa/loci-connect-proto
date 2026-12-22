@@ -49,6 +49,11 @@ public protocol Loci_Itinerary_ItineraryServiceClientInterface: Sendable {
     /// Deprecated: use TripService kept trips.
     @available(iOS, introduced: 13, deprecated: 13, message: "This RPC has been marked as deprecated in its `.proto` file.")
     func `deleteBookmark`(request: Loci_Itinerary_DeleteBookmarkRequest, headers: Connect.Headers) async -> ResponseMessage<Loci_Common_Response>
+
+    /// Turns one of the caller's older saves into a kept trip, so its stops can be
+    /// ticked. Safe to repeat: a save that already has a trip answers with it.
+    @available(iOS 13, *)
+    func `convertItineraryToTrip`(request: Loci_Itinerary_ConvertItineraryToTripRequest, headers: Connect.Headers) async -> ResponseMessage<Loci_Itinerary_ConvertItineraryToTripResponse>
 }
 
 /// Concrete implementation of `Loci_Itinerary_ItineraryServiceClientInterface`.
@@ -114,6 +119,11 @@ public final class Loci_Itinerary_ItineraryServiceClient: Loci_Itinerary_Itinera
         return await self.client.unary(path: "/loci.itinerary.ItineraryService/DeleteBookmark", idempotencyLevel: .unknown, request: request, headers: headers)
     }
 
+    @available(iOS 13, *)
+    public func `convertItineraryToTrip`(request: Loci_Itinerary_ConvertItineraryToTripRequest, headers: Connect.Headers = [:]) async -> ResponseMessage<Loci_Itinerary_ConvertItineraryToTripResponse> {
+        return await self.client.unary(path: "/loci.itinerary.ItineraryService/ConvertItineraryToTrip", idempotencyLevel: .unknown, request: request, headers: headers)
+    }
+
     public enum Metadata {
         public enum Methods {
             public static let createList = Connect.MethodSpec(name: "CreateList", service: "loci.itinerary.ItineraryService", type: .unary)
@@ -127,6 +137,7 @@ public final class Loci_Itinerary_ItineraryServiceClient: Loci_Itinerary_Itinera
             public static let updateItinerary = Connect.MethodSpec(name: "UpdateItinerary", service: "loci.itinerary.ItineraryService", type: .unary)
             public static let bookmarkItinerary = Connect.MethodSpec(name: "BookmarkItinerary", service: "loci.itinerary.ItineraryService", type: .unary)
             public static let deleteBookmark = Connect.MethodSpec(name: "DeleteBookmark", service: "loci.itinerary.ItineraryService", type: .unary)
+            public static let convertItineraryToTrip = Connect.MethodSpec(name: "ConvertItineraryToTrip", service: "loci.itinerary.ItineraryService", type: .unary)
         }
     }
 }

@@ -3803,6 +3803,14 @@
                 </li>
               
                 <li>
+                  <a href="#loci.itinerary.ConvertItineraryToTripRequest"><span class="badge">M</span>ConvertItineraryToTripRequest</a>
+                </li>
+              
+                <li>
+                  <a href="#loci.itinerary.ConvertItineraryToTripResponse"><span class="badge">M</span>ConvertItineraryToTripResponse</a>
+                </li>
+              
+                <li>
                   <a href="#loci.itinerary.CreateListRequest"><span class="badge">M</span>CreateListRequest</a>
                 </li>
               
@@ -3877,6 +3885,10 @@
               
                 <li>
                   <a href="#loci.itinerary.ContentType"><span class="badge">E</span>ContentType</a>
+                </li>
+              
+                <li>
+                  <a href="#loci.itinerary.ItineraryConversion"><span class="badge">E</span>ItineraryConversion</a>
                 </li>
               
               
@@ -16378,6 +16390,28 @@ trip keeps its id here; clients show such comments with the trip&#39;s. </p></td
                   <td><a href="#bool">bool</a></td>
                   <td></td>
                   <td><p>The caller already belongs to the trip (owner or member). False signed out. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>finished_at</td>
+                  <td><a href="#google.protobuf.Timestamp">google.protobuf.Timestamp</a></td>
+                  <td>optional</td>
+                  <td><p>When every day with stops was finished. Set only for a kept trip, and only
+while the invite is joinable or for someone already on the trip. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>every_stop</td>
+                  <td><a href="#bool">bool</a></td>
+                  <td></td>
+                  <td><p>Finished, and every stop was seen. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>walk_visits</td>
+                  <td><a href="#int32">int32</a></td>
+                  <td></td>
+                  <td><p>How many visits the trip was walked over. Set with finished_at. </p></td>
                 </tr>
               
             </tbody>
@@ -42502,6 +42536,61 @@ through an itinerary that silently lacked their calendar.</p></td>
 
         
       
+        <h3 id="loci.itinerary.ConvertItineraryToTripRequest">ConvertItineraryToTripRequest</h3>
+        <p>ConvertItineraryToTripRequest names the older save to convert</p>
+
+        
+          <table class="field-table">
+            <thead>
+              <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td>itinerary_id</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+            </tbody>
+          </table>
+
+          
+
+        
+      
+        <h3 id="loci.itinerary.ConvertItineraryToTripResponse">ConvertItineraryToTripResponse</h3>
+        <p>ConvertItineraryToTripResponse carries the trip to open, when there is one</p>
+
+        
+          <table class="field-table">
+            <thead>
+              <tr><td>Field</td><td>Type</td><td>Label</td><td>Description</td></tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td>trip_id</td>
+                  <td><a href="#string">string</a></td>
+                  <td></td>
+                  <td><p>Empty for SOURCE_GONE and TRIP_DELETED. </p></td>
+                </tr>
+              
+                <tr>
+                  <td>outcome</td>
+                  <td><a href="#loci.itinerary.ItineraryConversion">ItineraryConversion</a></td>
+                  <td></td>
+                  <td><p> </p></td>
+                </tr>
+              
+            </tbody>
+          </table>
+
+          
+
+        
+      
         <h3 id="loci.itinerary.CreateListRequest">CreateListRequest</h3>
         <p>CreateListRequest for creating a new list</p>
 
@@ -43488,6 +43577,47 @@ through an itinerary that silently lacked their calendar.</p></td>
           </tbody>
         </table>
       
+        <h3 id="loci.itinerary.ItineraryConversion">ItineraryConversion</h3>
+        <p>ItineraryConversion is what became of an older save.</p>
+        <table class="enum-table">
+          <thead>
+            <tr><td>Name</td><td>Number</td><td>Description</td></tr>
+          </thead>
+          <tbody>
+            
+              <tr>
+                <td>ITINERARY_CONVERSION_UNSPECIFIED</td>
+                <td>0</td>
+                <td><p></p></td>
+              </tr>
+            
+              <tr>
+                <td>ITINERARY_CONVERSION_CONVERTED</td>
+                <td>1</td>
+                <td><p>A trip was built from the chat the save came from.</p></td>
+              </tr>
+            
+              <tr>
+                <td>ITINERARY_CONVERSION_EXISTING</td>
+                <td>2</td>
+                <td><p>The save already had a trip.</p></td>
+              </tr>
+            
+              <tr>
+                <td>ITINERARY_CONVERSION_SOURCE_GONE</td>
+                <td>3</td>
+                <td><p>The chat is gone or holds no stops, so the save stays read only.</p></td>
+              </tr>
+            
+              <tr>
+                <td>ITINERARY_CONVERSION_TRIP_DELETED</td>
+                <td>4</td>
+                <td><p>The caller deleted this save&#39;s trip. It is not built again.</p></td>
+              </tr>
+            
+          </tbody>
+        </table>
+      
 
       
 
@@ -43575,6 +43705,14 @@ through an itinerary that silently lacked their calendar.</p></td>
                 <td><a href="#loci.itinerary.DeleteBookmarkRequest">DeleteBookmarkRequest</a></td>
                 <td><a href="#loci.common.Response">.loci.common.Response</a></td>
                 <td><p>Deprecated: use TripService kept trips.</p></td>
+              </tr>
+            
+              <tr>
+                <td>ConvertItineraryToTrip</td>
+                <td><a href="#loci.itinerary.ConvertItineraryToTripRequest">ConvertItineraryToTripRequest</a></td>
+                <td><a href="#loci.itinerary.ConvertItineraryToTripResponse">ConvertItineraryToTripResponse</a></td>
+                <td><p>Turns one of the caller&#39;s older saves into a kept trip, so its stops can be
+ticked. Safe to repeat: a save that already has a trip answers with it.</p></td>
               </tr>
             
           </tbody>

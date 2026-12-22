@@ -60,6 +60,13 @@ message TripInvitePreview {
   bool joinable = 10;
   // The caller already belongs to the trip (owner or member). False signed out.
   bool already_member = 11;
+  // When every day with stops was finished. Set only for a kept trip, and only
+  // while the invite is joinable or for someone already on the trip.
+  optional google.protobuf.Timestamp finished_at = 12;
+  // Finished, and every stop was seen.
+  bool every_stop = 13;
+  // How many visits the trip was walked over. Set with finished_at.
+  int32 walk_visits = 14 [(buf.validate.field).int32.gte = 0];
 }
 
 message CreateTripInviteRequest {

@@ -819,6 +819,49 @@ export declare type DeleteBookmarkRequest = Message<"loci.itinerary.DeleteBookma
 export declare const DeleteBookmarkRequestSchema: GenMessage<DeleteBookmarkRequest>;
 
 /**
+ * ConvertItineraryToTripRequest names the older save to convert
+ *
+ * @generated from message loci.itinerary.ConvertItineraryToTripRequest
+ */
+export declare type ConvertItineraryToTripRequest = Message<"loci.itinerary.ConvertItineraryToTripRequest"> & {
+  /**
+   * @generated from field: string itinerary_id = 1;
+   */
+  itineraryId: string;
+};
+
+/**
+ * Describes the message loci.itinerary.ConvertItineraryToTripRequest.
+ * Use `create(ConvertItineraryToTripRequestSchema)` to create a new message.
+ */
+export declare const ConvertItineraryToTripRequestSchema: GenMessage<ConvertItineraryToTripRequest>;
+
+/**
+ * ConvertItineraryToTripResponse carries the trip to open, when there is one
+ *
+ * @generated from message loci.itinerary.ConvertItineraryToTripResponse
+ */
+export declare type ConvertItineraryToTripResponse = Message<"loci.itinerary.ConvertItineraryToTripResponse"> & {
+  /**
+   * Empty for SOURCE_GONE and TRIP_DELETED.
+   *
+   * @generated from field: string trip_id = 1;
+   */
+  tripId: string;
+
+  /**
+   * @generated from field: loci.itinerary.ItineraryConversion outcome = 2;
+   */
+  outcome: ItineraryConversion;
+};
+
+/**
+ * Describes the message loci.itinerary.ConvertItineraryToTripResponse.
+ * Use `create(ConvertItineraryToTripResponseSchema)` to create a new message.
+ */
+export declare const ConvertItineraryToTripResponseSchema: GenMessage<ConvertItineraryToTripResponse>;
+
+/**
  * ContentType defines the type of content in a list item
  *
  * @generated from enum loci.itinerary.ContentType
@@ -854,6 +897,51 @@ export enum ContentType {
  * Describes the enum loci.itinerary.ContentType.
  */
 export declare const ContentTypeSchema: GenEnum<ContentType>;
+
+/**
+ * ItineraryConversion is what became of an older save.
+ *
+ * @generated from enum loci.itinerary.ItineraryConversion
+ */
+export enum ItineraryConversion {
+  /**
+   * @generated from enum value: ITINERARY_CONVERSION_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * A trip was built from the chat the save came from.
+   *
+   * @generated from enum value: ITINERARY_CONVERSION_CONVERTED = 1;
+   */
+  CONVERTED = 1,
+
+  /**
+   * The save already had a trip.
+   *
+   * @generated from enum value: ITINERARY_CONVERSION_EXISTING = 2;
+   */
+  EXISTING = 2,
+
+  /**
+   * The chat is gone or holds no stops, so the save stays read only.
+   *
+   * @generated from enum value: ITINERARY_CONVERSION_SOURCE_GONE = 3;
+   */
+  SOURCE_GONE = 3,
+
+  /**
+   * The caller deleted this save's trip. It is not built again.
+   *
+   * @generated from enum value: ITINERARY_CONVERSION_TRIP_DELETED = 4;
+   */
+  TRIP_DELETED = 4,
+}
+
+/**
+ * Describes the enum loci.itinerary.ItineraryConversion.
+ */
+export declare const ItineraryConversionSchema: GenEnum<ItineraryConversion>;
 
 /**
  * ItineraryService defines itinerary-related RPCs
@@ -963,6 +1051,17 @@ export declare const ItineraryService: GenService<{
     methodKind: "unary";
     input: typeof DeleteBookmarkRequestSchema;
     output: typeof ResponseSchema;
+  },
+  /**
+   * Turns one of the caller's older saves into a kept trip, so its stops can be
+   * ticked. Safe to repeat: a save that already has a trip answers with it.
+   *
+   * @generated from rpc loci.itinerary.ItineraryService.ConvertItineraryToTrip
+   */
+  convertItineraryToTrip: {
+    methodKind: "unary";
+    input: typeof ConvertItineraryToTripRequestSchema;
+    output: typeof ConvertItineraryToTripResponseSchema;
   },
 }>;
 
